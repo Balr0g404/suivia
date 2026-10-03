@@ -16,6 +16,7 @@ export function FoodAutocomplete({ value, onChange, onSelect, error }: Props) {
     const listId = useId();
     const [open, setOpen] = useState(false);
     const [results, setResults] = useState<FoodItem[]>([]);
+    const [active, setActive] = useState(-1);
 
     useEffect(() => {
         if (!open) {
@@ -29,7 +30,10 @@ export function FoodAutocomplete({ value, onChange, onSelect, error }: Props) {
                 signal: controller.signal,
             })
                 .then((response) => (response.ok ? response.json() : []))
-                .then((foods: FoodItem[]) => setResults(foods))
+                .then((foods: FoodItem[]) => {
+                    setResults(foods);
+                    setActive(-1);
+                })
                 .catch(() => undefined);
         }, 200);
 
@@ -38,6 +42,15 @@ export function FoodAutocomplete({ value, onChange, onSelect, error }: Props) {
             controller.abort();
         };
     }, [value, open]);
+
+    const expanded = open && results.length > 0;
+    const optionId = (index: number) => `${listId}-option-${index}`;
+
+    const choose = (food: FoodItem) => {
+        onSelect(food);
+        setOpen(false);
+        setActive(-1);
+    };
 
     return (
         <div className="relative grid gap-2">
@@ -49,47 +62,75 @@ export function FoodAutocomplete({ value, onChange, onSelect, error }: Props) {
                 required
                 autoComplete="off"
                 role="combobox"
-                aria-expanded={open && results.length > 0}
+                aria-autocomplete="list"
+                aria-expanded={expanded}
                 aria-controls={listId}
+                aria-activedescendant={
+                    expanded && active >= 0 ? optionId(active) : undefined
+                }
                 placeholder="Ex. : pâtes complètes"
                 onChange={(event) => {
                     onChange(event.target.value);
                     setOpen(true);
                 }}
                 onFocus={() => setOpen(true)}
-                onBlur={() => setTimeout(() => setOpen(false), 150)}
+                onBlur={() => setOpen(false)}
                 onKeyDown={(event) => {
-                    if (event.key === 'Escape') {
+                    if (event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        setOpen(true);
+                        setActive((current) =>
+                            results.length === 0
+                                ? -1
+                                : (current + 1) % results.length,
+                        );
+                    } else if (event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        setActive((current) =>
+                            results.length === 0
+                                ? -1
+                                : (current - 1 + results.length) %
+                                  results.length,
+                        );
+                    } else if (
+                        event.key === 'Enter' &&
+                        expanded &&
+                        active >= 0
+                    ) {
+                        event.preventDefault();
+                        choose(results[active]);
+                    } else if (event.key === 'Escape' && expanded) {
+                        event.stopPropagation();
                         setOpen(false);
+                        setActive(-1);
                     }
                 }}
             />
-            {open && results.length > 0 && (
-                <ul
-                    id={listId}
-                    role="listbox"
-                    className="absolute top-full z-30 mt-1 max-h-56 w-full overflow-auto rounded-md border bg-popover p-1 shadow-md"
-                >
-                    {results.map((food) => (
-                        <li key={food.id} role="option" aria-selected={false}>
-                            <button
-                                type="button"
-                                className="flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent"
-                                onMouseDown={(event) => event.preventDefault()}
-                                onClick={() => {
-                                    onSelect(food);
-                                    setOpen(false);
-                                }}
-                            >
-                                <span>{food.name}</span>
-                                <span className="text-xs text-muted-foreground">
-                                    {food.kcal_per_100g} kcal/100 g
-                                </span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <ul
+                id={listId}
+                role="listbox"
+                hidden={!expanded}
+                className="absolute top-full z-30 mt-1 max-h-56 w-full overflow-auto rounded-md border bg-popover p-1 shadow-md"
+            >
+                {results.map((food, index) => (
+                    <li
+                        key={food.id}
+                        id={optionId(index)}
+                        role="option"
+                        aria-selected={index === active}
+                        className={`flex cursor-pointer items-center justify-between rounded-sm px-2 py-1.5 text-sm hover:bg-accent ${
+                            index === active ? 'bg-accent' : ''
+                        }`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => choose(food)}
+                    >
+                        <span>{food.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                            {food.kcal_per_100g} kcal/100 g
+                        </span>
+                    </li>
+                ))}
+            </ul>
             <InputError message={error} />
         </div>
     );

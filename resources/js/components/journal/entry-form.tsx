@@ -67,6 +67,13 @@ function EntryFields({
     const [protein, setProtein] = useState(text(entry?.protein_per_100g));
     const [carbs, setCarbs] = useState(text(entry?.carbs_per_100g));
     const [fat, setFat] = useState(text(entry?.fat_per_100g));
+    const [macrosOpen, setMacrosOpen] = useState(
+        [
+            entry?.protein_per_100g,
+            entry?.carbs_per_100g,
+            entry?.fat_per_100g,
+        ].some((value) => value !== null && value !== undefined),
+    );
 
     const quantityValue = parseFloat(quantity);
     const kcalValue = parseFloat(kcal);
@@ -82,6 +89,15 @@ function EntryFields({
         setProtein(text(food.protein_per_100g));
         setCarbs(text(food.carbs_per_100g));
         setFat(text(food.fat_per_100g));
+        if (
+            [
+                food.protein_per_100g,
+                food.carbs_per_100g,
+                food.fat_per_100g,
+            ].some((value) => value !== null)
+        ) {
+            setMacrosOpen(true);
+        }
     };
 
     const action = entry
@@ -92,9 +108,7 @@ function EntryFields({
         <Form {...action} onSuccess={onDone} className="space-y-4">
             {({ processing, errors }) => (
                 <>
-                    {foodId !== null && (
-                        <input type="hidden" name="food_id" value={foodId} />
-                    )}
+                    <input type="hidden" name="food_id" value={foodId ?? ''} />
 
                     <FoodAutocomplete
                         value={name}
@@ -150,7 +164,10 @@ function EntryFields({
 
                     <details
                         className="rounded-md border p-3"
-                        open={[protein, carbs, fat].some((v) => v !== '')}
+                        open={macrosOpen}
+                        onToggle={(event) =>
+                            setMacrosOpen(event.currentTarget.open)
+                        }
                     >
                         <summary className="cursor-pointer text-sm font-medium">
                             Macros (optionnel, g pour 100 g)

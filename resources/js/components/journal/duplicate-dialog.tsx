@@ -21,16 +21,21 @@ type Props = {
 
 export function DuplicateDialog({ entry, today, onOpenChange }: Props) {
     const [date, setDate] = useState(today);
+    const [processing, setProcessing] = useState(false);
 
     const duplicate = (target?: string) => {
-        if (!entry) {
+        if (!entry || processing) {
             return;
         }
 
         router.post(
             FoodEntryController.duplicate.url(entry.id),
             target ? { date: target } : {},
-            { onSuccess: () => onOpenChange(false) },
+            {
+                onStart: () => setProcessing(true),
+                onFinish: () => setProcessing(false),
+                onSuccess: () => onOpenChange(false),
+            },
         );
     };
 
@@ -43,7 +48,7 @@ export function DuplicateDialog({ entry, today, onOpenChange }: Props) {
                         Copie l’entrée vers un autre jour.
                     </DialogDescription>
                 </DialogHeader>
-                <Button onClick={() => duplicate()}>
+                <Button disabled={processing} onClick={() => duplicate()}>
                     Dupliquer vers aujourd’hui
                 </Button>
                 <div className="grid gap-2">
@@ -57,7 +62,7 @@ export function DuplicateDialog({ entry, today, onOpenChange }: Props) {
                         />
                         <Button
                             variant="outline"
-                            disabled={!date}
+                            disabled={!date || processing}
                             onClick={() => duplicate(date)}
                         >
                             Dupliquer

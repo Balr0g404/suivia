@@ -129,3 +129,13 @@ it('accepts the users own food', function () {
 
     expect(FoodEntry::query()->sole()->food_id)->toBe($food->id);
 });
+
+it('detaches an entry from its catalogue food when food_id is sent empty', function () {
+    $food = Food::factory()->for($this->user)->create();
+    $entry = FoodEntry::factory()->for($this->user)->create(['food_id' => $food->id]);
+
+    $this->put(route('entries.update', $entry), entryPayload(['name' => 'Autre', 'food_id' => '']))
+        ->assertSessionHasNoErrors();
+
+    expect($entry->fresh()->food_id)->toBeNull();
+});
