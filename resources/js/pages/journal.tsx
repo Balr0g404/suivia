@@ -1,14 +1,18 @@
 import { Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
+import { useState } from 'react';
 import { BudgetGauge } from '@/components/journal/budget-gauge';
 import { DateNav } from '@/components/journal/date-nav';
 import { DayTotals } from '@/components/journal/day-totals';
+import { DuplicateDialog } from '@/components/journal/duplicate-dialog';
+import { EntryForm } from '@/components/journal/entry-form';
 import { EntryList } from '@/components/journal/entry-list';
 import { Button } from '@/components/ui/button';
 import { show } from '@/routes/journal';
 import type {
     BudgetSummary,
     DayTotals as DayTotalsType,
+    Entry,
     EntryGroup,
 } from '@/types/journal';
 
@@ -31,6 +35,19 @@ export default function Journal({
     totals,
     budget,
 }: Props) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [editing, setEditing] = useState<Entry | null>(null);
+    const [duplicating, setDuplicating] = useState<Entry | null>(null);
+
+    const openCreate = () => {
+        setEditing(null);
+        setFormOpen(true);
+    };
+    const openEdit = (entry: Entry) => {
+        setEditing(entry);
+        setFormOpen(true);
+    };
+
     return (
         <>
             <Head title="Journal" />
@@ -48,8 +65,8 @@ export default function Journal({
                 <DayTotals totals={totals} />
                 <EntryList
                     groups={groups}
-                    onEdit={() => undefined}
-                    onDuplicate={() => undefined}
+                    onEdit={openEdit}
+                    onDuplicate={setDuplicating}
                 />
             </div>
 
@@ -57,10 +74,23 @@ export default function Journal({
                 size="icon"
                 aria-label="Ajouter un aliment"
                 className="fixed right-4 bottom-4 z-20 size-14 rounded-full shadow-lg md:right-6 md:bottom-6"
-                onClick={() => undefined}
+                onClick={openCreate}
             >
                 <Plus className="size-6" />
             </Button>
+
+            <EntryForm
+                open={formOpen}
+                onOpenChange={setFormOpen}
+                date={date}
+                entry={editing}
+            />
+            <DuplicateDialog
+                key={duplicating?.id ?? 'none'}
+                entry={duplicating}
+                today={today}
+                onOpenChange={(open) => !open && setDuplicating(null)}
+            />
         </>
     );
 }
