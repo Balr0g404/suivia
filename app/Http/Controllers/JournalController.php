@@ -28,7 +28,7 @@ class JournalController extends Controller
     {
         $parsed = CarbonImmutable::createFromFormat('!Y-m-d', $date);
 
-        abort_if($parsed === false || $parsed->format('Y-m-d') !== $date, 404);
+        abort_if(! $parsed instanceof CarbonImmutable || $parsed->format('Y-m-d') !== $date, 404);
 
         return $parsed;
     }
