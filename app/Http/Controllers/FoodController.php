@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\SaveFoodRequest;
+use App\Models\Food;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class FoodController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $q = trim((string) $request->query('q', ''));
+
+        $foods = $this->matching($request, $q)
+            ->orderBy('name')
+            ->limit(500)
+            ->get()
+            ->map(fn (Food $food) => $this->serialise($food))
+            ->all();
+
+        return Inertia::render('foods/index', ['foods' => $foods, 'q' => $q]);
+    }
+
+    public function search(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+
+        $foods = $this->matching($request, $q)
+            ->orderByRaw('last_used_at desc nulls last')
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->map(fn (Food $food) => $this->serialise($food))
+            ->all();
+
+        return response()->json($foods);
+    }
+
+    public function store(SaveFoodRequest $request): RedirectResponse
+    {
+        Gate::authorize('create', Food::class);
+
+        Food::create($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment ajouté.')]);
+
+        return to_route('foods.index');
+    }
+
+    public function update(SaveFoodRequest $request, Food $food): RedirectResponse
+    {
+        Gate::authorize('update', $food);
+
+        $food->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment modifié.')]);
+
+        return to_route('foods.index');
+    }
+
+    public function destroy(Food $food): RedirectResponse
+    {
+        Gate::authorize('delete', $food);
+
+        $food->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment supprimé.')]);
+
+        return to_route('foods.index');
+    }
+
+    /**
+     * @return Builder<Food>
+     */
+    private function matching(Request $request, string $q): Builder
+    {
+        return $request->user()->foods()->getQuery()
+            ->when($q !== '', fn (Builder $query) => $query->where(
+                'name',
+                'ilike',
+                '%'.addcslashes($q, '%_\\').'%',
+            ));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serialise(Food $food): array
+    {
+        $number = fn (?string $value) => $value === null ? null : (float) $value;
+
+        return [
+            'id' => $food->id,
+            'name' => $food->name,
+            'kcal_per_100g' => (float) $food->kcal_per_100g,
+            'protein_per_100g' => $number($food->protein_per_100g),
+            'carbs_per_100g' => $number($food->carbs_per_100g),
+            'fat_per_100g' => $number($food->fat_per_100g),
+        ];
+    }
+}

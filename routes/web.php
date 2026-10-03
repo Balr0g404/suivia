@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('entries.destroy');
     Route::post('entries/{entry}/duplicate', [FoodEntryController::class, 'duplicate'])
         ->middleware('throttle:60,1')->name('entries.duplicate');
+
+    Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
+    Route::get('foods/search', [FoodController::class, 'search'])
+        ->middleware('throttle:120,1')->name('foods.search');
+    Route::post('foods', [FoodController::class, 'store'])
+        ->middleware('throttle:60,1')->name('foods.store');
+    Route::put('foods/{food}', [FoodController::class, 'update'])
+        ->middleware('throttle:60,1')->name('foods.update');
+    Route::delete('foods/{food}', [FoodController::class, 'destroy'])
+        ->middleware('throttle:60,1')->name('foods.destroy');
 });
 
 require __DIR__.'/settings.php';
