@@ -1,5 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    Apple,
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    NotebookPen,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,9 +20,13 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as foodsIndex } from '@/routes/foods';
+import { show as journalShow } from '@/routes/journal';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
+    { title: 'Journal', href: journalShow(), icon: NotebookPen },
+    { title: 'Aliments', href: foodsIndex(), icon: Apple },
     {
         title: 'Dashboard',
         href: dashboard(),
