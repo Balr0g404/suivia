@@ -17,7 +17,7 @@ class DayJournal
      */
     public function forDate(User $user, CarbonInterface $date): array
     {
-        $entries = FoodEntry::query()
+        $entries = array_values(FoodEntry::query()
             ->withoutGlobalScopes()
             ->where('user_id', $user->id)
             ->where('date', $date->toDateString())
@@ -25,7 +25,7 @@ class DayJournal
             ->orderBy('id')
             ->get()
             ->map(fn (FoodEntry $entry) => $this->serialise($entry))
-            ->all();
+            ->all());
 
         $totals = $this->totals($entries);
 
