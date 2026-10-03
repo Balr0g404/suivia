@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DuplicateFoodEntryRequest;
 use App\Http\Requests\SaveFoodEntryRequest;
 use App\Models\FoodEntry;
 use App\Services\FoodCatalogue;
@@ -45,6 +46,22 @@ class FoodEntryController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Entrée supprimée.')]);
 
         return to_route('journal.show', $date);
+    }
+
+    public function duplicate(DuplicateFoodEntryRequest $request, FoodEntry $entry, FoodCatalogue $catalogue): RedirectResponse
+    {
+        Gate::authorize('view', $entry);
+        Gate::authorize('create', FoodEntry::class);
+
+        $copy = $entry->replicate();
+        $copy->date = $request->validated('date') ?? now()->toDateString();
+        $copy->save();
+
+        $catalogue->recordUse($request->user(), $copy->food_id);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Entrée dupliquée.')]);
+
+        return to_route('journal.show', $copy->date->toDateString());
     }
 
     /**
