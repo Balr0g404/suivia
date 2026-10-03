@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /** @extends Factory<WeightEntry> */
 class WeightEntryFactory extends Factory
 {
+    private static int $dayOffset = 0;
+
     /**
      * @return array<string, mixed>
      */
@@ -16,7 +18,7 @@ class WeightEntryFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'date' => fake()->unique()->dateTimeBetween('-1 year', 'now')->format('Y-m-d'),
+            'date' => now()->subDays(self::$dayOffset++)->toDateString(),
             'weight_kg' => fake()->randomFloat(1, 50, 120),
         ];
     }
