@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+
+const DATA_ROUTE_PREFIXES = ['journal.', 'entries.', 'foods.'];
+
+function dataRoutes(): array
+{
+    return collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (RoutingRoute $route) => collect(DATA_ROUTE_PREFIXES)
+            ->contains(fn (string $prefix) => str_starts_with((string) $route->getName(), $prefix)))
+        ->all();
+}
+
+it('finds the expected data routes', function () {
+    $names = collect(dataRoutes())->map->getName()->all();
+
+    expect($names)->toContain(
+        'journal.show', 'entries.store', 'entries.update', 'entries.destroy',
+        'entries.duplicate', 'foods.index', 'foods.search', 'foods.store',
+        'foods.update', 'foods.destroy',
+    );
+});
+
+it('keeps every data route behind auth and verified', function () {
+    foreach (dataRoutes() as $route) {
+        expect($route->gatherMiddleware())
+            ->toContain('auth', 'verified');
+    }
+});
