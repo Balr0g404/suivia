@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\OwnedByUser;
+use Database\Factories\FoodEntryFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property Carbon $date
+ * @property string|null $eaten_at
+ * @property string|null $label
+ * @property string $name
+ * @property string $quantity_g
+ * @property string $kcal_per_100g
+ * @property string|null $protein_per_100g
+ * @property string|null $carbs_per_100g
+ * @property string|null $fat_per_100g
+ * @property int|null $food_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([
+    'date', 'eaten_at', 'label', 'name', 'quantity_g', 'kcal_per_100g',
+    'protein_per_100g', 'carbs_per_100g', 'fat_per_100g', 'food_id',
+])]
+class FoodEntry extends Model
+{
+    /** @use HasFactory<FoodEntryFactory> */
+    use HasFactory, OwnedByUser;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+            'quantity_g' => 'decimal:2',
+            'kcal_per_100g' => 'decimal:2',
+            'protein_per_100g' => 'decimal:2',
+            'carbs_per_100g' => 'decimal:2',
+            'fat_per_100g' => 'decimal:2',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Food, $this>
+     */
+    public function food(): BelongsTo
+    {
+        return $this->belongsTo(Food::class);
+    }
+}
