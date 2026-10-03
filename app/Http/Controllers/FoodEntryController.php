@@ -4,28 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveFoodEntryRequest;
 use App\Models\FoodEntry;
+use App\Services\FoodCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 class FoodEntryController extends Controller
 {
-    public function store(SaveFoodEntryRequest $request): RedirectResponse
+    public function store(SaveFoodEntryRequest $request, FoodCatalogue $catalogue): RedirectResponse
     {
         Gate::authorize('create', FoodEntry::class);
 
-        $entry = FoodEntry::create($request->safe()->except('save_to_catalog'));
+        $entry = FoodEntry::create($this->entryData($request, $catalogue));
+        $catalogue->recordUse($request->user(), $entry->food_id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Entrée ajoutée.')]);
 
         return to_route('journal.show', $entry->date->toDateString());
     }
 
-    public function update(SaveFoodEntryRequest $request, FoodEntry $entry): RedirectResponse
+    public function update(SaveFoodEntryRequest $request, FoodEntry $entry, FoodCatalogue $catalogue): RedirectResponse
     {
         Gate::authorize('update', $entry);
 
-        $entry->update($request->safe()->except('save_to_catalog'));
+        $entry->update($this->entryData($request, $catalogue));
+        $catalogue->recordUse($request->user(), $entry->food_id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Entrée modifiée.')]);
 
@@ -42,5 +45,19 @@ class FoodEntryController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Entrée supprimée.')]);
 
         return to_route('journal.show', $date);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function entryData(SaveFoodEntryRequest $request, FoodCatalogue $catalogue): array
+    {
+        $data = $request->safe()->except('save_to_catalog');
+
+        if ($request->boolean('save_to_catalog') && empty($data['food_id'])) {
+            $data['food_id'] = $catalogue->rememberFromEntry($request->user(), $data)->id;
+        }
+
+        return $data;
     }
 }
