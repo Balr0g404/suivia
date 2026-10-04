@@ -3,6 +3,7 @@
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,8 +25,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('entries/{entry}/duplicate', [FoodEntryController::class, 'duplicate'])
         ->middleware('throttle:60,1')->name('entries.duplicate');
 
-    // Provisoire : remplacé par TransitController en Task 5.
-    Route::get('transit/{date?}', fn () => 'transit')
+    Route::get('transit/{date?}', [TransitController::class, 'show'])
         ->where('date', '\d{4}-\d{2}-\d{2}')
         ->name('transit.show');
 
