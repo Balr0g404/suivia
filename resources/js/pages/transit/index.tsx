@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react';
 import { Droplets, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { DateNav } from '@/components/journal/date-nav';
 import { DaySummary } from '@/components/transit/day-summary';
+import { EventForm } from '@/components/transit/event-form';
 import { EventTimeline } from '@/components/transit/event-timeline';
 import { Button } from '@/components/ui/button';
 import { show } from '@/routes/transit';
@@ -28,11 +30,25 @@ export default function TransitIndex({
     prevDate,
     nextDate,
     today,
+    now,
+    night,
     events,
     summary,
 }: Props) {
-    const onAdd = (type: TransitType) => void type;
-    const onEdit = (event: TransitEvent) => void event;
+    const [formOpen, setFormOpen] = useState(false);
+    const [formType, setFormType] = useState<TransitType>('void');
+    const [editing, setEditing] = useState<TransitEvent | null>(null);
+
+    const onAdd = (type: TransitType) => {
+        setEditing(null);
+        setFormType(type);
+        setFormOpen(true);
+    };
+    const onEdit = (event: TransitEvent) => {
+        setEditing(event);
+        setFormType(event.type);
+        setFormOpen(true);
+    };
 
     return (
         <>
@@ -69,6 +85,17 @@ export default function TransitIndex({
                     <Plus /> Selle
                 </Button>
             </div>
+
+            <EventForm
+                open={formOpen}
+                type={formType}
+                event={editing}
+                date={date}
+                today={today}
+                now={now}
+                night={night}
+                onOpenChange={setFormOpen}
+            />
         </>
     );
 }
