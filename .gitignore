@@ -27,3 +27,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Personal health data (never commit)
+/docs/Suivi-repas.xlsx
