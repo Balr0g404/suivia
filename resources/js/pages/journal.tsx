@@ -60,6 +60,7 @@ export default function Journal({
                     prevDate={prevDate}
                     nextDate={nextDate}
                     today={today}
+                    hrefFor={show}
                 />
                 <BudgetGauge budget={budget} />
                 <DayTotals totals={totals} />

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     Apple,
     BookOpen,
+    Droplets,
     FolderGit2,
     LayoutGrid,
     NotebookPen,
@@ -22,11 +23,13 @@ import {
 import { dashboard } from '@/routes';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
+import { show as transitShow } from '@/routes/transit';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     { title: 'Journal', href: journalShow(), icon: NotebookPen },
     { title: 'Aliments', href: foodsIndex(), icon: Apple },
+    { title: 'Suivi transit', href: transitShow(), icon: Droplets },
     {
         title: 'Dashboard',
         href: dashboard(),

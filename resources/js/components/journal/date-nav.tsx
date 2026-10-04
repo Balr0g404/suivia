@@ -1,17 +1,20 @@
+import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { show } from '@/routes/journal';
+
+export type DateNavHref = NonNullable<InertiaLinkProps['href']>;
 
 type Props = {
+    hrefFor: (date: string) => DateNavHref;
     date: string;
     prevDate: string;
     nextDate: string;
     today: string;
 };
 
-export function DateNav({ date, prevDate, nextDate, today }: Props) {
+export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
     return (
         <nav
             aria-label="Navigation par jour"
@@ -23,7 +26,7 @@ export function DateNav({ date, prevDate, nextDate, today }: Props) {
                 size="icon"
                 aria-label="Jour précédent"
             >
-                <Link href={show(prevDate)}>
+                <Link href={hrefFor(prevDate)}>
                     <ChevronLeft />
                 </Link>
             </Button>
@@ -34,7 +37,7 @@ export function DateNav({ date, prevDate, nextDate, today }: Props) {
                 className="w-auto"
                 onChange={(event) => {
                     if (event.target.value) {
-                        router.visit(show(event.target.value));
+                        router.visit(hrefFor(event.target.value));
                     }
                 }}
             />
@@ -44,13 +47,13 @@ export function DateNav({ date, prevDate, nextDate, today }: Props) {
                 size="icon"
                 aria-label="Jour suivant"
             >
-                <Link href={show(nextDate)}>
+                <Link href={hrefFor(nextDate)}>
                     <ChevronRight />
                 </Link>
             </Button>
             {date !== today && (
                 <Button asChild variant="ghost">
-                    <Link href={show(today)}>Aujourd’hui</Link>
+                    <Link href={hrefFor(today)}>Aujourd’hui</Link>
                 </Button>
             )}
         </nav>
