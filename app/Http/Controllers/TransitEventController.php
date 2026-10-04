@@ -65,6 +65,17 @@ class TransitEventController extends Controller
         return to_route('transit.show', $date);
     }
 
+    public function toggleAsleep(TransitEvent $event): RedirectResponse
+    {
+        Gate::authorize('update', $event);
+
+        abort_unless($event->type === TransitEvent::TYPE_VOID, 422);
+
+        $event->update(['asleep' => ! $event->asleep]);
+
+        return back();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

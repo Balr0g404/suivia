@@ -35,6 +35,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.events.update');
     Route::delete('transit/events/{event}', [TransitEventController::class, 'destroy'])
         ->middleware('throttle:60,1')->name('transit.events.destroy');
+    Route::patch('transit/events/{event}/asleep', [TransitEventController::class, 'toggleAsleep'])
+        ->middleware('throttle:120,1')->name('transit.events.asleep');
 
     Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
     Route::get('foods/search', [FoodController::class, 'search'])
