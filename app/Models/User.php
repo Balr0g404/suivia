@@ -26,6 +26,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
  * @property int|null $height_cm
+ * @property string $night_starts_at
+ * @property string $night_ends_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -89,5 +91,21 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function weightGoals(): HasMany
     {
         return $this->hasMany(WeightGoal::class);
+    }
+
+    /**
+     * @return HasMany<TransitEvent, $this>
+     */
+    public function transitEvents(): HasMany
+    {
+        return $this->hasMany(TransitEvent::class);
+    }
+
+    /**
+     * @return HasMany<TransitIntervention, $this>
+     */
+    public function transitInterventions(): HasMany
+    {
+        return $this->hasMany(TransitIntervention::class);
     }
 }
