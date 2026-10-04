@@ -1,12 +1,78 @@
 import { Head } from '@inertiajs/react';
+import { Droplets, Plus } from 'lucide-react';
+import { DateNav } from '@/components/journal/date-nav';
+import { DaySummary } from '@/components/transit/day-summary';
+import { EventTimeline } from '@/components/transit/event-timeline';
+import { Button } from '@/components/ui/button';
+import { show } from '@/routes/transit';
+import type {
+    NightWindow,
+    TransitEvent,
+    TransitSummary,
+    TransitType,
+} from '@/types/transit';
 
-export default function TransitIndex({ date }: { date: string }) {
+type Props = {
+    date: string;
+    prevDate: string;
+    nextDate: string;
+    today: string;
+    now: string;
+    night: NightWindow;
+    events: TransitEvent[];
+    summary: TransitSummary;
+};
+
+export default function TransitIndex({
+    date,
+    prevDate,
+    nextDate,
+    today,
+    events,
+    summary,
+}: Props) {
+    const onAdd = (type: TransitType) => void type;
+    const onEdit = (event: TransitEvent) => void event;
+
     return (
         <>
             <Head title="Suivi transit" />
-            <h1 className="p-4 text-xl font-semibold">
-                Suivi transit du {date}
-            </h1>
+
+            <div className="mx-auto w-full max-w-2xl space-y-6 p-4 pb-28">
+                <h1 className="sr-only">Suivi transit du {date}</h1>
+
+                <DateNav
+                    date={date}
+                    prevDate={prevDate}
+                    nextDate={nextDate}
+                    today={today}
+                    hrefFor={show}
+                />
+                <DaySummary summary={summary} />
+                <EventTimeline events={events} onEdit={onEdit} />
+            </div>
+
+            <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t bg-background/95 p-3 backdrop-blur md:left-auto md:border-0 md:bg-transparent md:p-6 md:backdrop-blur-none">
+                <Button
+                    size="lg"
+                    className="flex-1 md:flex-none"
+                    onClick={() => onAdd('void')}
+                >
+                    <Plus /> <Droplets /> Miction
+                </Button>
+                <Button
+                    size="lg"
+                    variant="secondary"
+                    className="flex-1 md:flex-none"
+                    onClick={() => onAdd('stool')}
+                >
+                    <Plus /> Selle
+                </Button>
+            </div>
         </>
     );
 }
+
+TransitIndex.layout = {
+    breadcrumbs: [{ title: 'Suivi transit', href: show() }],
+};
