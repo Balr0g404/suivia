@@ -46,6 +46,13 @@ class TransitEventController extends Controller
         $data = $this->normalise($request->validated());
         unset($data['type']);
 
+        // The type-specific columns are NOT NULL for their type: a null means "not sent".
+        foreach ([...self::INTEGERS, ...self::BOOLEANS] as $key) {
+            if (array_key_exists($key, $data) && $data[$key] === null) {
+                unset($data[$key]);
+            }
+        }
+
         $event->update($data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Événement modifié.')]);

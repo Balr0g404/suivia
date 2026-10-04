@@ -36,3 +36,10 @@ export function isInNight(time: string, window: NightWindow): boolean {
 
     return start < end ? t >= start && t < end : t >= start || t < end;
 }
+
+/** Adds elapsed milliseconds to a naive "YYYY-MM-DDTHH:MM" wall-clock string. */
+export function advanceLocal(local: string, elapsedMs: number): string {
+    const base = Date.parse(`${local}:00Z`);
+
+    return new Date(base + elapsedMs).toISOString().slice(0, 16);
+}

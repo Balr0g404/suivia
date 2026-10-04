@@ -1,11 +1,12 @@
 import { Head } from '@inertiajs/react';
 import { Droplets, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DateNav } from '@/components/journal/date-nav';
 import { DaySummary } from '@/components/transit/day-summary';
 import { EventForm } from '@/components/transit/event-form';
 import { EventTimeline } from '@/components/transit/event-timeline';
 import { Button } from '@/components/ui/button';
+import { advanceLocal } from '@/lib/transit';
 import { show } from '@/routes/transit';
 import type {
     NightWindow,
@@ -39,7 +40,19 @@ export default function TransitIndex({
     const [formType, setFormType] = useState<TransitType>('void');
     const [editing, setEditing] = useState<TransitEvent | null>(null);
 
+    // `now` is computed server-side once per visit: keep a client offset so a
+    // tab left open for hours still pre-fills the current time.
+    const loadedAt = useRef<number | null>(null);
+    const [formNow, setFormNow] = useState(now);
+
+    useEffect(() => {
+        loadedAt.current = Date.now();
+    }, [now]);
+
     const onAdd = (type: TransitType) => {
+        setFormNow(
+            advanceLocal(now, Date.now() - (loadedAt.current ?? Date.now())),
+        );
         setEditing(null);
         setFormType(type);
         setFormOpen(true);
@@ -92,7 +105,7 @@ export default function TransitIndex({
                 event={editing}
                 date={date}
                 today={today}
-                now={now}
+                now={formNow}
                 night={night}
                 onOpenChange={setFormOpen}
             />

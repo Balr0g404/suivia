@@ -228,3 +228,20 @@ it('hides other users events on update and delete', function () {
 
     expect($bobEvent->fresh()->comment)->toBe('Secret');
 });
+
+it('treats a null type-specific field on update as not sent instead of failing', function (string $type, array $nulls) {
+    $event = TransitEvent::factory()->for($this->user)->{$type}()->create();
+    $before = $event->fresh()->only(array_keys($nulls));
+    $base = $type === 'void'
+        ? ['occurred_at' => '2026-03-05T14:30']
+        : ['occurred_at' => '2026-03-05T08:15', 'bristol' => 5];
+
+    $this->put(route('transit.events.update', $event), $base + $nulls)
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('transit.show', '2026-03-05'));
+
+    expect($event->fresh()->only(array_keys($nulls)))->toBe($before);
+})->with([
+    'void' => ['void', ['urgency_level' => null, 'leak' => null, 'asleep' => null]],
+    'stool' => ['stool', ['stool_urgent' => null, 'straining_or_pain' => null, 'blood' => null]],
+]);
