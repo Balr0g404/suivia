@@ -39,6 +39,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
+     * In-memory defaults mirroring the column defaults, so a freshly created
+     * instance matches what the database would return.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'night_starts_at' => '23:00:00',
+        'night_ends_at' => '07:00:00',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
