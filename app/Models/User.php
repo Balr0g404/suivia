@@ -28,6 +28,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int|null $height_cm
  * @property string $night_starts_at
  * @property string $night_ends_at
+ * @property bool $is_admin
+ * @property bool $must_change_password
+ * @property Carbon|null $disabled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -47,6 +50,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected $attributes = [
         'night_starts_at' => '23:00:00',
         'night_ends_at' => '07:00:00',
+        'is_admin' => false,
+        'must_change_password' => false,
     ];
 
     /**
@@ -61,7 +66,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'height_cm' => 'integer',
+            'is_admin' => 'boolean',
+            'must_change_password' => 'boolean',
+            'disabled_at' => 'datetime',
         ];
+    }
+
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
+    }
+
+    public static function activeAdminCount(): int
+    {
+        return static::query()->where('is_admin', true)->whereNull('disabled_at')->count();
+    }
+
+    public function isLastActiveAdmin(): bool
+    {
+        return $this->is_admin && ! $this->isDisabled() && static::activeAdminCount() === 1;
     }
 
     /**
