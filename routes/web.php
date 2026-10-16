@@ -3,6 +3,7 @@
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('foods.update');
     Route::delete('foods/{food}', [FoodController::class, 'destroy'])
         ->middleware('throttle:60,1')->name('foods.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('password/change', [PasswordChangeController::class, 'show'])->name('password.change.show');
+    Route::put('password/change', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.change.update');
 });
 
 require __DIR__.'/settings.php';
