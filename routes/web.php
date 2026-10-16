@@ -55,6 +55,12 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
     Route::post('users', [AdminUserController::class, 'store'])
         ->middleware('throttle:30,1')->name('users.store');
+    Route::patch('users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
+    Route::post('users/{user}/password', [AdminUserController::class, 'resetPassword'])
+        ->middleware('throttle:30,1')->name('users.password');
+    Route::post('users/{user}/disable', [AdminUserController::class, 'disable'])->name('users.disable');
+    Route::post('users/{user}/enable', [AdminUserController::class, 'enable'])->name('users.enable');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 });
 
 Route::middleware('auth')->group(function () {

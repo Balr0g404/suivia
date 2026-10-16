@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ResetUserPasswordRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\User;
+use App\Services\AccountSafeguards;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -46,6 +48,63 @@ class UserController extends Controller
         ])->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Utilisateur créé.')]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function updateRole(Request $request, User $user, AccountSafeguards $safeguards): RedirectResponse
+    {
+        $request->validate(['is_admin' => ['required', 'boolean']]);
+        $safeguards->assertCanChange($request->user(), $user);
+
+        $user->forceFill(['is_admin' => $request->boolean('is_admin')])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Rôle mis à jour.')]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function resetPassword(ResetUserPasswordRequest $request, User $user, AccountSafeguards $safeguards): RedirectResponse
+    {
+        $safeguards->assertCanChange($request->user(), $user);
+
+        $user->forceFill([
+            'password' => $request->validated('password'),
+            'must_change_password' => true,
+        ])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Mot de passe temporaire défini.')]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function disable(Request $request, User $user, AccountSafeguards $safeguards): RedirectResponse
+    {
+        $safeguards->assertCanChange($request->user(), $user);
+
+        $user->forceFill(['disabled_at' => now()])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Compte désactivé.')]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function enable(User $user): RedirectResponse
+    {
+        $user->forceFill(['disabled_at' => null])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Compte réactivé.')]);
+
+        return to_route('admin.users.index');
+    }
+
+    public function destroy(Request $request, User $user, AccountSafeguards $safeguards): RedirectResponse
+    {
+        $safeguards->assertCanChange($request->user(), $user);
+
+        $user->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Compte supprimé.')]);
 
         return to_route('admin.users.index');
     }
