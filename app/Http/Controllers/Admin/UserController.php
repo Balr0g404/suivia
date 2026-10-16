@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class UserController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $users = User::query()->orderBy('name')->get()->map(fn (User $user) => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'is_admin' => $user->is_admin,
+            'disabled_at' => $user->disabled_at?->toIso8601String(),
+            'must_change_password' => $user->must_change_password,
+            'created_at' => $user->created_at?->toDateString(),
+            'is_self' => $user->is($request->user()),
+        ])->all();
+
+        return Inertia::render('admin/users/index', [
+            'users' => array_values($users),
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ]);
+    }
+
+    public function store(StoreUserRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        (new User)->forceFill([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'email_verified_at' => now(),
+            'must_change_password' => true,
+            'is_admin' => $request->boolean('is_admin'),
+        ])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Utilisateur créé.')]);
+
+        return to_route('admin.users.index');
+    }
+}

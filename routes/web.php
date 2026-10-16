@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('foods.update');
     Route::delete('foods/{food}', [FoodController::class, 'destroy'])
         ->middleware('throttle:60,1')->name('foods.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('users', [AdminUserController::class, 'store'])
+        ->middleware('throttle:30,1')->name('users.store');
 });
 
 Route::middleware('auth')->group(function () {

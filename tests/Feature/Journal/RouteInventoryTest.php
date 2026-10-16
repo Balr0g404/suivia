@@ -3,7 +3,7 @@
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
-const DATA_ROUTE_PREFIXES = ['journal.', 'entries.', 'foods.', 'transit.'];
+const DATA_ROUTE_PREFIXES = ['journal.', 'entries.', 'foods.', 'transit.', 'admin.'];
 
 function dataRoutes(): array
 {
@@ -22,6 +22,7 @@ it('finds the expected data routes', function () {
         'foods.update', 'foods.destroy',
         'transit.show', 'transit.events.store', 'transit.events.update',
         'transit.events.destroy', 'transit.events.asleep',
+        'admin.users.index', 'admin.users.store',
     );
 });
 
@@ -29,5 +30,16 @@ it('keeps every data route behind auth and verified', function () {
     foreach (dataRoutes() as $route) {
         expect($route->gatherMiddleware())
             ->toContain('auth', 'verified');
+    }
+});
+
+it('requires the admin middleware on every admin route', function () {
+    $adminRoutes = collect(dataRoutes())
+        ->filter(fn (RoutingRoute $route) => str_starts_with((string) $route->getName(), 'admin.'));
+
+    expect($adminRoutes)->not->toBeEmpty();
+
+    foreach ($adminRoutes as $route) {
+        expect($route->gatherMiddleware())->toContain('admin');
     }
 });
