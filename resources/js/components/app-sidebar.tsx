@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     Apple,
     BookOpen,
@@ -6,6 +6,7 @@ import {
     FolderGit2,
     LayoutGrid,
     NotebookPen,
+    UserCog,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -21,10 +22,11 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as adminUsersIndex } from '@/routes/admin/users';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
 import { show as transitShow } from '@/routes/transit';
-import type { NavItem } from '@/types';
+import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     { title: 'Journal', href: journalShow(), icon: NotebookPen },
@@ -51,6 +53,14 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const navItems: NavItem[] = auth.user.is_admin
+        ? [
+              ...mainNavItems,
+              { title: 'Utilisateurs', href: adminUsersIndex(), icon: UserCog },
+          ]
+        : mainNavItems;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -66,7 +76,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>
