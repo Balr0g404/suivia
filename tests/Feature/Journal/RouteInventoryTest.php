@@ -3,7 +3,7 @@
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
-const DATA_ROUTE_PREFIXES = ['journal.', 'entries.', 'foods.', 'transit.', 'admin.', 'budget.'];
+const DATA_ROUTE_PREFIXES = ['journal.', 'entries.', 'foods.', 'transit.', 'admin.', 'budget.', 'stats.'];
 
 function dataRoutes(): array
 {
@@ -24,6 +24,7 @@ it('finds the expected data routes', function () {
         'transit.events.destroy', 'transit.events.asleep',
         'admin.users.index', 'admin.users.store',
         'budget.index', 'budget.store', 'budget.destroy',
+        'stats.index',
     );
 });
 

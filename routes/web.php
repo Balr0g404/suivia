@@ -7,6 +7,7 @@ use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('budget.store');
     Route::delete('budget/{budget}', [BudgetController::class, 'destroy'])
         ->middleware('throttle:60,1')->name('budget.destroy');
+
+    Route::get('stats', [StatsController::class, 'index'])
+        ->middleware('throttle:120,1')->name('stats.index');
 
     Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
     Route::get('foods/search', [FoodController::class, 'search'])
