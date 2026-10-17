@@ -1,19 +1,18 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { BudgetRing } from '@/components/journal/budget-ring';
-import { DateNav } from '@/components/journal/date-nav';
+import { BudgetSummary } from '@/components/journal/budget-summary';
+import { DayPickerNav } from '@/components/day-picker-nav';
 import { DayTotals } from '@/components/journal/day-totals';
 import { DuplicateDialog } from '@/components/journal/duplicate-dialog';
 import { EntryForm } from '@/components/journal/entry-form';
 import { EntryList } from '@/components/journal/entry-list';
 import { ListSkeleton } from '@/components/list-skeleton';
-import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useNavigating } from '@/hooks/use-navigating';
 import { show } from '@/routes/journal';
 import type {
-    BudgetSummary,
+    BudgetSummary as BudgetSummaryType,
     DayTotals as DayTotalsType,
     Entry,
     EntryGroup,
@@ -26,13 +25,11 @@ type Props = {
     today: string;
     groups: EntryGroup[];
     totals: DayTotalsType;
-    budget: BudgetSummary;
+    budget: BudgetSummaryType;
 };
 
 export default function Journal({
     date,
-    prevDate,
-    nextDate,
     today,
     groups,
     totals,
@@ -56,32 +53,42 @@ export default function Journal({
         <>
             <Head title="Journal" />
 
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
-                <PageHeader
-                    title="Journal"
-                    description="Ce que vous avez mangé, jour après jour."
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <DateNav
-                        date={date}
-                        prevDate={prevDate}
-                        nextDate={nextDate}
-                        today={today}
-                        hrefFor={show}
-                    />
-                    <Button className="min-h-11" onClick={openCreate}>
-                        <Plus /> Ajouter un aliment
-                    </Button>
-                </div>
-                <div className="grid min-w-0 gap-3 md:grid-cols-2 md:items-center">
-                    <BudgetRing budget={budget} size={112} />
-                    <DayTotals totals={totals} />
+            <div className="mx-auto w-full space-y-6 p-4 md:p-6 xl:p-10">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+                    <div>
+                        <p className="text-[10px] font-medium tracking-[0.18em] text-muted-foreground">
+                            MON ALIMENTATION
+                        </p>
+                        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight md:text-4xl">
+                            Journal
+                        </h1>
+                    </div>
+                    <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                        <DayPickerNav
+                            value={date}
+                            today={today}
+                            onChange={(day) => router.visit(show(day))}
+                        />
+                        <Button
+                            className="h-9 shrink-0 gap-1.5 px-3 text-xs [@media(pointer:coarse)]:h-11"
+                            aria-label="Ajouter un aliment"
+                            onClick={openCreate}
+                        >
+                            <Plus className="size-4" />
+                            Ajouter
+                        </Button>
+                    </div>
+                </header>
+                <div className="grid min-w-0 gap-6 border-b pb-6 md:grid-cols-2 md:items-center md:gap-12">
+                    <BudgetSummary budget={budget} />
+                    <DayTotals totals={totals} compact />
                 </div>
                 <div aria-busy={navigating}>
                     {navigating ? (
                         <ListSkeleton />
                     ) : (
                         <EntryList
+                            key={date}
                             groups={groups}
                             onCreate={openCreate}
                             onEdit={openEdit}
