@@ -12,7 +12,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 
 1. *Project → New resource → Git repository* (ou *Private repository*), branche `main`.
 2. **Build Pack : Docker Compose**. *Base directory* : `/`. *Docker Compose Location* : `/docker-compose.prod.yml`. Laisser le mode **Raw désactivé** (Coolify doit générer ses labels et réseaux).
-3. **Domaine du service `app`** : `https://suivia.example.com:8080` (8080 est le port *interne* ; l'URL publique reste `https://suivia.example.com`). Aucun domaine sur `postgres` ni `backup`.
+3. **Domaine du service `app`** : `https://suivia.example.com:8080` (8080 est le port *interne* ; l'URL publique reste `https://suivia.example.com`). Aucun domaine sur `postgres`.
 4. Ne publier aucun port sur le VPS : le Compose n'utilise que `expose`, et ne fixe ni `container_name` ni port hôte. Seul le proxy Coolify écoute en 80/443.
 5. Renseigner les variables (section 3) **avant** le premier déploiement, puis *Deploy*.
 6. Une fois le certificat émis, activer HSTS au niveau du proxy (sans `includeSubDomains` ni preload) et vérifier la redirection HTTP → HTTPS.
@@ -27,20 +27,22 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 | `DB_PASSWORD` | à générer | secret long et aléatoire (`openssl rand -hex 24`) |
 | `DB_DATABASE`, `DB_USERNAME` | optionnelles | `mydiet` par défaut |
 | `TRUSTED_PROXIES` | à relever | IP/CIDR du proxy, voir section 4 |
-| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | **à fournir** | relais SMTP (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
-| `BACKUP_INTERVAL_SECONDS`, `BACKUP_RETENTION_DAYS` | optionnelles | `86400`, `14` |
+| `MAIL_MAILER` | imposée par défaut | `smtp` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | défauts prévus pour mailcow | `mail.example.com`, `587`, `suivia@example.com`, `suivia@example.com` |
+| `MAIL_PASSWORD` | **à fournir** | mot de passe de la boîte `suivia@example.com` (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
+| `MAIL_SCHEME` | optionnelle | vide pour le port 587 (STARTTLS) ; `smtps` si vous passez au port 465 |
 
 **`APP_KEY`** : générez-la une fois, hors du serveur (`echo "base64:$(openssl rand -base64 32)"`), collez-la dans Coolify et **conservez-la ailleurs que sur le VPS**. Elle ne doit jamais être régénérée au build ni au démarrage : la changer invalide les sessions et les données chiffrées.
 
 **`DB_PASSWORD`** : PostgreSQL ne lit ce mot de passe qu'à l'initialisation du volume. Modifier la variable plus tard **ne change pas** le mot de passe d'un volume existant (il faut alors `ALTER USER`, puis la nouvelle valeur dans Coolify).
 
-SMTP : après le premier déploiement, testez une réinitialisation de mot de passe réelle ; la fonction n'est considérée opérationnelle qu'après cet essai.
+Mailcow : créez la boîte `suivia@example.com` (ou un alias avec identifiants SMTP dédiés) ; l'authentification SMTP se fait avec l'adresse complète. Après le premier déploiement, testez une réinitialisation de mot de passe réelle ; la fonction n'est considérée opérationnelle qu'après cet essai.
 
 ## 4. Relever `TRUSTED_PROXIES`
 
 Sans cette variable, l'application ignore tous les en-têtes `X-Forwarded-*` et peut ne pas reconnaître HTTPS (cookies, redirections). Elle ne fait confiance qu'aux adresses listées.
 
-Sur le VPS, après un premier déploiement, relevez le sous-réseau du réseau Docker de l'application (il ne contient que le proxy Coolify et les trois services) :
+Sur le VPS, après un premier déploiement, relevez le sous-réseau du réseau Docker de l'application (il ne contient que le proxy Coolify et les services) :
 
 ```sh
 docker network ls --format '{{.Name}}' | grep <uuid-de-l-application>
@@ -52,7 +54,7 @@ Saisissez ce CIDR (plusieurs valeurs séparées par des virgules) dans `TRUSTED_
 ## 5. Vérifications après déploiement
 
 - `https://suivia.example.com/up` répond 200 ; la page de connexion s'affiche, sans erreur dans la console du navigateur.
-- Les trois services sont *healthy* dans Coolify ; `backup` a produit un premier dump (`ls -lt /backups`).
+- Les deux services sont *healthy* dans Coolify.
 - `ss -tlnp` sur le VPS : aucun port 8080 ni 5432 à l'écoute côté hôte.
 
 ## 6. Créer le compte administrateur Admin
@@ -86,22 +88,21 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
    docker exec <conteneur-app> ls -l /tmp/mydiet-import
    ```
 
-4. **Sauvegarde manuelle** : terminal du service `backup`, `backup.sh once`.
-5. Dans le terminal du service `app` :
+4. Dans le terminal du service `app` :
 
    ```sh
    php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com --dry-run
    ```
 
    Lisez le rapport avant d'aller plus loin. Résultat de la simulation locale sur le vrai classeur (compte jetable, aucune écriture) : **10 000 lignes lues** dont 8 967 lignes de remplissage sans nom (écartées normalement), **1 031 importables**, 320 aliments créés, 2 lignes réellement écartées (une quantité absente, une densité hors 0–900 kcal/100 g) : soit les 1 033 lignes attendues. Un écart notable avec ces chiffres est à comprendre avant l'import réel, pas à forcer.
-6. Import réel, puis relance pour vérifier l'idempotence (« Importées : 0 », « Déjà présentes : 1031 ») :
+5. Import réel, puis relance pour vérifier l'idempotence (« Importées : 0 », « Déjà présentes : 1031 ») :
 
    ```sh
    php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com
    php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com
    ```
 
-7. Après succès, supprimez les copies :
+6. Après succès, supprimez les copies :
 
    ```sh
    docker exec -u root <conteneur-app> rm -rf /tmp/mydiet-import
@@ -113,19 +114,19 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 ## 8. Redéploiement, rollback, secours
 
 - **Redéploiement** : *Deploy* dans Coolify. Au démarrage, l'entrypoint met en cache la config, lance `migrate --force`, puis sert. Une erreur (variable manquante, migration en échec) arrête le conteneur et reste visible dans ses logs. Une seule instance `app` : ne pas passer à plusieurs réplicas sans sortir les migrations du démarrage.
-- **Rollback du code** : redéployer un commit antérieur. **Aucune migration n'est annulée automatiquement** : si le commit visé précède une migration déjà appliquée, restaurer d'abord un dump (voir `backup-restore.md`) ou écrire une migration corrective.
-- **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer les volumes `postgres-data` et `backups` depuis Coolify sans dump copié hors du VPS.
+- **Rollback du code** : redéployer un commit antérieur. **Aucune migration n'est annulée automatiquement** : si le commit visé précède une migration déjà appliquée, écrire une migration corrective (il n'y a pas de sauvegarde à restaurer).
+- **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer le volume `postgres-data` depuis Coolify : **il n'existe aucune sauvegarde** (choix assumé, VPS à stockage réduit). En cas de besoin ponctuel : `pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /tmp/mydiet.dump` dans le terminal du service `postgres`, puis copie hors du VPS. L'historique du tableur reste réimportable.
 - **Secours** : logs du service (stderr JSON/Laravel), `/up` (503 si la base ne répond pas), terminal `app` pour `php artisan`, terminal `postgres` pour `psql`.
 
 ## 9. Limites connues
 
-- Les sauvegardes sont sur le même VPS : copiez-les régulièrement ailleurs (voir `backup-restore.md`).
-- Le SMTP, l'accès Coolify et la copie hors VPS restent à configurer côté serveur.
+- Aucune sauvegarde automatique : la perte du volume `postgres-data` ou du VPS fait perdre les saisies postérieures à l'import du tableur.
+- Le SMTP et l'accès Coolify restent à configurer côté serveur.
 - Images testées localement : `dunglas/frankenphp:1-php8.4-bookworm` (FrankenPHP 1.13.1, PHP 8.4.26, digest `sha256:14007e62…8b07`), `node:24-bookworm-slim` (`sha256:a5f4366e…`), `composer:2` (`sha256:af98f42d…`), `postgres:18-bookworm` (`sha256:afc7e2d4…`).
 
 ## Ce qui a été vérifié localement
 
-`bash scripts/check-production.sh all` (projet Docker jetable, secrets synthétiques) : Compose valide sans port public, image non root sans outil de build ni fichier privé, migrations et persistance après recréation de l'app, démarrage refusé sans `APP_KEY`, `/up` en 503 sans base puis reprise, sauvegarde/restauration en base neuve, création de comptes, dry-run, import ciblé idempotent et isolation entre comptes. `bash scripts/check-production.sh dryrun <classeur.xlsx>` rejoue la simulation sur un classeur réel en n'affichant que des compteurs.
+`bash scripts/check-production.sh all` (projet Docker jetable, secrets synthétiques) : Compose valide sans port public, image non root sans outil de build ni fichier privé, migrations et persistance après recréation de l'app, démarrage refusé sans `APP_KEY`, `/up` en 503 sans base puis reprise, création de comptes, dry-run, import ciblé idempotent et isolation entre comptes. `bash scripts/check-production.sh dryrun <classeur.xlsx>` rejoue la simulation sur un classeur réel en n'affichant que des compteurs.
 
 Contrôle navigateur (Chromium headless sur l'image de production, port loopback en HTTP) : la page `/login` se charge sous la CSP stricte, React s'initialise, polices et scripts viennent de l'application, **aucune requête externe, aucune erreur console ni violation CSP**. Limite : la simulation est en HTTP ; le cookie de session `Secure` et la reconnaissance HTTPS derrière le proxy ne sont couverts que par les tests PHP (`tests/Feature/Production`), pas par une connexion complète réelle.
 

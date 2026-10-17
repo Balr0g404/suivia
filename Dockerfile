@@ -31,15 +31,6 @@ COPY resources resources
 RUN npm ci && npm run build \
     && rm -rf node_modules
 
-# Backup: pg_dump loop on its own image, script embedded (no bind from the repo).
-FROM postgres:18-bookworm AS backup
-COPY --chmod=0755 docker/backup.sh /usr/local/bin/backup.sh
-RUN mkdir /backups && chown postgres:postgres /backups && chmod 0700 /backups
-ENV TZ=Europe/Paris
-USER postgres
-ENTRYPOINT ["/usr/local/bin/backup.sh"]
-CMD ["loop"]
-
 # Runtime: no Node, no Composer, no dev files.
 FROM dunglas/frankenphp:1-php8.4-bookworm AS app
 RUN apt-get update \
