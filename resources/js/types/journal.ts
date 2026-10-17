@@ -45,8 +45,15 @@ export type BudgetSummary = {
 export type FoodItem = {
     id: number;
     name: string;
+    brand: string | null;
+    barcode: string | null;
+    source: 'manual' | 'scan' | 'off';
     kcal_per_100g: number;
     protein_per_100g: number | null;
     carbs_per_100g: number | null;
+    sugars_per_100g: number | null;
     fat_per_100g: number | null;
+    saturated_fat_per_100g: number | null;
+    fiber_per_100g: number | null;
+    salt_per_100g: number | null;
 };

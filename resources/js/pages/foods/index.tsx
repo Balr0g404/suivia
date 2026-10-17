@@ -86,8 +86,13 @@ export default function FoodsIndex({
                                         {food.name}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                        {formatNumber(food.kcal_per_100g, 1)}{' '}
+                                        {food.brand && <>{food.brand} · </>}
+                                        {formatNumber(
+                                            food.kcal_per_100g,
+                                            1,
+                                        )}{' '}
                                         kcal / 100 g
+                                        {food.barcode && <> · {food.barcode}</>}
                                     </p>
                                 </div>
                                 <Button

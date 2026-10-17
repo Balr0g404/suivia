@@ -1,6 +1,11 @@
-import { Form } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
+import { ScanBarcode } from 'lucide-react';
+import { useState } from 'react';
 import FoodController from '@/actions/App/Http/Controllers/FoodController';
 import InputError from '@/components/input-error';
+import { BarcodeScanner } from '@/components/scan/barcode-scanner';
+import { LabelScanner } from '@/components/scan/label-scanner';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -11,29 +16,77 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    checkNutritionConsistency,
+    type LabelKey,
+    type LabelValues,
+    type ParsedLabel,
+} from '@/lib/nutrition-label';
+import { index } from '@/routes/foods';
 import type { FoodItem } from '@/types/journal';
 
 type Props = {
     food: FoodItem | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** Starting values for a new food (for example a scanned barcode). */
+    initial?: Partial<FoodItem>;
+    onSaved?: (food: FoodItem) => void;
 };
 
-const FIELDS = [
-    ['kcal_per_100g', 'kcal / 100 g', 900],
-    ['protein_per_100g', 'Protéines (g)', 100],
-    ['carbs_per_100g', 'Glucides (g)', 100],
-    ['fat_per_100g', 'Lipides (g)', 100],
+const NUTRIENT_FIELDS = [
+    ['kcal_per_100g', 'kcal', 'Calories (kcal / 100 g)', 900],
+    ['protein_per_100g', 'protein', 'Protéines (g)', 100],
+    ['carbs_per_100g', 'carbs', 'Glucides (g)', 100],
+    ['sugars_per_100g', 'sugars', 'dont sucres (g)', 100],
+    ['fat_per_100g', 'fat', 'Lipides (g)', 100],
+    ['saturated_fat_per_100g', 'saturated_fat', 'dont saturés (g)', 100],
+    ['fiber_per_100g', 'fiber', 'Fibres (g)', 100],
+    ['salt_per_100g', 'salt', 'Sel (g)', 100],
 ] as const;
 
-export function FoodForm({ food, open, onOpenChange }: Props) {
-    const action = food
-        ? FoodController.update.form(food.id)
-        : FoodController.store.form();
+type NutrientColumn = (typeof NUTRIENT_FIELDS)[number][0];
+
+type FormData = {
+    name: string;
+    brand: string;
+    barcode: string;
+    source: 'manual' | 'scan';
+    confirm_duplicate: boolean;
+} & Record<NutrientColumn, string>;
+
+const text = (value: number | string | null | undefined) =>
+    value === null || value === undefined ? '' : String(value);
+
+function initialData(
+    food: FoodItem | null,
+    initial?: Partial<FoodItem>,
+): FormData {
+    const base = food ?? initial ?? {};
+
+    return {
+        name: text(base.name),
+        brand: text(base.brand),
+        barcode: text(base.barcode),
+        source: initial?.source === 'scan' ? 'scan' : 'manual',
+        confirm_duplicate: false,
+        kcal_per_100g: text(base.kcal_per_100g),
+        protein_per_100g: text(base.protein_per_100g),
+        carbs_per_100g: text(base.carbs_per_100g),
+        sugars_per_100g: text(base.sugars_per_100g),
+        fat_per_100g: text(base.fat_per_100g),
+        saturated_fat_per_100g: text(base.saturated_fat_per_100g),
+        fiber_per_100g: text(base.fiber_per_100g),
+        salt_per_100g: text(base.salt_per_100g),
+    };
+}
+
+export function FoodForm(props: Props) {
+    const { food, open, onOpenChange, initial } = props;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent className="max-h-[92dvh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
                         {food ? 'Modifier l’aliment' : 'Nouvel aliment'}
@@ -44,63 +97,221 @@ export function FoodForm({ food, open, onOpenChange }: Props) {
                     </DialogDescription>
                 </DialogHeader>
                 {open && (
-                    <Form
-                        key={food?.id ?? 'new'}
-                        {...action}
-                        onSuccess={() => onOpenChange(false)}
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="food-name">Nom</Label>
-                                    <Input
-                                        id="food-name"
-                                        name="name"
-                                        required
-                                        defaultValue={food?.name ?? ''}
-                                    />
-                                    <InputError message={errors.name} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    {FIELDS.map(([field, label, max]) => (
-                                        <div key={field} className="grid gap-2">
-                                            <Label htmlFor={field}>
-                                                {label}
-                                            </Label>
-                                            <Input
-                                                id={field}
-                                                name={field}
-                                                type="number"
-                                                inputMode="decimal"
-                                                step="0.01"
-                                                min="0"
-                                                max={max}
-                                                required={
-                                                    field === 'kcal_per_100g'
-                                                }
-                                                defaultValue={
-                                                    food?.[field] ?? ''
-                                                }
-                                            />
-                                            <InputError
-                                                message={errors[field]}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                                <Button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="w-full"
-                                >
-                                    Enregistrer
-                                </Button>
-                            </>
-                        )}
-                    </Form>
+                    <FoodFields
+                        key={food?.id ?? `new-${initial?.barcode ?? ''}`}
+                        {...props}
+                    />
                 )}
             </DialogContent>
         </Dialog>
+    );
+}
+
+function FoodFields({ food, onOpenChange, initial, onSaved }: Props) {
+    const form = useForm<FormData>(initialData(food, initial));
+    const [scanned, setScanned] = useState<Set<LabelKey>>(new Set());
+    const [scanningBarcode, setScanningBarcode] = useState(false);
+
+    const columnOf = (key: LabelKey): NutrientColumn =>
+        NUTRIENT_FIELDS.find((field) => field[1] === key)![0];
+
+    const applyLabel = ({ values, found }: ParsedLabel) => {
+        for (const key of found) {
+            form.setData(columnOf(key), String(values[key]));
+        }
+        form.setData('source', 'scan');
+        setScanned(new Set(found));
+    };
+
+    const edit = (column: NutrientColumn, value: string) => {
+        form.setData(column, value);
+        const key = NUTRIENT_FIELDS.find((field) => field[0] === column)![1];
+        setScanned((current) => {
+            const next = new Set(current);
+            next.delete(key);
+
+            return next;
+        });
+    };
+
+    const numbers: LabelValues = {};
+    for (const [column, key] of NUTRIENT_FIELDS) {
+        if (form.data[column] !== '') {
+            numbers[key] = Number(form.data[column]);
+        }
+    }
+    const warnings = checkNutritionConsistency(numbers);
+
+    const submit = (confirmDuplicate: boolean) => {
+        form.transform((data) => ({
+            ...data,
+            confirm_duplicate: confirmDuplicate,
+            source:
+                data.source === 'scan' || food?.source !== 'scan'
+                    ? data.source
+                    : undefined,
+        }));
+
+        const options = {
+            preserveScroll: true,
+            onSuccess: (page: unknown) => {
+                const saved = (page as { flash?: { food?: FoodItem } }).flash
+                    ?.food;
+                onOpenChange(false);
+                if (saved) {
+                    onSaved?.(saved);
+                }
+            },
+        };
+
+        if (food) {
+            form.put(FoodController.update.url(food.id), options);
+        } else {
+            form.post(FoodController.store.url(), options);
+        }
+    };
+
+    const duplicate = (form.errors as Record<string, string | undefined>)
+        .duplicate;
+
+    return (
+        <form
+            className="space-y-4"
+            onSubmit={(event) => {
+                event.preventDefault();
+                submit(false);
+            }}
+        >
+            <LabelScanner onResult={applyLabel} />
+
+            <div className="grid gap-2">
+                <Label htmlFor="food-name">Nom</Label>
+                <Input
+                    id="food-name"
+                    required
+                    value={form.data.name}
+                    onChange={(event) =>
+                        form.setData('name', event.target.value)
+                    }
+                />
+                <InputError message={form.errors.name} />
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="food-brand">Marque (facultatif)</Label>
+                <Input
+                    id="food-brand"
+                    value={form.data.brand}
+                    onChange={(event) =>
+                        form.setData('brand', event.target.value)
+                    }
+                />
+                <InputError message={form.errors.brand} />
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="food-barcode">Code-barres (facultatif)</Label>
+                <div className="flex gap-2">
+                    <Input
+                        id="food-barcode"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={form.data.barcode}
+                        onChange={(event) =>
+                            form.setData('barcode', event.target.value)
+                        }
+                    />
+                    <Button
+                        type="button"
+                        variant="outline"
+                        aria-label="Scanner le code-barres"
+                        onClick={() => setScanningBarcode((value) => !value)}
+                    >
+                        <ScanBarcode className="size-4" />
+                    </Button>
+                </div>
+                {scanningBarcode && (
+                    <BarcodeScanner
+                        onDetected={(code) => {
+                            form.setData((data) => ({
+                                ...data,
+                                barcode: code,
+                                source: 'scan',
+                            }));
+                            setScanningBarcode(false);
+                        }}
+                        onCancel={() => setScanningBarcode(false)}
+                    />
+                )}
+                <InputError message={form.errors.barcode} />
+                {form.errors.barcode && form.data.barcode && (
+                    <Link
+                        href={index.url({ query: { q: form.data.barcode } })}
+                        className="text-sm underline"
+                    >
+                        Voir l’aliment existant
+                    </Link>
+                )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+                {NUTRIENT_FIELDS.map(([column, key, label, max]) => (
+                    <div key={column} className="grid gap-2">
+                        <Label htmlFor={column}>{label}</Label>
+                        <Input
+                            id={column}
+                            type="number"
+                            inputMode="decimal"
+                            step="0.01"
+                            min="0"
+                            max={max}
+                            required={column === 'kcal_per_100g'}
+                            value={form.data[column]}
+                            onChange={(event) =>
+                                edit(column, event.target.value)
+                            }
+                        />
+                        {scanned.has(key) && (
+                            <p className="text-xs text-muted-foreground">
+                                lu par scan, à vérifier
+                            </p>
+                        )}
+                        <InputError message={form.errors[column]} />
+                    </div>
+                ))}
+            </div>
+
+            {warnings.length > 0 && (
+                <Alert>
+                    <AlertDescription>
+                        <ul className="list-disc space-y-1 pl-4">
+                            {warnings.map((warning) => (
+                                <li key={warning}>{warning}</li>
+                            ))}
+                        </ul>
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            {duplicate && (
+                <Alert>
+                    <AlertDescription className="grid gap-2">
+                        <span>{duplicate}</span>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={form.processing}
+                            onClick={() => submit(true)}
+                        >
+                            Créer quand même
+                        </Button>
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            <Button type="submit" disabled={form.processing} className="w-full">
+                Enregistrer
+            </Button>
+        </form>
     );
 }

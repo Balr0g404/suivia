@@ -197,3 +197,12 @@ it('rejects inconsistent sub-nutrients', function (array $overrides, string $fie
 it('accepts sub-nutrients without their parent', function () {
     $this->post(route('foods.store'), foodPayload(['sugars_per_100g' => 12]))->assertSessionHasNoErrors();
 });
+
+it('goes back to the page that sent the form and flashes the created food', function () {
+    $this->from(route('journal.show', '2026-03-01'))
+        ->post(route('foods.store'), foodPayload(['brand' => 'Bonne Maman', 'barcode' => '3017620422003']))
+        ->assertRedirect(route('journal.show', '2026-03-01'))
+        ->assertSessionHas('inertia.flash_data.food.name', 'Banane')
+        ->assertSessionHas('inertia.flash_data.food.barcode', '3017620422003')
+        ->assertSessionHas('inertia.flash_data.food.id', Food::query()->sole()->id);
+});

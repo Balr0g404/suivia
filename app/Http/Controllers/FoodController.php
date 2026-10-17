@@ -55,11 +55,12 @@ class FoodController extends Controller
     {
         Gate::authorize('create', Food::class);
 
-        Food::create($request->foodData());
+        $food = Food::create($request->foodData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment ajouté.')]);
+        Inertia::flash('food', $this->serialise($food->refresh()));
 
-        return to_route('foods.index');
+        return redirect()->back(fallback: route('foods.index'));
     }
 
     public function update(SaveFoodRequest $request, Food $food): RedirectResponse
@@ -70,7 +71,7 @@ class FoodController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment modifié.')]);
 
-        return to_route('foods.index');
+        return redirect()->back(fallback: route('foods.index'));
     }
 
     public function destroy(Food $food): RedirectResponse
