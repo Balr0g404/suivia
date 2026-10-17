@@ -11,6 +11,7 @@ use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
 use App\Http\Controllers\TransitInterventionController;
+use App\Http\Controllers\TransitSettingsController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +56,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.interventions.destroy');
     Route::post('transit/interventions/{intervention}/end', [TransitInterventionController::class, 'end'])
         ->middleware('throttle:60,1')->name('transit.interventions.end');
+
+    Route::put('transit/settings/night', [TransitSettingsController::class, 'updateNight'])
+        ->middleware('throttle:60,1')->name('transit.settings.night');
 
     Route::get('budget', [BudgetController::class, 'index'])->name('budget.index');
     Route::post('budget', [BudgetController::class, 'store'])

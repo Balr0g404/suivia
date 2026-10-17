@@ -15,6 +15,7 @@ return [
     'date' => 'Le champ :attribute doit être une date valide.',
     'date_format' => 'Le champ :attribute doit correspondre au format :format.',
     'decimal' => 'Le champ :attribute doit comporter au plus une décimale.',
+    'different' => 'Les champs :attribute et :other doivent être différents.',
     'email' => 'Le champ :attribute doit être une adresse e-mail valide.',
     'exists' => 'La valeur choisie pour :attribute est invalide.',
     'in' => 'La valeur choisie pour :attribute est invalide.',
@@ -45,6 +46,8 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'night_starts_at' => 'début de nuit',
+        'night_ends_at' => 'fin de nuit',
         'kind' => 'type',
         'starts_on' => 'date de début',
         'ends_on' => 'date de fin',
