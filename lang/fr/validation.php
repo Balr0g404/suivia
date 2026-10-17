@@ -46,6 +46,8 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'before' => 'fenêtre avant',
+        'intervention' => 'intervention',
         'night_starts_at' => 'début de nuit',
         'night_ends_at' => 'fin de nuit',
         'kind' => 'type',

@@ -12,6 +12,7 @@ use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
 use App\Http\Controllers\TransitInterventionController;
 use App\Http\Controllers\TransitSettingsController;
+use App\Http\Controllers\TransitStatsController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +60,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('transit/settings/night', [TransitSettingsController::class, 'updateNight'])
         ->middleware('throttle:60,1')->name('transit.settings.night');
+
+    Route::get('transit/stats', TransitStatsController::class)
+        ->middleware('throttle:120,1')->name('transit.stats');
 
     Route::get('budget', [BudgetController::class, 'index'])->name('budget.index');
     Route::post('budget', [BudgetController::class, 'store'])
