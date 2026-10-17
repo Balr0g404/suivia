@@ -2,10 +2,17 @@ import { Camera } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { RecropLabel } from '@/components/scan/recrop-label';
 import type { ParsedLabel } from '@/lib/nutrition-label';
+import type { ScanPhoto } from '@/lib/ocr/scan-label';
 
 type Props = {
-    onResult: (parsed: ParsedLabel) => void;
+    /** `replace` is true when a manual crop re-read the same photo. */
+    onResult: (
+        parsed: ParsedLabel,
+        photo: ScanPhoto,
+        replace?: boolean,
+    ) => void;
     label?: string;
     /** Same look as the large choice buttons of the add-meal flow. */
     prominent?: boolean;
@@ -28,6 +35,7 @@ export function LabelScanner({
     const controller = useRef<AbortController | null>(null);
     const [progress, setProgress] = useState<Progress | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [photo, setPhoto] = useState<ScanPhoto | null>(null);
 
     const scan = async (file: File) => {
         setError(null);
@@ -35,20 +43,20 @@ export function LabelScanner({
         controller.current = new AbortController();
 
         try {
-            const [{ readLabel, OcrError }, { parseLabelItems }] =
-                await Promise.all([
-                    import('@/lib/ocr/engine/client'),
-                    import('@/lib/label-layout'),
-                ]).catch(() => {
-                    throw new Error('code');
-                });
+            const [{ scanLabel }, { OcrError }] = await Promise.all([
+                import('@/lib/ocr/scan-label'),
+                import('@/lib/ocr/engine/client'),
+            ]).catch(() => {
+                throw new Error('code');
+            });
 
             try {
-                const { items } = await readLabel(file, {
+                const { parsed, size, region } = await scanLabel(file, {
                     signal: controller.current.signal,
                     onProgress: (ratio, stage) => setProgress({ ratio, stage }),
                 });
-                const parsed = parseLabelItems(items);
+
+                setPhoto({ image: file, size, region });
 
                 if (parsed.found.length === 0) {
                     setError(
@@ -57,7 +65,7 @@ export function LabelScanner({
                             : 'Aucune valeur reconnue. Rapprochez-vous, évitez les reflets, ou saisissez à la main.',
                     );
                 } else {
-                    onResult(parsed);
+                    onResult(parsed, { image: file, size, region });
                 }
             } catch (failure) {
                 if (
@@ -132,6 +140,16 @@ export function LabelScanner({
                 >
                     Annuler
                 </Button>
+            )}
+            {photo && progress === null && (
+                <RecropLabel
+                    photo={photo}
+                    onResult={(parsed, cropped) => {
+                        setPhoto(cropped);
+                        setError(null);
+                        onResult(parsed, cropped, true);
+                    }}
+                />
             )}
             {error && (
                 <p role="alert" className="text-sm text-destructive">

@@ -14,6 +14,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import type { ParsedLabel } from '@/lib/nutrition-label';
+import type { ScanPhoto } from '@/lib/ocr/scan-label';
 import { barcode as barcodeRoute } from '@/routes/foods';
 import type { Entry, FoodItem } from '@/types/journal';
 
@@ -69,6 +70,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
     const [lookupError, setLookupError] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     const [scan, setScan] = useState<ParsedLabel | null>(null);
+    const [scanPhoto, setScanPhoto] = useState<ScanPhoto | null>(null);
 
     const choose = (picked: FoodItem) => {
         setFood(picked);
@@ -80,6 +82,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
         parsed: ParsedLabel | null = null,
     ) => {
         setScan(parsed);
+        if (!parsed) setScanPhoto(null);
         setInitial(values);
         setStep('create');
     };
@@ -154,7 +157,8 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                             </Button>
                             <LabelScanner
                                 prominent
-                                onResult={(parsed) => {
+                                onResult={(parsed, photo) => {
+                                    setScanPhoto(photo);
                                     create(initialFromLabel(parsed), parsed);
                                 }}
                             />
@@ -226,6 +230,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                 }}
                 initial={initial}
                 scan={scan}
+                scanPhoto={scanPhoto}
                 onSaved={choose}
             />
         </>

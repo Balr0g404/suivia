@@ -5,6 +5,7 @@ import FoodController from '@/actions/App/Http/Controllers/FoodController';
 import InputError from '@/components/input-error';
 import { BarcodeScanner } from '@/components/scan/barcode-scanner';
 import { LabelScanner } from '@/components/scan/label-scanner';
+import { RecropLabel } from '@/components/scan/recrop-label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +24,7 @@ import {
     type LabelValues,
     type ParsedLabel,
 } from '@/lib/nutrition-label';
+import type { ScanPhoto } from '@/lib/ocr/scan-label';
 import { index } from '@/routes/foods';
 import type { FoodItem } from '@/types/journal';
 
@@ -34,6 +36,8 @@ type Props = {
     initial?: Partial<FoodItem>;
     /** A label scanned before the form opened, to mark which values were read, repaired or deduced. */
     scan?: ParsedLabel | null;
+    /** The photo that was scanned before the form opened, so it can be read again on a chosen region. */
+    scanPhoto?: ScanPhoto | null;
     onSaved?: (food: FoodItem) => void;
 };
 
@@ -146,6 +150,7 @@ function FoodFields({
     onOpenChange,
     initial,
     scan = null,
+    scanPhoto = null,
     onSaved,
 }: Props) {
     const [scanNotes, setScanNotes] = useState<string[]>(() =>
@@ -155,13 +160,23 @@ function FoodFields({
     const [scanned, setScanned] = useState<Map<LabelKey, ScanMark>>(() =>
         food === null && scan ? marksOf(scan) : new Map(),
     );
+    const [photo, setPhoto] = useState<ScanPhoto | null>(scanPhoto);
+    // The scanner button shows its own re-crop link once it has scanned a photo itself.
+    const [scannedHere, setScannedHere] = useState(false);
     const [scanningBarcode, setScanningBarcode] = useState(false);
 
     const columnOf = (key: LabelKey): NutrientColumn =>
         NUTRIENT_FIELDS.find((field) => field[1] === key)![0];
 
-    const applyLabel = (parsed: ParsedLabel) => {
+    const applyLabel = (parsed: ParsedLabel, replace = false) => {
         const { values, found } = parsed;
+
+        if (replace) {
+            // A new reading of the same photo replaces what the previous one filled in.
+            for (const key of scanned.keys()) {
+                if (!found.includes(key)) form.setData(columnOf(key), '');
+            }
+        }
 
         for (const key of found) {
             form.setData(columnOf(key), String(values[key]));
@@ -230,7 +245,22 @@ function FoodFields({
                 submit(false);
             }}
         >
-            <LabelScanner onResult={applyLabel} />
+            <LabelScanner
+                onResult={(parsed, taken, replace) => {
+                    applyLabel(parsed, replace);
+                    setPhoto(taken);
+                    setScannedHere(true);
+                }}
+            />
+            {photo && !scannedHere && (
+                <RecropLabel
+                    photo={photo}
+                    onResult={(parsed, taken) => {
+                        applyLabel(parsed, true);
+                        setPhoto(taken);
+                    }}
+                />
+            )}
 
             <div className="grid gap-2">
                 <Label htmlFor="food-name">Nom</Label>

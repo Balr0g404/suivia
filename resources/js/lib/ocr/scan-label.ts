@@ -9,6 +9,9 @@ export type ScanOptions = ReadOptions & {
     refine?: 'auto' | 'always' | 'never';
 };
 
+/** What is kept of a scanned photo so it can be read again on a chosen region. */
+export type ScanPhoto = { image: Blob; size: Size; region: Box | null };
+
 export type ScanResult = {
     parsed: ParsedLabel;
     items: OcrItem[];
