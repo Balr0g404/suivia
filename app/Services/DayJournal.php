@@ -3,14 +3,13 @@
 namespace App\Services;
 
 use App\Enums\Meal;
+use App\Enums\Nutrient;
 use App\Models\FoodEntry;
 use App\Models\User;
 use Carbon\CarbonInterface;
 
 class DayJournal
 {
-    private const MACROS = ['protein', 'carbs', 'fat'];
-
     public function __construct(private readonly BudgetResolver $budgets) {}
 
     /**
@@ -44,22 +43,23 @@ class DayJournal
     {
         $nutrition = NutritionCalculator::forEntry($entry);
 
-        return [
+        $row = [
             'id' => $entry->id,
             'name' => $entry->name,
             'meal' => $entry->meal->value,
             'eaten_at' => $entry->eaten_at === null ? null : substr($entry->eaten_at, 0, 5),
             'quantity_g' => (float) $entry->quantity_g,
             'kcal_per_100g' => (float) $entry->kcal_per_100g,
-            'protein_per_100g' => self::number($entry->protein_per_100g),
-            'carbs_per_100g' => self::number($entry->carbs_per_100g),
-            'fat_per_100g' => self::number($entry->fat_per_100g),
             'food_id' => $entry->food_id,
             'kcal' => $nutrition['kcal'],
-            'protein' => $nutrition['protein'],
-            'carbs' => $nutrition['carbs'],
-            'fat' => $nutrition['fat'],
         ];
+
+        foreach (Nutrient::cases() as $nutrient) {
+            $row[$nutrient->column()] = self::number($entry->{$nutrient->column()});
+            $row[$nutrient->value] = $nutrition[$nutrient->value];
+        }
+
+        return $row;
     }
 
     private static function number(?string $value): ?float
@@ -99,11 +99,11 @@ class DayJournal
             'entries_count' => count($entries),
         ];
 
-        foreach (self::MACROS as $macro) {
-            $values = array_filter(array_column($entries, $macro), fn ($value) => $value !== null);
+        foreach (Nutrient::cases() as $nutrient) {
+            $values = array_filter(array_column($entries, $nutrient->value), fn ($value) => $value !== null);
             $counted = count($values);
 
-            $totals[$macro] = [
+            $totals[$nutrient->value] = [
                 'total' => $counted === 0 ? null : round((float) array_sum($values), 2),
                 'counted' => $counted,
                 'partial' => $counted > 0 && $counted < count($entries),

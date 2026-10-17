@@ -21,7 +21,9 @@ class FoodFactory extends Factory
             'protein_per_100g' => null,
             'carbs_per_100g' => null,
             'fat_per_100g' => null,
-            'off_barcode' => null,
+            'brand' => null,
+            'barcode' => null,
+            'source' => 'manual',
             'last_used_at' => null,
         ];
     }
@@ -32,6 +34,10 @@ class FoodFactory extends Factory
             'protein_per_100g' => fake()->randomFloat(2, 0, 30),
             'carbs_per_100g' => fake()->randomFloat(2, 0, 80),
             'fat_per_100g' => fake()->randomFloat(2, 0, 40),
+            'sugars_per_100g' => fake()->randomFloat(2, 0, 20),
+            'saturated_fat_per_100g' => fake()->randomFloat(2, 0, 10),
+            'fiber_per_100g' => fake()->randomFloat(2, 0, 10),
+            'salt_per_100g' => fake()->randomFloat(2, 0, 3),
         ]);
     }
 }

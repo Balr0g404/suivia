@@ -108,3 +108,14 @@ it('uses the budget in force on that day', function () {
     expect($before['budget']['kcal'])->toBe(2000)
         ->and($after['budget'])->toMatchArray(['kcal' => 1800, 'consumed' => 1700.0, 'remaining' => 100.0, 'status' => 'near']);
 });
+
+it('totals the extended nutrients and flags partial totals', function () {
+    dayEntry($this->user, ['name' => 'A', 'salt_per_100g' => 1.2, 'fiber_per_100g' => null]);
+    dayEntry($this->user, ['name' => 'B', 'salt_per_100g' => null, 'fiber_per_100g' => null]);
+
+    $totals = $this->journal->forDate($this->user, $this->day)['totals'];
+
+    expect($totals['salt'])->toBe(['total' => 1.2, 'counted' => 1, 'partial' => true])
+        ->and($totals['fiber'])->toBe(['total' => null, 'counted' => 0, 'partial' => false])
+        ->and(array_keys($totals))->toContain('sugars', 'saturated_fat');
+});

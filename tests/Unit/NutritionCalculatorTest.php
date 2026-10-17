@@ -31,12 +31,17 @@ it('computes all nutrients of an entry and keeps missing macros null', function 
         'protein_per_100g' => 10,
         'carbs_per_100g' => 0,
         'fat_per_100g' => null,
+        'salt_per_100g' => 1.25,
     ]);
 
     expect(NutritionCalculator::forEntry($entry))->toBe([
         'kcal' => 240.0,
         'protein' => 20.0,
         'carbs' => 0.0,
+        'sugars' => null,
         'fat' => null,
+        'saturated_fat' => null,
+        'fiber' => null,
+        'salt' => 2.5,
     ]);
 });

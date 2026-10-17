@@ -170,3 +170,16 @@ it('totals calories by month across a year boundary, partial months included', f
 it('returns no month for an empty window', function () {
     expect((new StatsQuery)->months(User::factory()->create(), bWindow('2026-03-01', '2026-03-07')))->toBe([]);
 });
+
+it('sums the extended nutrients over the period and flags partial coverage', function () {
+    $user = User::factory()->create();
+    bEat($user, '2026-03-02', 'A', 200, 100, null, ['salt_per_100g' => 1.5]);   // 3 g
+    bEat($user, '2026-03-03', 'B', 100, 100);                                  // no salt
+
+    $macros = (new StatsQuery)->macros($user, bWindow('2026-03-01', '2026-03-07'));
+
+    expect($macros['salt']['total'])->toBe(3.0)
+        ->and($macros['salt']['partial'])->toBeTrue()
+        ->and($macros['salt']['days_with_macro'])->toBe(1)
+        ->and($macros['fiber']['total'])->toBeNull();
+});

@@ -3,6 +3,7 @@
 namespace App\Services\Stats;
 
 use App\Enums\Meal;
+use App\Enums\Nutrient;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -87,13 +88,14 @@ class StatsQuery
     }
 
     /**
-     * @return array{entries_count: int, protein: array<string, mixed>, carbs: array<string, mixed>, fat: array<string, mixed>}
+     * @return array<string, mixed>
      */
     public function macros(User $user, StatsPeriod $period): array
     {
         $select = ['COUNT(*) AS entries_count'];
-        foreach (['protein', 'carbs', 'fat'] as $macro) {
-            $column = "{$macro}_per_100g";
+        foreach (Nutrient::cases() as $nutrient) {
+            $macro = $nutrient->value;
+            $column = $nutrient->column();
             $select[] = "COUNT({$column}) AS {$macro}_counted";
             $select[] = "SUM(ROUND(quantity_g * {$column} / 100, 2)) AS {$macro}_total";
             $select[] = "COUNT(DISTINCT date) FILTER (WHERE {$column} IS NOT NULL) AS {$macro}_days";
@@ -107,7 +109,8 @@ class StatsQuery
         $entries = (int) $row->entries_count;
         $result = ['entries_count' => $entries];
 
-        foreach (['protein', 'carbs', 'fat'] as $macro) {
+        foreach (Nutrient::cases() as $nutrient) {
+            $macro = $nutrient->value;
             $counted = (int) $row->{"{$macro}_counted"};
             $days = (int) $row->{"{$macro}_days"};
             $total = $counted === 0 ? null : round((float) $row->{"{$macro}_total"}, 1);

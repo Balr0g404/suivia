@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Nutrient;
 use App\Http\Requests\SaveFoodRequest;
 use App\Models\Food;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,13 +97,19 @@ class FoodController extends Controller
     {
         $number = fn (?string $value) => $value === null ? null : (float) $value;
 
-        return [
+        $row = [
             'id' => $food->id,
             'name' => $food->name,
+            'brand' => $food->brand,
+            'barcode' => $food->barcode,
+            'source' => $food->source,
             'kcal_per_100g' => (float) $food->kcal_per_100g,
-            'protein_per_100g' => $number($food->protein_per_100g),
-            'carbs_per_100g' => $number($food->carbs_per_100g),
-            'fat_per_100g' => $number($food->fat_per_100g),
         ];
+
+        foreach (Nutrient::columns() as $column) {
+            $row[$column] = $number($food->{$column});
+        }
+
+        return $row;
     }
 }

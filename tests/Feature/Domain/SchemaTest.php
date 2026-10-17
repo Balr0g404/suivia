@@ -84,3 +84,40 @@ it('keeps a food entry when its catalogue food is deleted', function () {
     expect($entry->fresh())->not->toBeNull()
         ->and($entry->fresh()->food_id)->toBeNull();
 });
+
+it('stores brand, barcode, source and the extended nutrients on foods and entries', function () {
+    $user = User::factory()->create();
+    $food = Food::factory()->for($user)->create([
+        'brand' => 'Ferrero', 'barcode' => '3017620422003', 'source' => 'scan',
+        'sugars_per_100g' => 56.3, 'saturated_fat_per_100g' => 10.6, 'fiber_per_100g' => 3.4, 'salt_per_100g' => 0.11,
+    ]);
+    $entry = FoodEntry::factory()->for($user)->create(['salt_per_100g' => 1.2, 'fiber_per_100g' => 2]);
+
+    expect($food->fresh()->brand)->toBe('Ferrero')
+        ->and($food->fresh()->barcode)->toBe('3017620422003')
+        ->and($food->fresh()->source)->toBe('scan')
+        ->and($food->fresh()->salt_per_100g)->toBe('0.11')
+        ->and($entry->fresh()->salt_per_100g)->toBe('1.20');
+});
+
+it('defaults the food source to manual', function () {
+    expect(Food::factory()->create()->fresh()->source)->toBe('manual');
+});
+
+it('allows the same barcode for two users but not twice for one user', function () {
+    Food::factory()->for(User::factory())->create(['barcode' => '3017620422003']);
+    Food::factory()->for(User::factory())->create(['barcode' => '3017620422003']);
+
+    $user = User::factory()->create();
+    Food::factory()->for($user)->create(['barcode' => '3017620422003']);
+
+    expect(fn () => Food::factory()->for($user)->create(['barcode' => '3017620422003']))
+        ->toThrow(QueryException::class);
+});
+
+it('lets one user keep several foods without a barcode', function () {
+    $user = User::factory()->create();
+    Food::factory()->for($user)->count(2)->create(['barcode' => null]);
+
+    expect($user->foods()->count())->toBe(2);
+});

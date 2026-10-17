@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Nutrient;
 use App\Models\FoodEntry;
 
 class NutritionCalculator
@@ -16,15 +17,18 @@ class NutritionCalculator
     }
 
     /**
-     * @return array{kcal: ?float, protein: ?float, carbs: ?float, fat: ?float}
+     * Amounts for the entry's quantity: kcal plus one key per nutrient (protein, carbs, sugars, fat, saturated_fat, fiber, salt).
+     *
+     * @return array<string, ?float>
      */
     public static function forEntry(FoodEntry $entry): array
     {
-        return [
-            'kcal' => self::amount($entry->quantity_g, $entry->kcal_per_100g),
-            'protein' => self::amount($entry->quantity_g, $entry->protein_per_100g),
-            'carbs' => self::amount($entry->quantity_g, $entry->carbs_per_100g),
-            'fat' => self::amount($entry->quantity_g, $entry->fat_per_100g),
-        ];
+        $amounts = ['kcal' => self::amount($entry->quantity_g, $entry->kcal_per_100g)];
+
+        foreach (Nutrient::cases() as $nutrient) {
+            $amounts[$nutrient->value] = self::amount($entry->quantity_g, $entry->{$nutrient->column()});
+        }
+
+        return $amounts;
     }
 }
