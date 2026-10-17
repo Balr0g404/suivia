@@ -14,7 +14,7 @@ return [
     'current_password' => 'Le mot de passe est incorrect.',
     'date' => 'Le champ :attribute doit être une date valide.',
     'date_format' => 'Le champ :attribute doit correspondre au format :format.',
-    'decimal' => 'Le champ :attribute doit avoir :decimal décimales.',
+    'decimal' => 'Le champ :attribute doit comporter au plus une décimale.',
     'email' => 'Le champ :attribute doit être une adresse e-mail valide.',
     'exists' => 'La valeur choisie pour :attribute est invalide.',
     'in' => 'La valeur choisie pour :attribute est invalide.',
@@ -45,6 +45,9 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'weight_kg' => 'poids',
+        'target_weight_kg' => 'poids cible',
+        'target_date' => 'date cible',
         'period' => 'période',
         'from' => 'date de début',
         'to' => 'date de fin',
