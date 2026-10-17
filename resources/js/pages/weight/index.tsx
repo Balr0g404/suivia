@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { PageHeader } from '@/components/page-header';
 import { BmiCard, WeightSummary } from '@/components/weight/weight-summary';
+import { GoalCard } from '@/components/weight/goal-card';
 import { WeightChart } from '@/components/weight/weight-chart';
 import { WeightForm } from '@/components/weight/weight-form';
 import { WeightHistory } from '@/components/weight/weight-history';
@@ -33,6 +34,11 @@ export default function WeightIndex({
                     <div className="space-y-4">
                         <WeightForm today={today} />
                         <BmiCard bmi={bmi} heightCm={height_cm} />
+                        <GoalCard
+                            goal={goal}
+                            today={today}
+                            hasWeighing={latest !== null}
+                        />
                     </div>
 
                     <div className="space-y-6">

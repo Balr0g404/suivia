@@ -34,7 +34,7 @@ export default function Profile({
                 <Heading
                     variant="small"
                     title="Profil"
-                    description="Mettez à jour votre nom et votre adresse e-mail"
+                    description="Mettez à jour votre nom, votre adresse e-mail et votre taille"
                 />
 
                 <Form
@@ -82,6 +82,31 @@ export default function Profile({
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="height_cm">Taille (cm)</Label>
+
+                                <Input
+                                    id="height_cm"
+                                    name="height_cm"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={100}
+                                    max={250}
+                                    step={1}
+                                    className="mt-1 block w-full tabular-nums"
+                                    defaultValue={auth.user.height_cm ?? ''}
+                                    placeholder="175"
+                                />
+
+                                <p className="text-xs text-muted-foreground">
+                                    Facultative : sert à calculer votre IMC.
+                                </p>
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.height_cm}
                                 />
                             </div>
 
