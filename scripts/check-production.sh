@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Production stack checks. Usage: check-production.sh compose|image|stack|backup|all
+# Production stack checks. Usage: check-production.sh compose|image|stack|backup|accounts|dryrun <xlsx>|all
 # Uses its own disposable Compose project, synthetic secrets and a temp dir;
 # never reads .env and never touches the Sail stack or its volumes.
 set -euo pipefail
@@ -189,11 +189,90 @@ check_backup() {
     ok "backup : dump atomique, restauration en base neuve, dump tronqué, échec sans effet, rétention, santé"
 }
 
+make_workbook() { # path, then "name:grams:kcal" triples
+    local path="$1"; shift
+    dc exec -T app php -r '
+require "/app/vendor/autoload.php";
+$w = new OpenSpout\Writer\XLSX\Writer();
+$w->openToFile($argv[1]);
+$w->getCurrentSheet()->setName("Sauvegarde");
+$w->addRow(OpenSpout\Common\Entity\Row::fromValues(["Aliment", "Quantité (g)", "Kcal", "Date", "Repas"]));
+$style = (new OpenSpout\Common\Entity\Style\Style())->withFormat("yyyy-mm-dd");
+foreach (array_slice($argv, 2) as $i => $triple) {
+    [$name, $g, $k] = explode(":", $triple);
+    $w->addRow(new OpenSpout\Common\Entity\Row([
+        OpenSpout\Common\Entity\Cell::fromValue($name), OpenSpout\Common\Entity\Cell::fromValue((int) $g),
+        OpenSpout\Common\Entity\Cell::fromValue((int) $k),
+        OpenSpout\Common\Entity\Cell::fromValue(new DateTimeImmutable("2020-11-".(10 + $i)), $style),
+        OpenSpout\Common\Entity\Cell::fromValue("Déjeuner"),
+    ]));
+}
+$w->close();
+' "$path" "$@"
+}
+
+artisan() { dc exec -T app php artisan "$@"; }
+
+check_accounts() {
+    build_image
+    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
+    local pass_a pass_b
+    pass_a="Aa1!$(openssl rand -hex 12)"; pass_b="Bb2?$(openssl rand -hex 12)"
+    artisan app:create-admin a@example.test --name=Alice --password="$pass_a" >/dev/null || fail "création du compte A"
+    artisan app:create-admin b@example.test --name=Bob --password="$pass_b" >/dev/null || fail "création du compte B"
+    [ "$(psql_db "select count(*) from users where is_admin and email in ('a@example.test','b@example.test')")" = 2 ] || fail "comptes non administrateurs"
+
+    dc exec -T app mkdir -p /tmp/mydiet-import
+    make_workbook /tmp/mydiet-import/a.xlsx Pomme:100:52 Poire:150:85 Riz:200:260 || fail "classeur synthétique A"
+    make_workbook /tmp/mydiet-import/b.xlsx Banane:120:107 || fail "classeur synthétique B"
+
+    # Two accounts exist, so the target must be explicit.
+    if artisan diet:import-spreadsheet /tmp/mydiet-import/b.xlsx >/dev/null 2>&1; then fail "import sans --user accepté avec deux comptes"; fi
+    artisan diet:import-spreadsheet /tmp/mydiet-import/b.xlsx --user=b@example.test >/dev/null || fail "import du compte B"
+
+    snapshot() { psql_db "select md5(coalesce(string_agg(t::text, '|' order by t::text), '')) from (select fe.* from food_entries fe join users u on u.id = fe.user_id where u.email = '$1') t"; }
+    count_of() { psql_db "select count(*) from food_entries fe join users u on u.id = fe.user_id where u.email = '$1'"; }
+    local b_before; b_before="$(snapshot b@example.test)"
+    [ "$(count_of b@example.test)" = 1 ] || fail "B devrait avoir une entrée"
+
+    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test --dry-run | grep -q 'Simulation' || fail "dry-run sans bandeau de simulation"
+    [ "$(count_of a@example.test)" = 0 ] || fail "le dry-run a écrit des données"
+
+    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test | grep -q 'Importées : 3' || fail "import A : 3 lignes attendues"
+    [ "$(count_of a@example.test)" = 3 ] || fail "A devrait avoir 3 entrées"
+    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test | grep -q 'Déjà présentes : 3' || fail "second import non idempotent"
+    [ "$(count_of a@example.test)" = 3 ] || fail "le second import a ajouté des lignes"
+    [ "$b_before" = "$(snapshot b@example.test)" ] || fail "les données de B ont changé"
+    dc exec -T app rm -rf /tmp/mydiet-import
+    ok "comptes : création, dry-run sans écriture, import ciblé idempotent, isolation entre comptes"
+}
+
+# Dry-run of a real workbook against a disposable account in a disposable stack.
+# Prints counters only; the detailed report stays in the temp dir, deleted on exit.
+check_dryrun() {
+    local file="${1:-}"
+    [ -n "$file" ] && [ -f "$file" ] || fail "usage : $0 dryrun <classeur.xlsx>"
+    build_image
+    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || fail "démarrage de la stack"
+    artisan app:create-admin jetable@example.test --name=Jetable --password="Aa1!$(openssl rand -hex 12)" >/dev/null || fail "compte jetable"
+    dc exec -T app mkdir -p /tmp/mydiet-import
+    docker cp "$file" "$(dc ps -q app):/tmp/mydiet-import/classeur.xlsx"
+    artisan diet:import-spreadsheet /tmp/mydiet-import/classeur.xlsx --user=jetable@example.test --dry-run >"$TMP/report.txt" || fail "dry-run en échec"
+    grep -E '^(Simulation|Lignes lues|Importées|Déjà présentes|Écartées|Aliments)' "$TMP/report.txt" | sed 's/^Simulation.*/Simulation : aucune donnée écrite./'
+    echo "Motifs d'écart (sans détail) :"
+    grep -E '^  ligne ' "$TMP/report.txt" | sed -E 's/^  ligne [0-9]+ : //; s/\(.*\)//' | sort | uniq -c | sort -rn
+    [ "$(psql_db 'select count(*) from food_entries')" = 0 ] || fail "le dry-run a écrit des entrées"
+    [ "$(psql_db 'select count(*) from foods')" = 0 ] || fail "le dry-run a écrit des aliments"
+    ok "dry-run réel : zéro écriture"
+}
+
 case "${1:-all}" in
     compose) check_compose ;;
     image) check_image ;;
     stack) check_stack ;;
     backup) check_backup ;;
-    all) check_compose; check_image; check_stack; check_backup ;;
-    *) fail "usage : $0 compose|image|stack|backup|all" ;;
+    accounts) check_accounts ;;
+    dryrun) check_dryrun "${2:-}" ;;
+    all) check_compose; check_image; check_stack; check_backup; check_accounts ;;
+    *) fail "usage : $0 compose|image|stack|backup|accounts|all" ;;
 esac
