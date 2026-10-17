@@ -18,12 +18,13 @@ export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
     return (
         <nav
             aria-label="Navigation par jour"
-            className="flex flex-wrap items-center gap-2"
+            className="flex min-w-0 flex-wrap items-center gap-2"
         >
             <Button
                 asChild
                 variant="outline"
                 size="icon"
+                className="size-11 shrink-0"
                 aria-label="Jour précédent"
             >
                 <Link href={hrefFor(prevDate)}>
@@ -34,7 +35,7 @@ export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
                 type="date"
                 value={date}
                 aria-label="Choisir une date"
-                className="w-auto tabular-nums"
+                className="h-11 w-auto min-w-0 tabular-nums"
                 onChange={(event) => {
                     if (event.target.value) {
                         router.visit(hrefFor(event.target.value));
@@ -45,6 +46,7 @@ export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
                 asChild
                 variant="outline"
                 size="icon"
+                className="size-11 shrink-0"
                 aria-label="Jour suivant"
             >
                 <Link href={hrefFor(nextDate)}>
@@ -52,7 +54,7 @@ export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
                 </Link>
             </Button>
             {date !== today && (
-                <Button asChild variant="ghost">
+                <Button asChild variant="ghost" className="min-h-11">
                     <Link href={hrefFor(today)}>Aujourd’hui</Link>
                 </Button>
             )}

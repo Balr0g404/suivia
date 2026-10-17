@@ -50,12 +50,12 @@ export function BudgetRing({
     return (
         <section
             aria-label="Budget calorique"
-            className="flex flex-col items-center gap-3 rounded-xl border bg-card p-5 shadow-soft"
+            className="flex min-w-0 items-center gap-4 rounded-xl border bg-card p-3 shadow-soft"
         >
             <div
                 role="img"
                 aria-label={budgetLabel(budget)}
-                className="relative"
+                className="relative shrink-0"
                 style={{ width: size, height: size }}
             >
                 <svg
@@ -92,7 +92,7 @@ export function BudgetRing({
                     aria-hidden
                     className="absolute inset-0 flex flex-col items-center justify-center"
                 >
-                    <span className="font-heading text-3xl font-extrabold tabular-nums">
+                    <span className="font-heading text-2xl font-extrabold tabular-nums">
                         {formatNumber(budget.consumed)}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -102,7 +102,7 @@ export function BudgetRing({
                     </span>
                 </div>
             </div>
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="min-w-0 text-sm [overflow-wrap:anywhere] text-muted-foreground">
                 {budget.remaining === null ? (
                     <Link
                         href={budgetIndex()}

@@ -1,5 +1,12 @@
 import { router } from '@inertiajs/react';
-import { Copy, MoreVertical, NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import {
+    Copy,
+    MoreVertical,
+    NotebookPen,
+    Pencil,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import FoodEntryController from '@/actions/App/Http/Controllers/FoodEntryController';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
@@ -14,17 +21,23 @@ import type { Entry, EntryGroup } from '@/types/journal';
 
 type Props = {
     groups: EntryGroup[];
+    onCreate: () => void;
     onEdit: (entry: Entry) => void;
     onDuplicate: (entry: Entry) => void;
 };
 
-export function EntryList({ groups, onEdit, onDuplicate }: Props) {
+export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
     if (groups.length === 0) {
         return (
             <EmptyState
                 icon={NotebookPen}
                 title="Rien de saisi pour ce jour"
-                description="Ajoutez un aliment avec le bouton « Ajouter » pour suivre vos calories."
+                description="Ajoutez votre premier aliment pour cette journée."
+                action={
+                    <Button className="min-h-11" onClick={onCreate}>
+                        <Plus /> Ajouter un aliment
+                    </Button>
+                }
             />
         );
     }
@@ -45,10 +58,10 @@ export function EntryList({ groups, onEdit, onDuplicate }: Props) {
                         {group.entries.map((entry) => (
                             <li
                                 key={entry.id}
-                                className="flex items-center gap-3 p-4"
+                                className="flex items-center gap-2 px-4 py-2"
                             >
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate font-medium">
+                                    <p className="font-medium [overflow-wrap:anywhere] whitespace-normal">
                                         {entry.name}
                                     </p>
                                     <p className="text-xs text-muted-foreground tabular-nums">
@@ -57,7 +70,7 @@ export function EntryList({ groups, onEdit, onDuplicate }: Props) {
                                             ` · ${entry.eaten_at}`}
                                     </p>
                                 </div>
-                                <p className="font-heading font-bold tabular-nums">
+                                <p className="shrink-0 font-heading font-bold tabular-nums">
                                     {formatNumber(entry.kcal, 1)} kcal
                                 </p>
                                 <DropdownMenu>
@@ -65,6 +78,7 @@ export function EntryList({ groups, onEdit, onDuplicate }: Props) {
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            className="size-11 shrink-0"
                                             aria-label={`Actions pour ${entry.name}`}
                                         >
                                             <MoreVertical />

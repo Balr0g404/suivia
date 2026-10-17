@@ -56,49 +56,40 @@ export default function Journal({
         <>
             <Head title="Journal" />
 
-            <div className="space-y-6 p-4 pb-28 md:p-6 md:pb-28">
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
                 <PageHeader
                     title="Journal"
                     description="Ce que vous avez mangé, jour après jour."
-                    actions={
-                        <DateNav
-                            date={date}
-                            prevDate={prevDate}
-                            nextDate={nextDate}
-                            today={today}
-                            hrefFor={show}
-                        />
-                    }
                 />
-
-                <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
-                    <div className="space-y-4 lg:sticky lg:top-6">
-                        <BudgetRing budget={budget} />
-                        <DayTotals totals={totals} />
-                    </div>
-                    <div aria-busy={navigating}>
-                        {navigating ? (
-                            <ListSkeleton />
-                        ) : (
-                            <EntryList
-                                groups={groups}
-                                onEdit={openEdit}
-                                onDuplicate={setDuplicating}
-                            />
-                        )}
-                    </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <DateNav
+                        date={date}
+                        prevDate={prevDate}
+                        nextDate={nextDate}
+                        today={today}
+                        hrefFor={show}
+                    />
+                    <Button className="min-h-11" onClick={openCreate}>
+                        <Plus /> Ajouter un aliment
+                    </Button>
+                </div>
+                <div className="grid min-w-0 gap-3 md:grid-cols-2 md:items-center">
+                    <BudgetRing budget={budget} size={112} />
+                    <DayTotals totals={totals} />
+                </div>
+                <div aria-busy={navigating}>
+                    {navigating ? (
+                        <ListSkeleton />
+                    ) : (
+                        <EntryList
+                            groups={groups}
+                            onCreate={openCreate}
+                            onEdit={openEdit}
+                            onDuplicate={setDuplicating}
+                        />
+                    )}
                 </div>
             </div>
-
-            <Button
-                size="lg"
-                aria-label="Ajouter un aliment"
-                className="fixed right-4 bottom-20 z-20 h-14 rounded-full px-5 shadow-lg md:right-6 md:bottom-6"
-                onClick={openCreate}
-            >
-                <Plus className="size-6" />
-                <span className="hidden md:inline">Ajouter un aliment</span>
-            </Button>
 
             <EntryForm
                 open={formOpen}

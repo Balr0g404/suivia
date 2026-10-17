@@ -11,7 +11,7 @@ const MACROS = [
 
 export function DayTotals({ totals }: { totals: DayTotalsType }) {
     return (
-        <dl className="grid grid-cols-3 gap-3">
+        <dl className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3">
             {MACROS.map(([key, label, icon]) => {
                 const macro = totals[key];
 
