@@ -1,10 +1,8 @@
 import AppLogoIcon from '@/components/app-logo-icon';
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
-    breadcrumbs = [],
+    breadcrumbs: _breadcrumbs = [],
 }: {
     breadcrumbs?: BreadcrumbItemType[];
 }) {
@@ -17,12 +15,6 @@ export function AppSidebarHeader({
                 <span className="font-heading font-bold tracking-tight">
                     MyDiet
                 </span>
-            </header>
-            <header className="hidden h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-4 xl:flex">
-                <SidebarTrigger className="-ml-1" />
-                {breadcrumbs.length > 0 && (
-                    <Breadcrumbs breadcrumbs={breadcrumbs} />
-                )}
             </header>
         </>
     );

@@ -15,7 +15,7 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
     return (
         <>
             {groups.map((group) => (
-                <SidebarGroup key={group.label ?? 'main'} className="px-2 py-1">
+                <SidebarGroup key={group.label ?? 'main'} className="px-3 py-2">
                     {group.label && (
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                     )}
@@ -23,6 +23,7 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
                         {group.items.map((item) => (
                             <SidebarMenuItem key={item.title}>
                                 <SidebarMenuButton
+                                    className="text-muted-foreground data-[active=true]:text-primary"
                                     asChild
                                     isActive={isCurrentUrl(item.href)}
                                     tooltip={{ children: item.title }}

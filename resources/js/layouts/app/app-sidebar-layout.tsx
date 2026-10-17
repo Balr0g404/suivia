@@ -12,9 +12,9 @@ export default function AppSidebarLayout({
     return (
         <AppShell>
             <AppSidebar />
-            <AppContent className="min-w-0 overflow-x-clip">
+            <AppContent className="min-w-0">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <div className="mx-auto w-full max-w-6xl flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] xl:pb-0">
+                <div className="mx-auto w-full max-w-[78rem] flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] xl:pb-0">
                     {children}
                 </div>
             </AppContent>

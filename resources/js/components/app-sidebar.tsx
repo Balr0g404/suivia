@@ -10,6 +10,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { navGroups } from '@/lib/navigation';
 import { dashboard } from '@/routes';
@@ -19,8 +20,9 @@ export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="gap-3 px-3 pt-5">
+                <SidebarTrigger className="self-end group-data-[collapsible=icon]:self-center" />
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
