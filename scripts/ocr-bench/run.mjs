@@ -211,9 +211,19 @@ for (const id of photos) {
     out[id] = { parsed, ms };
     if (saveItems && items) {
         mkdirSync(resolve(root, saveItems), { recursive: true });
+        const compact = items.map(({ text, box, confidence }) => ({
+            text,
+            box: {
+                x0: Math.round(box.x0),
+                y0: Math.round(box.y0),
+                x1: Math.round(box.x1),
+                y1: Math.round(box.y1),
+            },
+            confidence: Math.round(confidence * 100) / 100,
+        }));
         writeFileSync(
             join(resolve(root, saveItems), `${id}.items.json`),
-            JSON.stringify(items),
+            JSON.stringify(compact),
         );
     }
     if (!truth[id]) continue;

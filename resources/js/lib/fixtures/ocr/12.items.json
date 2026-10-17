@@ -1,0 +1,142 @@
+[
+    {
+        "text": "ope on variable avec des extraits",
+        "box": { "x0": 224, "y0": 0, "x1": 1781, "y1": 183 },
+        "confidence": 0.85
+    },
+    {
+        "text": " i ",
+        "box": { "x0": 2, "y0": 62, "x1": 1946, "y1": 391 },
+        "confidence": 0.27
+    },
+    {
+        "text": "r nerver ousau",
+        "box": { "x0": 0, "y0": 234, "x1": 1614, "y1": 538 },
+        "confidence": 0.47
+    },
+    {
+        "text": "gerateur,",
+        "box": { "x0": 49, "y0": 498, "x1": 455, "y1": 652 },
+        "confidence": 0.89
+    },
+    {
+        "text": "r drérencan invr",
+        "box": { "x0": 0, "y0": 548, "x1": 2024, "y1": 848 },
+        "confidence": 0.48
+    },
+    {
+        "text": "ss de l'emballage.",
+        "box": { "x0": 0, "y0": 758, "x1": 838, "y1": 961 },
+        "confidence": 0.93
+    },
+    {
+        "text": "VALEURS NUTRITIONNELLES",
+        "box": { "x0": 50, "y0": 1126, "x1": 1856, "y1": 1336 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Pour 100g",
+        "box": { "x0": 1456, "y0": 1415, "x1": 1932, "y1": 1565 },
+        "confidence": 0.99
+    },
+    {
+        "text": "305 kJ / 73 kcal",
+        "box": { "x0": 1177, "y0": 1639, "x1": 1937, "y1": 1768 },
+        "confidence": 0.93
+    },
+    {
+        "text": "nergie",
+        "box": { "x0": 6, "y0": 1660, "x1": 300, "y1": 1798 },
+        "confidence": 1
+    },
+    {
+        "text": "3,5 g",
+        "box": { "x0": 1706, "y0": 1850, "x1": 1936, "y1": 2006 },
+        "confidence": 0.9
+    },
+    {
+        "text": "Matières grasses",
+        "box": { "x0": 4, "y0": 1872, "x1": 752, "y1": 2001 },
+        "confidence": 0.98
+    },
+    {
+        "text": "0,4 g",
+        "box": { "x0": 1701, "y0": 2013, "x1": 1942, "y1": 2186 },
+        "confidence": 0.99
+    },
+    {
+        "text": "lont acides gras saturés",
+        "box": { "x0": 7, "y0": 2038, "x1": 1120, "y1": 2180 },
+        "confidence": 0.98
+    },
+    {
+        "text": "9,3 g",
+        "box": { "x0": 1711, "y0": 2193, "x1": 1943, "y1": 2359 },
+        "confidence": 0.98
+    },
+    {
+        "text": "Glucides",
+        "box": { "x0": 3, "y0": 2249, "x1": 364, "y1": 2375 },
+        "confidence": 0.94
+    },
+    {
+        "text": "6,0 g",
+        "box": { "x0": 1701, "y0": 2361, "x1": 1946, "y1": 2532 },
+        "confidence": 0.97
+    },
+    {
+        "text": "lont sucres",
+        "box": { "x0": 7, "y0": 2425, "x1": 514, "y1": 2551 },
+        "confidence": 1
+    },
+    {
+        "text": "1,1 g",
+        "box": { "x0": 1751, "y0": 2581, "x1": 1943, "y1": 2741 },
+        "confidence": 0.93
+    },
+    {
+        "text": "rotéines",
+        "box": { "x0": 10, "y0": 2630, "x1": 410, "y1": 2757 },
+        "confidence": 1
+    },
+    {
+        "text": "0,91 g",
+        "box": { "x0": 1667, "y0": 2824, "x1": 1937, "y1": 2975 },
+        "confidence": 0.94
+    },
+    {
+        "text": "Sel",
+        "box": { "x0": 0, "y0": 2826, "x1": 138, "y1": 2981 },
+        "confidence": 0.93
+    },
+    {
+        "text": "HEINZ",
+        "box": { "x0": 536, "y0": 3114, "x1": 1382, "y1": 3433 },
+        "confidence": 1
+    },
+    {
+        "text": "ESTP 1869",
+        "box": { "x0": 782, "y0": 3400, "x1": 1150, "y1": 3470 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Pour toute observation sur ce produit.",
+        "box": { "x0": 100, "y0": 3507, "x1": 1780, "y1": 3702 },
+        "confidence": 0.97
+    },
+    {
+        "text": "H.J. Heinz Distribution SAS",
+        "box": { "x0": 363, "y0": 3654, "x1": 1579, "y1": 3812 },
+        "confidence": 0.96
+    },
+    {
+        "text": "Tour Europlaza,",
+        "box": { "x0": 613, "y0": 3796, "x1": 1313, "y1": 3943 },
+        "confidence": 1
+    },
+    {
+        "text": "20 avenue André Prothin",
+        "box": { "x0": 429, "y0": 3910, "x1": 1516, "y1": 4032 },
+        "confidence": 1
+    }
+]

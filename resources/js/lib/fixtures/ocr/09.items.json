@@ -1,0 +1,132 @@
+[
+    {
+        "text": "pour 100g",
+        "box": { "x0": 1487, "y0": 1870, "x1": 1874, "y1": 2013 },
+        "confidence": 1
+    },
+    {
+        "text": "Analyse moyenne",
+        "box": { "x0": 545, "y0": 1914, "x1": 1282, "y1": 2028 },
+        "confidence": 0.98
+    },
+    {
+        "text": "70 kJ/18 kcal",
+        "box": { "x0": 1414, "y0": 2002, "x1": 1873, "y1": 2167 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Energie",
+        "box": { "x0": 550, "y0": 2066, "x1": 845, "y1": 2185 },
+        "confidence": 0.96
+    },
+    {
+        "text": "<0,50g",
+        "box": { "x0": 1603, "y0": 2171, "x1": 1867, "y1": 2286 },
+        "confidence": 0.9
+    },
+    {
+        "text": "Matières grasses",
+        "box": { "x0": 560, "y0": 2215, "x1": 1241, "y1": 2340 },
+        "confidence": 1
+    },
+    {
+        "text": "dont acides gras",
+        "box": { "x0": 648, "y0": 2328, "x1": 1321, "y1": 2453 },
+        "confidence": 0.99
+    },
+    {
+        "text": "0,50g",
+        "box": { "x0": 1654, "y0": 2391, "x1": 1868, "y1": 2508 },
+        "confidence": 1
+    },
+    {
+        "text": "saturés",
+        "box": { "x0": 654, "y0": 2451, "x1": 945, "y1": 2554 },
+        "confidence": 1
+    },
+    {
+        "text": "2,5g",
+        "box": { "x0": 1703, "y0": 2533, "x1": 1866, "y1": 2641 },
+        "confidence": 0.9
+    },
+    {
+        "text": "Glucides",
+        "box": { "x0": 579, "y0": 2574, "x1": 910, "y1": 2705 },
+        "confidence": 0.99
+    },
+    {
+        "text": "1,5 9",
+        "box": { "x0": 1715, "y0": 2641, "x1": 1865, "y1": 2747 },
+        "confidence": 0.94
+    },
+    {
+        "text": "dont sucres",
+        "box": { "x0": 665, "y0": 2692, "x1": 1135, "y1": 2825 },
+        "confidence": 1
+    },
+    {
+        "text": "0,99",
+        "box": { "x0": 1695, "y0": 2775, "x1": 1867, "y1": 2892 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Protéines",
+        "box": { "x0": 587, "y0": 2820, "x1": 963, "y1": 2966 },
+        "confidence": 0.99
+    },
+    {
+        "text": "93,6g",
+        "box": { "x0": 1651, "y0": 2905, "x1": 1870, "y1": 3039 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Sel",
+        "box": { "x0": 601, "y0": 2962, "x1": 730, "y1": 3069 },
+        "confidence": 0.95
+    },
+    {
+        "text": "À conserver au sec.",
+        "box": { "x0": 553, "y0": 3125, "x1": 1425, "y1": 3350 },
+        "confidence": 0.95
+    },
+    {
+        "text": "Adentse",
+        "box": { "x0": 534, "y0": 3172, "x1": 1896, "y1": 3480 },
+        "confidence": 0.42
+    },
+    {
+        "text": "et fines erbes frais aue",
+        "box": { "x0": 566, "y0": 3345, "x1": 1695, "y1": 3559 },
+        "confidence": 0.71
+    },
+    {
+        "text": "marine kelp.",
+        "box": { "x0": 571, "y0": 3449, "x1": 1090, "y1": 3669 },
+        "confidence": 0.98
+    },
+    {
+        "text": "egumese ine besi",
+        "box": { "x0": 551, "y0": 3512, "x1": 1861, "y1": 3840 },
+        "confidence": 0.38
+    },
+    {
+        "text": "(a e:",
+        "box": { "x0": 577, "y0": 3669, "x1": 1772, "y1": 3921 },
+        "confidence": 0.62
+    },
+    {
+        "text": "38",
+        "box": { "x0": 1589, "y0": 3835, "x1": 1618, "y1": 3863 },
+        "confidence": 0.19
+    },
+    {
+        "text": "oignon",
+        "box": { "x0": 618, "y0": 3899, "x1": 937, "y1": 4032 },
+        "confidence": 0.87
+    },
+    {
+        "text": "persi",
+        "box": { "x0": 1417, "y0": 3941, "x1": 1626, "y1": 4032 },
+        "confidence": 0.99
+    }
+]

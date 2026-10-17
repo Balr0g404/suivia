@@ -1,0 +1,237 @@
+[
+    {
+        "text": "pyVore",
+        "box": { "x0": 0, "y0": 268, "x1": 877, "y1": 592 },
+        "confidence": 0.88
+    },
+    {
+        "text": "j. : Mangeur heureux.",
+        "box": { "x0": 0, "y0": 649, "x1": 1315, "y1": 854 },
+        "confidence": 0.93
+    },
+    {
+        "text": "dans l'assiete e pas qu'unpeu)",
+        "box": { "x0": 0, "y0": 773, "x1": 1952, "y1": 1106 },
+        "confidence": 0.6
+    },
+    {
+        "text": "uxrat la ane.",
+        "box": { "x0": 0, "y0": 937, "x1": 1971, "y1": 1285 },
+        "confidence": 0.52
+    },
+    {
+        "text": "le 00 véta u vous régale!",
+        "box": { "x0": 0, "y0": 1092, "x1": 1924, "y1": 1417 },
+        "confidence": 0.59
+    },
+    {
+        "text": "Valeurs nutritionnelles",
+        "box": { "x0": 355, "y0": 1338, "x1": 1969, "y1": 1620 },
+        "confidence": 1
+    },
+    {
+        "text": "pois",
+        "box": { "x0": 8, "y0": 1688, "x1": 227, "y1": 1819 },
+        "confidence": 1
+    },
+    {
+        "text": "Pour 100 g :",
+        "box": { "x0": 394, "y0": 1689, "x1": 1003, "y1": 1809 },
+        "confidence": 0.97
+    },
+    {
+        "text": "P",
+        "box": { "x0": 200, "y0": 1719, "x1": 311, "y1": 1772 },
+        "confidence": 0.2
+    },
+    {
+        "text": "821 kJ /198 kcal",
+        "box": { "x0": 1179, "y0": 1744, "x1": 1986, "y1": 1918 },
+        "confidence": 0.93
+    },
+    {
+        "text": "extrait",
+        "box": { "x0": 0, "y0": 1811, "x1": 289, "y1": 1924 },
+        "confidence": 1
+    },
+    {
+        "text": "Energie",
+        "box": { "x0": 397, "y0": 1824, "x1": 787, "y1": 1937 },
+        "confidence": 1
+    },
+    {
+        "text": "l5g",
+        "box": { "x0": 1734, "y0": 1885, "x1": 1984, "y1": 2025 },
+        "confidence": 0.89
+    },
+    {
+        "text": "R",
+        "box": { "x0": 1724, "y0": 1925, "x1": 1782, "y1": 1976 },
+        "confidence": 0.32
+    },
+    {
+        "text": "ifiant :",
+        "box": { "x0": 6, "y0": 1939, "x1": 285, "y1": 2038 },
+        "confidence": 0.91
+    },
+    {
+        "text": "Matières grasses",
+        "box": { "x0": 398, "y0": 1941, "x1": 1204, "y1": 2059 },
+        "confidence": 0.99
+    },
+    {
+        "text": "dont acides gras saturés _ 1,2 g",
+        "box": { "x0": 459, "y0": 2001, "x1": 2017, "y1": 2207 },
+        "confidence": 0.94
+    },
+    {
+        "text": "tales",
+        "box": { "x0": 3, "y0": 2061, "x1": 237, "y1": 2171 },
+        "confidence": 1
+    },
+    {
+        "text": "l,1",
+        "box": { "x0": 1681, "y0": 2159, "x1": 1903, "y1": 2285 },
+        "confidence": 0.73
+    },
+    {
+        "text": "9",
+        "box": { "x0": 1904, "y0": 2170, "x1": 1991, "y1": 2336 },
+        "confidence": 0.9
+    },
+    {
+        "text": "dont oméga 3",
+        "box": { "x0": 480, "y0": 2181, "x1": 1149, "y1": 2309 },
+        "confidence": 0.95
+    },
+    {
+        "text": "acidité :",
+        "box": { "x0": 7, "y0": 2182, "x1": 330, "y1": 2290 },
+        "confidence": 0.94
+    },
+    {
+        "text": "2,4",
+        "box": { "x0": 1722, "y0": 2270, "x1": 1929, "y1": 2417 },
+        "confidence": 1
+    },
+    {
+        "text": "9",
+        "box": { "x0": 1909, "y0": 2295, "x1": 2000, "y1": 2476 },
+        "confidence": 0.54
+    },
+    {
+        "text": "éines",
+        "box": { "x0": 6, "y0": 2309, "x1": 257, "y1": 2423 },
+        "confidence": 1
+    },
+    {
+        "text": "Glucides",
+        "box": { "x0": 427, "y0": 2327, "x1": 860, "y1": 2427 },
+        "confidence": 1
+    },
+    {
+        "text": "<0,5",
+        "box": { "x0": 1686, "y0": 2412, "x1": 1948, "y1": 2542 },
+        "confidence": 0.98
+    },
+    {
+        "text": "9",
+        "box": { "x0": 1917, "y0": 2432, "x1": 2002, "y1": 2559 },
+        "confidence": 0.96
+    },
+    {
+        "text": "dont sucres",
+        "box": { "x0": 504, "y0": 2457, "x1": 1046, "y1": 2551 },
+        "confidence": 0.97
+    },
+    {
+        "text": "5,9",
+        "box": { "x0": 1749, "y0": 2546, "x1": 1937, "y1": 2672 },
+        "confidence": 1
+    },
+    {
+        "text": "épices, Fibres alimentaires",
+        "box": { "x0": 9, "y0": 2559, "x1": 1330, "y1": 2691 },
+        "confidence": 0.98
+    },
+    {
+        "text": "9",
+        "box": { "x0": 1921, "y0": 2565, "x1": 2017, "y1": 2741 },
+        "confidence": 0.48
+    },
+    {
+        "text": "11",
+        "box": { "x0": 1797, "y0": 2679, "x1": 1920, "y1": 2799 },
+        "confidence": 0.92
+    },
+    {
+        "text": "g",
+        "box": { "x0": 1936, "y0": 2698, "x1": 2016, "y1": 2813 },
+        "confidence": 0.64
+    },
+    {
+        "text": "oes",
+        "box": { "x0": 2, "y0": 2711, "x1": 154, "y1": 2799 },
+        "confidence": 0.89
+    },
+    {
+        "text": "Protéines",
+        "box": { "x0": 439, "y0": 2711, "x1": 883, "y1": 2804 },
+        "confidence": 0.99
+    },
+    {
+        "text": "0,72g",
+        "box": { "x0": 1693, "y0": 2810, "x1": 2026, "y1": 2950 },
+        "confidence": 1
+    },
+    {
+        "text": "extrait",
+        "box": { "x0": 1, "y0": 2811, "x1": 294, "y1": 2930 },
+        "confidence": 1
+    },
+    {
+        "text": "Sel",
+        "box": { "x0": 427, "y0": 2832, "x1": 595, "y1": 2938 },
+        "confidence": 1
+    },
+    {
+        "text": "es de :",
+        "box": { "x0": 16, "y0": 3070, "x1": 300, "y1": 3173 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Mode de conservation",
+        "box": { "x0": 445, "y0": 3128, "x1": 1984, "y1": 3257 },
+        "confidence": 1
+    },
+    {
+        "text": "t, soja.",
+        "box": { "x0": 14, "y0": 3180, "x1": 309, "y1": 3324 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Conserver au frais (+1°C à +4°C)",
+        "box": { "x0": 407, "y0": 3351, "x1": 2052, "y1": 3526 },
+        "confidence": 0.95
+    },
+    {
+        "text": "À consommer rapidement",
+        "box": { "x0": 566, "y0": 3466, "x1": 1906, "y1": 3652 },
+        "confidence": 1
+    },
+    {
+        "text": "après ouverture.",
+        "box": { "x0": 804, "y0": 3626, "x1": 1620, "y1": 3767 },
+        "confidence": 1
+    },
+    {
+        "text": "Produit décongelé -",
+        "box": { "x0": 737, "y0": 3746, "x1": 1730, "y1": 3911 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Ne pas recongeler.",
+        "box": { "x0": 746, "y0": 3877, "x1": 1700, "y1": 4032 },
+        "confidence": 1
+    }
+]

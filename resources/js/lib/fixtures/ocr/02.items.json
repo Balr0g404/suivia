@@ -1,0 +1,207 @@
+[
+    {
+        "text": "eE",
+        "box": { "x0": 2099, "y0": 507, "x1": 2196, "y1": 553 },
+        "confidence": 0.22
+    },
+    {
+        "text": "SPÉCIALITÉ FROMAGÈRE AU LAIT PASTEURISI",
+        "box": { "x0": 268, "y0": 1186, "x1": 2268, "y1": 1331 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Ingrédients : lait et crème pasteurisés (Origine : F",
+        "box": { "x0": 5, "y0": 1291, "x1": 2268, "y1": 1452 },
+        "confidence": 0.98
+    },
+    {
+        "text": "protéines du lait, sel. Fabriqué dans un atelier utilisa",
+        "box": { "x0": 0, "y0": 1394, "x1": 2268, "y1": 1559 },
+        "confidence": 0.97
+    },
+    {
+        "text": "de chèvre. Pour une dégustation optimale, à consor",
+        "box": { "x0": 0, "y0": 1513, "x1": 2268, "y1": 1638 },
+        "confidence": 1
+    },
+    {
+        "text": "préférence avant le : voir le dessus. A consommer d",
+        "box": { "x0": 0, "y0": 1601, "x1": 2268, "y1": 1754 },
+        "confidence": 0.97
+    },
+    {
+        "text": "semaine suivant l'ouverture. Conserver entre +2°C",
+        "box": { "x0": 2, "y0": 1697, "x1": 2250, "y1": 1846 },
+        "confidence": 0.99
+    },
+    {
+        "text": "*Cette barquette contient 25 portions de 20g. A3560",
+        "box": { "x0": 15, "y0": 1806, "x1": 2268, "y1": 1959 },
+        "confidence": 0.98
+    },
+    {
+        "text": "pour 20 g",
+        "box": { "x0": 1572, "y0": 1943, "x1": 1871, "y1": 2033 },
+        "confidence": 0.95
+    },
+    {
+        "text": "pour 100 g",
+        "box": { "x0": 1105, "y0": 1997, "x1": 1431, "y1": 2108 },
+        "confidence": 0.97
+    },
+    {
+        "text": "VALEURS NUTRITIONNELLES",
+        "box": { "x0": 129, "y0": 2006, "x1": 955, "y1": 2090 },
+        "confidence": 1
+    },
+    {
+        "text": "SOURC",
+        "box": { "x0": 2065, "y0": 2026, "x1": 2266, "y1": 2102 },
+        "confidence": 1
+    },
+    {
+        "text": "(1 portion*)",
+        "box": { "x0": 1580, "y0": 2032, "x1": 1912, "y1": 2112 },
+        "confidence": 1
+    },
+    {
+        "text": "Proté",
+        "box": { "x0": 2004, "y0": 2091, "x1": 2268, "y1": 2212 },
+        "confidence": 1
+    },
+    {
+        "text": "170 kJ /",
+        "box": { "x0": 1592, "y0": 2126, "x1": 1853, "y1": 2221 },
+        "confidence": 0.98
+    },
+    {
+        "text": "851 kJ/",
+        "box": { "x0": 1143, "y0": 2141, "x1": 1392, "y1": 2226 },
+        "confidence": 0.92
+    },
+    {
+        "text": "Énergie",
+        "box": { "x0": 129, "y0": 2159, "x1": 369, "y1": 2281 },
+        "confidence": 0.94
+    },
+    {
+        "text": "41 kcal",
+        "box": { "x0": 1597, "y0": 2227, "x1": 1836, "y1": 2315 },
+        "confidence": 1
+    },
+    {
+        "text": "205 kcal",
+        "box": { "x0": 1138, "y0": 2235, "x1": 1401, "y1": 2321 },
+        "confidence": 0.97
+    },
+    {
+        "text": "17,8 g",
+        "box": { "x0": 1164, "y0": 2333, "x1": 1375, "y1": 2441 },
+        "confidence": 0.93
+    },
+    {
+        "text": "3,6 g",
+        "box": { "x0": 1630, "y0": 2339, "x1": 1790, "y1": 2427 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Matières grasses",
+        "box": { "x0": 145, "y0": 2342, "x1": 666, "y1": 2436 },
+        "confidence": 0.98
+    },
+    {
+        "text": "-SAN",
+        "box": { "x0": 1989, "y0": 2359, "x1": 2267, "y1": 2459 },
+        "confidence": 0.92
+    },
+    {
+        "text": "2,6 g",
+        "box": { "x0": 1621, "y0": 2412, "x1": 1794, "y1": 2518 },
+        "confidence": 0.97
+    },
+    {
+        "text": "13,2 g",
+        "box": { "x0": 1168, "y0": 2421, "x1": 1373, "y1": 2529 },
+        "confidence": 0.94
+    },
+    {
+        "text": "Dont acidés gras saturés",
+        "box": { "x0": 150, "y0": 2427, "x1": 893, "y1": 2515 },
+        "confidence": 0.97
+    },
+    {
+        "text": "CONSERV",
+        "box": { "x0": 1967, "y0": 2453, "x1": 2264, "y1": 2554 },
+        "confidence": 0.95
+    },
+    {
+        "text": "0.6 g",
+        "box": { "x0": 1622, "y0": 2525, "x1": 1791, "y1": 2626 },
+        "confidence": 0.96
+    },
+    {
+        "text": "3,0 g",
+        "box": { "x0": 1198, "y0": 2527, "x1": 1374, "y1": 2629 },
+        "confidence": 0.95
+    },
+    {
+        "text": "Glucides",
+        "box": { "x0": 159, "y0": 2534, "x1": 421, "y1": 2623 },
+        "confidence": 1
+    },
+    {
+        "text": "0.6 g",
+        "box": { "x0": 1617, "y0": 2603, "x1": 1791, "y1": 2713 },
+        "confidence": 0.85
+    },
+    {
+        "text": "3,0 g",
+        "box": { "x0": 1202, "y0": 2610, "x1": 1373, "y1": 2717 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Dont sucres",
+        "box": { "x0": 168, "y0": 2631, "x1": 516, "y1": 2708 },
+        "confidence": 1
+    },
+    {
+        "text": "CONVIENT À UN",
+        "box": { "x0": 1963, "y0": 2670, "x1": 2266, "y1": 2754 },
+        "confidence": 0.98
+    },
+    {
+        "text": "1.7 g",
+        "box": { "x0": 1616, "y0": 2714, "x1": 1787, "y1": 2821 },
+        "confidence": 0.98
+    },
+    {
+        "text": "8,3 g",
+        "box": { "x0": 1197, "y0": 2719, "x1": 1372, "y1": 2825 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Végéta",
+        "box": { "x0": 1954, "y0": 2734, "x1": 2267, "y1": 2845 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Protéines",
+        "box": { "x0": 174, "y0": 2735, "x1": 452, "y1": 2814 },
+        "confidence": 1
+    },
+    {
+        "text": "0,24 g",
+        "box": { "x0": 1576, "y0": 2821, "x1": 1774, "y1": 2919 },
+        "confidence": 0.99
+    },
+    {
+        "text": "1,2 g",
+        "box": { "x0": 1208, "y0": 2825, "x1": 1366, "y1": 2922 },
+        "confidence": 1
+    },
+    {
+        "text": "Sel",
+        "box": { "x0": 173, "y0": 2830, "x1": 287, "y1": 2920 },
+        "confidence": 1
+    }
+]

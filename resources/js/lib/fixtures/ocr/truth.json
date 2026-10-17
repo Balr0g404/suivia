@@ -1,0 +1,126 @@
+{
+    "unit": "values per 100 g (or 100 ml) as printed; keys absent when printed as '<x' or not on the label",
+    "truth": {
+        "01": {
+            "kcal": 365,
+            "fat": 33,
+            "saturated_fat": 24,
+            "protein": 17,
+            "salt": 1.2
+        },
+        "02": {
+            "kcal": 205,
+            "fat": 17.8,
+            "saturated_fat": 13.2,
+            "carbs": 3.0,
+            "sugars": 3.0,
+            "protein": 8.3,
+            "salt": 1.2
+        },
+        "03": {
+            "kcal": 116,
+            "fat": 2.0,
+            "saturated_fat": 0.7,
+            "carbs": 4.8,
+            "sugars": 0.4,
+            "fiber": 1.9,
+            "protein": 19,
+            "salt": 1.8
+        },
+        "04": {
+            "kcal": 42,
+            "fat": 0,
+            "saturated_fat": 0,
+            "carbs": 10.6,
+            "sugars": 10.6,
+            "protein": 0,
+            "salt": 0
+        },
+        "05": {
+            "kcal": 198,
+            "fat": 15,
+            "saturated_fat": 1.2,
+            "carbs": 2.4,
+            "fiber": 5.9,
+            "protein": 11,
+            "salt": 0.72
+        },
+        "06": {
+            "kcal": 472,
+            "fat": 20,
+            "saturated_fat": 5.0,
+            "carbs": 62,
+            "sugars": 20,
+            "fiber": 7.4,
+            "protein": 7.4,
+            "salt": 0.59
+        },
+        "07": {
+            "kcal": 386,
+            "fat": 3.6,
+            "saturated_fat": 1.6,
+            "carbs": 78.9,
+            "sugars": 75.1,
+            "fiber": 7.7,
+            "protein": 5.1,
+            "salt": 0.41
+        },
+        "08": {
+            "kcal": 63,
+            "carbs": 2.1,
+            "fiber": 1.0,
+            "protein": 9.1,
+            "salt": 17.2
+        },
+        "09": {
+            "kcal": 18,
+            "saturated_fat": 0.5,
+            "carbs": 2.5,
+            "sugars": 1.5,
+            "protein": 0.9,
+            "salt": 93.6
+        },
+        "10": {
+            "kcal": 611,
+            "fat": 47,
+            "saturated_fat": 8.5,
+            "carbs": 23,
+            "sugars": 6.0,
+            "fiber": 4.3,
+            "protein": 21,
+            "salt": 0.02
+        },
+        "11": {
+            "kcal": 324,
+            "fat": 24,
+            "saturated_fat": 17,
+            "carbs": 0,
+            "sugars": 0,
+            "protein": 26,
+            "salt": 2.6
+        },
+        "12": {
+            "kcal": 73,
+            "fat": 3.5,
+            "saturated_fat": 0.4,
+            "carbs": 9.3,
+            "sugars": 6.0,
+            "protein": 1.1,
+            "salt": 0.91
+        }
+    },
+    "photos": {
+        "01": "Fromagerie, tableau FR/NL/DE/DA/SV, 100 g + portion 30 g, fond brun",
+        "02": "Spécialité fromagère, 100 g + portion 20 g",
+        "03": "Steak végétal, un seul tableau pour 100 g, fond rose",
+        "04": "Coca-Cola, 100 ml + 330 ml + % AR, boîte courbe rouge",
+        "05": "Houmous végétal, pour 100 g, lignes en pointillés",
+        "06": "Céréales, 100 g + 45 g, texte clair sur fond bleu, flou",
+        "07": "Poudre cacaotée, 100 g + 100 ml + portion 210 ml + % AR, reflet",
+        "08": "Sauce soja FR/NL, 100 ml + portion 5 ml, sel écrit sous son libellé",
+        "09": "Sel aux herbes, pour 100 g, flacon courbe",
+        "10": "Noix de cajou, pour 100 g, étiquette froissée, magnésium en plus",
+        "11": "Mimolette, texte continu sans tableau",
+        "12": "Sauce Heinz, pour 100 g, bord gauche coupé"
+    }
+}

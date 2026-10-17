@@ -1,0 +1,232 @@
+[
+    {
+        "text": "s",
+        "box": { "x0": 531, "y0": 0, "x1": 1724, "y1": 290 },
+        "confidence": 0.22
+    },
+    {
+        "text": "De",
+        "box": { "x0": 504, "y0": 114, "x1": 572, "y1": 173 },
+        "confidence": 0.42
+    },
+    {
+        "text": "pour tremper vos sushis.",
+        "box": { "x0": 700, "y0": 267, "x1": 1470, "y1": 407 },
+        "confidence": 0.99
+    },
+    {
+        "text": "ac",
+        "box": { "x0": 471, "y0": 345, "x1": 1679, "y1": 604 },
+        "confidence": 0.31
+    },
+    {
+        "text": "en sushi te dippen.",
+        "box": { "x0": 786, "y0": 643, "x1": 1383, "y1": 759 },
+        "confidence": 0.98
+    },
+    {
+        "text": "Recete tre",
+        "box": { "x0": 451, "y0": 773, "x1": 1651, "y1": 1013 },
+        "confidence": 0.5
+    },
+    {
+        "text": "aveseuleent 4 ingrediens",
+        "box": { "x0": 488, "y0": 883, "x1": 1618, "y1": 1112 },
+        "confidence": 0.72
+    },
+    {
+        "text": "Traditioneel Japans recep,",
+        "box": { "x0": 533, "y0": 1056, "x1": 1576, "y1": 1243 },
+        "confidence": 0.82
+    },
+    {
+        "text": "net slechts 4 ingrediënten.",
+        "box": { "x0": 544, "y0": 1174, "x1": 1573, "y1": 1346 },
+        "confidence": 0.93
+    },
+    {
+        "text": "Sauce soja. / Sojasaus.",
+        "box": { "x0": 321, "y0": 1331, "x1": 1121, "y1": 1512 },
+        "confidence": 0.92
+    },
+    {
+        "text": "Ingrédients: sauce de soja (eau, gaines de",
+        "box": { "x0": 329, "y0": 1458, "x1": 1742, "y1": 1625 },
+        "confidence": 0.93
+    },
+    {
+        "text": "soja, sel, blé). / Ingrediënten: sojasaus",
+        "box": { "x0": 330, "y0": 1563, "x1": 1664, "y1": 1718 },
+        "confidence": 0.93
+    },
+    {
+        "text": "(water, sojabonen, zout, tarwe).",
+        "box": { "x0": 345, "y0": 1671, "x1": 1453, "y1": 1806 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Pour 100ml / Par portion (5 m) /",
+        "box": { "x0": 1038, "y0": 1876, "x1": 1731, "y1": 1971 },
+        "confidence": 0.95
+    },
+    {
+        "text": "Valeurs nutritionnelles /",
+        "box": { "x0": 347, "y0": 1880, "x1": 962, "y1": 1967 },
+        "confidence": 0.99
+    },
+    {
+        "text": "Per 100ml Per portie (5ml)(%)",
+        "box": { "x0": 1037, "y0": 1963, "x1": 1759, "y1": 2066 },
+        "confidence": 0.87
+    },
+    {
+        "text": "Voedingswaarden",
+        "box": { "x0": 346, "y0": 1974, "x1": 774, "y1": 2056 },
+        "confidence": 0.98
+    },
+    {
+        "text": "13 kJ (<1%)",
+        "box": { "x0": 1392, "y0": 2099, "x1": 1645, "y1": 2188 },
+        "confidence": 0.86
+    },
+    {
+        "text": "Energie / Energie",
+        "box": { "x0": 346, "y0": 2100, "x1": 680, "y1": 2195 },
+        "confidence": 0.97
+    },
+    {
+        "text": "267 kJ",
+        "box": { "x0": 1039, "y0": 2101, "x1": 1229, "y1": 2186 },
+        "confidence": 1
+    },
+    {
+        "text": "3 kcal (<1%)",
+        "box": { "x0": 1392, "y0": 2192, "x1": 1654, "y1": 2275 },
+        "confidence": 0.99
+    },
+    {
+        "text": "63 kcal",
+        "box": { "x0": 1041, "y0": 2194, "x1": 1236, "y1": 2277 },
+        "confidence": 1
+    },
+    {
+        "text": "Matières grasses / Vetten",
+        "box": { "x0": 349, "y0": 2283, "x1": 891, "y1": 2392 },
+        "confidence": 0.97
+    },
+    {
+        "text": "<0.5 g (<1%)",
+        "box": { "x0": 1394, "y0": 2287, "x1": 1665, "y1": 2386 },
+        "confidence": 0.94
+    },
+    {
+        "text": "<0.5 g",
+        "box": { "x0": 1036, "y0": 2298, "x1": 1227, "y1": 2404 },
+        "confidence": 0.97
+    },
+    {
+        "text": "dont acides gras saturés /",
+        "box": { "x0": 335, "y0": 2375, "x1": 901, "y1": 2487 },
+        "confidence": 0.98
+    },
+    {
+        "text": "waavan verzadigde vetzuren",
+        "box": { "x0": 330, "y0": 2462, "x1": 993, "y1": 2587 },
+        "confidence": 0.94
+    },
+    {
+        "text": "<0.1g(<1%)",
+        "box": { "x0": 1394, "y0": 2463, "x1": 1668, "y1": 2575 },
+        "confidence": 0.94
+    },
+    {
+        "text": "<0.1g",
+        "box": { "x0": 949, "y0": 2494, "x1": 1220, "y1": 2590 },
+        "confidence": 0.99
+    },
+    {
+        "text": "GucidesKohydrate",
+        "box": { "x0": 323, "y0": 2548, "x1": 863, "y1": 2700 },
+        "confidence": 0.72
+    },
+    {
+        "text": "<0.5 g(<1%)",
+        "box": { "x0": 1390, "y0": 2562, "x1": 1671, "y1": 2681 },
+        "confidence": 0.94
+    },
+    {
+        "text": "2.1 g",
+        "box": { "x0": 1032, "y0": 2601, "x1": 1189, "y1": 2695 },
+        "confidence": 0.98
+    },
+    {
+        "text": "ds re avan ikes .g",
+        "box": { "x0": 311, "y0": 2630, "x1": 1249, "y1": 2821 },
+        "confidence": 0.39
+    },
+    {
+        "text": "<0.5g(<1%)",
+        "box": { "x0": 1389, "y0": 2659, "x1": 1672, "y1": 2775 },
+        "confidence": 0.97
+    },
+    {
+        "text": "Framnta",
+        "box": { "x0": 316, "y0": 2720, "x1": 960, "y1": 2905 },
+        "confidence": 0.34
+    },
+    {
+        "text": "<0.5g",
+        "box": { "x0": 1392, "y0": 2772, "x1": 1555, "y1": 2867 },
+        "confidence": 1
+    },
+    {
+        "text": "1.0g",
+        "box": { "x0": 908, "y0": 2792, "x1": 1194, "y1": 2898 },
+        "confidence": 1
+    },
+    {
+        "text": "Préinsie",
+        "box": { "x0": 315, "y0": 2816, "x1": 758, "y1": 2988 },
+        "confidence": 0.32
+    },
+    {
+        "text": "<0.5 (<1%)",
+        "box": { "x0": 1384, "y0": 2833, "x1": 1675, "y1": 2971 },
+        "confidence": 0.86
+    },
+    {
+        "text": "9.1 g",
+        "box": { "x0": 1034, "y0": 2892, "x1": 1193, "y1": 2992 },
+        "confidence": 0.92
+    },
+    {
+        "text": "Sel/Zout",
+        "box": { "x0": 327, "y0": 2922, "x1": 533, "y1": 3044 },
+        "confidence": 0.78
+    },
+    {
+        "text": "0.8 (14%)",
+        "box": { "x0": 1379, "y0": 2926, "x1": 1680, "y1": 3070 },
+        "confidence": 0.83
+    },
+    {
+        "text": "17.2 g",
+        "box": { "x0": 1040, "y0": 2988, "x1": 1225, "y1": 3091 },
+        "confidence": 0.98
+    },
+    {
+        "text": "A",
+        "box": { "x0": 314, "y0": 3317, "x1": 1549, "y1": 3598 },
+        "confidence": 0.32
+    },
+    {
+        "text": "1**",
+        "box": { "x0": 1570, "y0": 3468, "x1": 1643, "y1": 3519 },
+        "confidence": 0.79
+    },
+    {
+        "text": "128",
+        "box": { "x0": 1636, "y0": 3499, "x1": 1742, "y1": 3626 },
+        "confidence": 0.99
+    }
+]
