@@ -6,6 +6,7 @@ it('reports healthy when the database answers', function () {
 
 it('reports 503 without leaking details when the database is down', function () {
     app()->detectEnvironment(fn () => 'production');
+    config()->set('app.debug', false);
     config()->set('database.connections.unreachable', [
         ...config('database.connections.pgsql'),
         'host' => 'db.secret.internal',

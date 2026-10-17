@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Production stack checks. Usage: check-production.sh compose|image|stack|all
+# Uses its own disposable Compose project, synthetic secrets and a temp dir;
+# never reads .env and never touches the Sail stack or its volumes.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+PROJECT="mydiet-check-$$"
+IMAGE="mydiet-check-app:$$"
+TMP="$(mktemp -d)"
+COMPOSE_FILE="docker-compose.prod.yml"
+DB_USER=mydiet
+
+fail() { echo "ÉCHEC : $*" >&2; exit 1; }
+ok() { echo "ok : $*"; }
+
+cleanup() {
+    docker compose -p "$PROJECT" --env-file "$TMP/env" -f "$COMPOSE_FILE" -f "$TMP/override.yml" down -v --remove-orphans >/dev/null 2>&1 || true
+    docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
+    rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
+
+cat > "$TMP/env" <<ENV
+APP_KEY=base64:$(openssl rand -base64 32)
+APP_URL=https://diet.example.test
+DB_PASSWORD=$(openssl rand -hex 16)
+ENV
+cat > "$TMP/override.yml" <<YML
+services:
+  app:
+    image: $IMAGE
+    ports:
+      - "127.0.0.1:$PORT:8080"
+YML
+
+dc() { docker compose -p "$PROJECT" --env-file "$TMP/env" -f "$COMPOSE_FILE" -f "$TMP/override.yml" "$@"; }
+
+check_compose() {
+    [ -f "$COMPOSE_FILE" ] || fail "$COMPOSE_FILE est absent"
+    docker compose --env-file "$TMP/env" -f "$COMPOSE_FILE" config --quiet || fail "Compose invalide"
+    docker compose --env-file "$TMP/env" -f "$COMPOSE_FILE" config --format json | python3 -c '
+import json, sys
+cfg = json.load(sys.stdin)
+for name, svc in cfg["services"].items():
+    assert "ports" not in svc, f"{name} publie des ports"
+    assert "container_name" not in svc, f"{name} fixe un container_name"
+    assert svc.get("restart") == "unless-stopped", f"{name} sans restart unless-stopped"
+    assert svc["logging"]["options"]["max-size"] == "10m", f"{name} sans rotation des logs"
+app = cfg["services"]["app"]
+assert "8080" in [str(p) for p in app.get("expose", [])], "app doit exposer 8080"
+assert app["environment"]["DB_HOST"] == "postgres"
+assert app["environment"]["APP_ENV"] == "production"
+assert app["depends_on"]["postgres"]["condition"] == "service_healthy"
+assert "no-new-privileges:true" in app["security_opt"]
+assert app["cap_drop"] == ["ALL"]
+' || fail "assertions Compose"
+    for var in APP_KEY APP_URL DB_PASSWORD; do
+        grep -v "^$var=" "$TMP/env" > "$TMP/env.missing"
+        if docker compose --env-file "$TMP/env.missing" -f "$COMPOSE_FILE" config --quiet >/dev/null 2>&1; then
+            fail "Compose accepte l'absence de $var"
+        fi
+    done
+    ok "Compose valide, sans port public, variables obligatoires exigées"
+}
+
+build_image() {
+    docker build --target app -t "$IMAGE" . >"$TMP/build.log" 2>&1 || { tail -30 "$TMP/build.log" >&2; fail "build de l'image"; }
+}
+
+in_image() { docker run --rm --entrypoint sh "$IMAGE" -c "$1"; }
+
+check_image() {
+    [ -f Dockerfile ] || fail "Dockerfile est absent"
+    build_image
+    [ "$(docker image inspect "$IMAGE" --format '{{.Architecture}}')" = amd64 ] || fail "plateforme inattendue"
+    [ "$(in_image 'id -u')" != 0 ] || fail "l'image s'exécute en root"
+    in_image 'test -d /app/public/build && test ! -e /app/public/hot' || fail "public/build absent ou public/hot présent"
+    for ext in pdo_pgsql mbstring intl zip dom xmlreader Zend\ OPcache; do
+        in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
+    done
+    in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
+    in_image 'test ! -e /app/.env && test ! -e /app/docs && test ! -e /app/tests && test ! -e /app/node_modules' || fail "fichiers de développement dans l'image"
+    in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"
+    in_image '! command -v node && ! command -v npm && ! command -v composer && ! command -v git' || fail "Node, Composer ou Git dans le runtime"
+    in_image '! touch /app/app/probe 2>/dev/null && ! touch /app/vendor/probe 2>/dev/null' || fail "code inscriptible"
+    in_image 'touch /app/storage/logs/probe && touch /app/bootstrap/cache/probe && rm /app/storage/logs/probe /app/bootstrap/cache/probe' || fail "caches non inscriptibles"
+    in_image 'command -v curl >/dev/null' || fail "curl absent pour le healthcheck"
+    in_image '! getcap /usr/local/bin/frankenphp 2>/dev/null | grep -q .' || fail "capability sur frankenphp"
+    ok "image : non root, assets, extensions, aucun outil de build ni fichier privé"
+}
+
+http_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$PORT$1" || true; }
+
+wait_code() { # path expected seconds
+    local i
+    for i in $(seq 1 "$3"); do
+        [ "$(http_code "$1")" = "$2" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+
+psql_db() { dc exec -T postgres psql -v ON_ERROR_STOP=1 -U "$DB_USER" -d mydiet -tA -c "$1"; }
+
+check_stack() {
+    build_image
+    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
+    wait_code /up 200 30 || fail "/up ne répond pas 200"
+    wait_code /login 200 10 || fail "/login ne répond pas 200"
+    psql_db "select count(*) from migrations" | grep -qE '^[1-9]' || fail "migrations non appliquées"
+    psql_db "create table check_marker (v text); insert into check_marker values ('synthetique')" >/dev/null
+    dc up -d --no-build --force-recreate --no-deps --wait --wait-timeout 180 app >/dev/null 2>&1 || fail "recréation de l'app"
+    [ "$(psql_db 'select v from check_marker')" = synthetique ] || fail "donnée perdue après recréation"
+    [ "$(psql_db 'select count(*) from migrations' | tr -d ' ')" -ge 1 ] || fail "migrations perdues"
+    if docker run --rm -e APP_ENV=production -e APP_URL=https://x.test -e DB_PASSWORD=x "$IMAGE" >"$TMP/nokey.log" 2>&1; then
+        fail "l'entrypoint démarre sans APP_KEY"
+    fi
+    grep -q 'APP_KEY' "$TMP/nokey.log" || fail "message APP_KEY absent"
+    dc stop postgres >/dev/null 2>&1
+    wait_code /up 503 20 || fail "/up devrait répondre 503 sans base"
+    curl -s --max-time 5 "http://127.0.0.1:$PORT/up" | grep -qiE 'sqlstate|password|postgres' && fail "/up divulgue des détails"
+    dc start postgres >/dev/null 2>&1
+    wait_code /up 200 60 || fail "/up ne revient pas à 200"
+    ok "stack : migrations, persistance, clé obligatoire, 503 sans base puis reprise"
+}
+
+case "${1:-all}" in
+    compose) check_compose ;;
+    image) check_image ;;
+    stack) check_stack ;;
+    all) check_compose; check_image; check_stack ;;
+    *) fail "usage : $0 compose|image|stack|all" ;;
+esac
