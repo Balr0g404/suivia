@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { basisNote, checkNutritionConsistency } from './nutrition-label';
+import {
+    basisNote,
+    checkNutritionConsistency,
+    solveReadings,
+} from './nutrition-label';
+import type { Candidate, NutrientKey, Reading } from './nutrition-label';
 import type { ParsedLabel } from './nutrition-label';
 
 const parsed = (basis: ParsedLabel['basis']): ParsedLabel => ({
@@ -88,5 +93,48 @@ describe('basisNote', () => {
 
     it('warns when the basis cannot be told', () => {
         expect(basisNote(parsed('unknown'))).toContain('100 g');
+    });
+});
+
+describe('solveReadings', () => {
+    const candidate = (value: number): Candidate => ({
+        value,
+        cost: 0,
+        repaired: false,
+    });
+    const reading = (
+        kcal: number,
+        candidates: Partial<Record<NutrientKey, Candidate[]>>,
+    ): Reading => ({
+        kcal,
+        seen: new Set(),
+        belowLimit: new Set(),
+        basis: '100g',
+        candidates,
+    });
+
+    it('drops a lone value that cannot be true with the calories', () => {
+        const result = solveReadings([
+            reading(42, { fat: [candidate(18)], carbs: [candidate(10.6)] }),
+        ]);
+
+        expect(result.values.fat).toBeUndefined();
+        expect(result.values.carbs).toBe(10.6);
+    });
+
+    it('keeps a lone value that fits the calories', () => {
+        const result = solveReadings([
+            reading(73, { fat: [candidate(3.5)], carbs: [candidate(9.3)] }),
+        ]);
+
+        expect(result.values).toMatchObject({ fat: 3.5, carbs: 9.3 });
+    });
+
+    it('keeps sugars above carbohydrates out', () => {
+        const result = solveReadings([
+            reading(200, { carbs: [candidate(3)], sugars: [candidate(30)] }),
+        ]);
+
+        expect(result.values.sugars).toBeUndefined();
     });
 });

@@ -206,7 +206,7 @@ for (const id of photos) {
         );
         continue;
     }
-    const { parsed, items, ms } = reply.result.result.value;
+    const { parsed, items, ms, passes } = reply.result.result.value;
     totalMs += ms;
     out[id] = { parsed, ms };
     if (saveItems && items) {
@@ -253,6 +253,7 @@ for (const id of photos) {
     console.log(
         id,
         `${String(ms).padStart(5)} ms`,
+        `x${passes ?? 1}`,
         bits.length ? bits.join('  ') : 'tout juste',
     );
 }

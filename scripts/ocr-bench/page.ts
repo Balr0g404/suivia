@@ -6,7 +6,12 @@ declare global {
             readPhoto: (
                 url: string,
                 engine: string,
-            ) => Promise<{ parsed: unknown; items?: unknown; ms: number }>;
+            ) => Promise<{
+                parsed: unknown;
+                items?: unknown;
+                passes?: number;
+                ms: number;
+            }>;
         };
     }
 }
@@ -16,19 +21,25 @@ window.__bench = {
         const blob = await (await fetch(url)).blob();
         const started = performance.now();
 
-        if (engine === 'paddle') {
-            const { readLabel } = await import('@/lib/ocr/engine/client');
-            const { parseLabelItems } = await import('@/lib/label-layout');
-            const { items } = await readLabel(blob, {
+        if (engine.startsWith('paddle')) {
+            const { scanLabel } = await import('@/lib/ocr/scan-label');
+            const refine =
+                engine === 'paddle-single'
+                    ? 'never'
+                    : engine === 'paddle-always'
+                      ? 'always'
+                      : 'auto';
+            const { parsed, items, passes } = await scanLabel(blob, {
+                refine,
                 keepAlive: true,
                 createWorker: () =>
                     new Worker('/bundle/worker.js', { type: 'module' }),
             });
-            const parsed = parseLabelItems(items);
 
             return {
                 parsed,
                 items,
+                passes,
                 ms: Math.round(performance.now() - started),
             };
         }

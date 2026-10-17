@@ -150,6 +150,9 @@ function inconsistency(
     return penalty;
 }
 
+/** What leaving a nutrient empty costs: less than a value that breaks the label's own arithmetic (20). */
+const OMIT_COST = 4;
+
 /** Picks the best consistent combination among the candidate readings of one or several passes. */
 export function solveReadings(readings: Reading[]): ParsedLabel {
     const kcals = readings
@@ -226,6 +229,9 @@ export function solveReadings(readings: Reading[]): ParsedLabel {
             search(index + 1, pick, cost + candidate.cost);
         }
         delete pick[key];
+
+        // Leaving a value out beats keeping one that contradicts the rest of the label.
+        search(index + 1, pick, cost + OMIT_COST);
     };
     search(0, {}, 0);
 
