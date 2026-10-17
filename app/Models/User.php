@@ -96,6 +96,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<NutrientGoal, $this>
+     */
+    public function nutrientGoals(): HasMany
+    {
+        return $this->hasMany(NutrientGoal::class);
+    }
+
+    /**
      * @return HasMany<Food, $this>
      */
     public function foods(): HasMany

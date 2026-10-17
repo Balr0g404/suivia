@@ -67,6 +67,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('budget', [BudgetController::class, 'index'])->name('budget.index');
     Route::post('budget', [BudgetController::class, 'store'])
         ->middleware('throttle:60,1')->name('budget.store');
+    Route::put('budget/goals', [BudgetController::class, 'updateGoals'])
+        ->middleware('throttle:60,1')->name('budget.goals.update');
     Route::delete('budget/{budget}', [BudgetController::class, 'destroy'])
         ->middleware('throttle:60,1')->name('budget.destroy');
 

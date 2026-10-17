@@ -23,7 +23,7 @@ it('finds the expected data routes', function () {
         'transit.show', 'transit.events.store', 'transit.events.update',
         'transit.events.destroy', 'transit.events.asleep',
         'admin.users.index', 'admin.users.store',
-        'budget.index', 'budget.store', 'budget.destroy',
+        'budget.index', 'budget.store', 'budget.destroy', 'budget.goals.update',
         'stats.index',
         'weight.index', 'weight.store', 'weight.destroy',
         'weight.goal.store', 'weight.goal.destroy',

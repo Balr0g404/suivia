@@ -10,10 +10,13 @@ use Carbon\CarbonInterface;
 
 class DayJournal
 {
-    public function __construct(private readonly BudgetResolver $budgets) {}
+    public function __construct(
+        private readonly BudgetResolver $budgets,
+        private readonly GoalProgress $goals,
+    ) {}
 
     /**
-     * @return array{groups: list<array<string, mixed>>, totals: array<string, mixed>, budget: array<string, mixed>}
+     * @return array{groups: list<array<string, mixed>>, totals: array<string, mixed>, goals: list<array<string, mixed>>, budget: array<string, mixed>}
      */
     public function forDate(User $user, CarbonInterface $date): array
     {
@@ -33,6 +36,7 @@ class DayJournal
         return [
             'groups' => $this->groups($entries),
             'totals' => $totals,
+            'goals' => $this->goals->forDay($user, $totals),
             'budget' => BudgetGauge::summarize($totals['kcal'], $this->budgets->forDate($user, $date)),
         ];
     }
