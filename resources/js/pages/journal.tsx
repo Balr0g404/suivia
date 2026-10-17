@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { BudgetSummary } from '@/components/journal/budget-summary';
 import { DayPickerNav } from '@/components/day-picker-nav';
 import { DayTotals } from '@/components/journal/day-totals';
+import { GoalProgressList } from '@/components/journal/goal-progress';
 import { DuplicateDialog } from '@/components/journal/duplicate-dialog';
-import { EntryForm } from '@/components/journal/entry-form';
+import { AddEntryFlow } from '@/components/journal/add-entry-flow';
 import { EntryList } from '@/components/journal/entry-list';
 import { ListSkeleton } from '@/components/list-skeleton';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import type {
     DayTotals as DayTotalsType,
     Entry,
     EntryGroup,
+    GoalProgress,
 } from '@/types/journal';
 
 type Props = {
@@ -25,6 +27,7 @@ type Props = {
     today: string;
     groups: EntryGroup[];
     totals: DayTotalsType;
+    goals: GoalProgress[];
     budget: BudgetSummaryType;
 };
 
@@ -33,6 +36,7 @@ export default function Journal({
     today,
     groups,
     totals,
+    goals,
     budget,
 }: Props) {
     const navigating = useNavigating();
@@ -71,7 +75,7 @@ export default function Journal({
                         />
                         <Button
                             className="h-9 shrink-0 gap-1.5 px-3 text-xs [@media(pointer:coarse)]:h-11"
-                            aria-label="Ajouter un aliment"
+                            aria-label="Ajouter à mon journal"
                             onClick={openCreate}
                         >
                             <Plus className="size-4" />
@@ -83,6 +87,7 @@ export default function Journal({
                     <BudgetSummary budget={budget} />
                     <DayTotals totals={totals} compact />
                 </div>
+                <GoalProgressList goals={goals} />
                 <div aria-busy={navigating}>
                     {navigating && <ListSkeleton />}
                     <div hidden={navigating}>
@@ -97,7 +102,7 @@ export default function Journal({
                 </div>
             </div>
 
-            <EntryForm
+            <AddEntryFlow
                 open={formOpen}
                 onOpenChange={setFormOpen}
                 date={date}

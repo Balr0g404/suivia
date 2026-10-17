@@ -83,7 +83,7 @@ export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
                 return (
                     <details
                         data-meal
-                        key={group.label ?? '__none__'}
+                        key={group.meal}
                         className="group/meal border-b"
                     >
                         <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-4 [&::-webkit-details-marker]:hidden">
@@ -91,7 +91,7 @@ export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
                                 <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open/meal:rotate-90" />
                                 <span className="min-w-0">
                                     <span className="block font-medium [overflow-wrap:anywhere]">
-                                        {group.label ?? 'Sans libellé'}
+                                        {group.label}
                                     </span>
                                     <span className="mt-1 block text-xs text-muted-foreground">
                                         {group.entries.length} aliment
@@ -118,6 +118,9 @@ export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
                                             {entry.name}
                                         </p>
                                         <p className="text-xs text-muted-foreground tabular-nums">
+                                            {entry.brand && (
+                                                <>{entry.brand} · </>
+                                            )}
                                             {formatNumber(entry.quantity_g, 2)}{' '}
                                             g
                                             {entry.eaten_at &&

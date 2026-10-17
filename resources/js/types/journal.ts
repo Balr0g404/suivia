@@ -1,22 +1,37 @@
+import type { Meal } from '@/lib/meals';
+
+export type Nutrients = {
+    protein: number | null;
+    carbs: number | null;
+    sugars: number | null;
+    fat: number | null;
+    saturated_fat: number | null;
+    fiber: number | null;
+    salt: number | null;
+};
+
 export type Entry = {
     id: number;
     name: string;
-    label: string | null;
+    brand: string | null;
+    meal: Meal;
     eaten_at: string | null;
     quantity_g: number;
     kcal_per_100g: number;
     protein_per_100g: number | null;
     carbs_per_100g: number | null;
+    sugars_per_100g: number | null;
     fat_per_100g: number | null;
+    saturated_fat_per_100g: number | null;
+    fiber_per_100g: number | null;
+    salt_per_100g: number | null;
     food_id: number | null;
     kcal: number;
-    protein: number | null;
-    carbs: number | null;
-    fat: number | null;
-};
+} & Nutrients;
 
 export type EntryGroup = {
-    label: string | null;
+    meal: Meal;
+    label: string;
     entries: Entry[];
 };
 
@@ -29,9 +44,17 @@ export type MacroTotal = {
 export type DayTotals = {
     kcal: number;
     entries_count: number;
-    protein: MacroTotal;
-    carbs: MacroTotal;
-    fat: MacroTotal;
+} & Record<keyof Nutrients, MacroTotal>;
+
+export type GoalProgress = {
+    nutrient: keyof Nutrients;
+    label: string;
+    type: 'max' | 'min' | 'target';
+    goal_g: number;
+    total_g: number | null;
+    partial: boolean;
+    ratio: number | null;
+    state: 'unknown' | 'under' | 'near' | 'reached' | 'over';
 };
 
 export type BudgetSummary = {

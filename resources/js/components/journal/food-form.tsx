@@ -109,7 +109,16 @@ export function FoodForm(props: Props) {
 
 function FoodFields({ food, onOpenChange, initial, onSaved }: Props) {
     const form = useForm<FormData>(initialData(food, initial));
-    const [scanned, setScanned] = useState<Set<LabelKey>>(new Set());
+    const [scanned, setScanned] = useState<Set<LabelKey>>(
+        () =>
+            new Set(
+                food === null && initial?.source === 'scan'
+                    ? NUTRIENT_FIELDS.filter(
+                          ([column]) => initial[column] != null,
+                      ).map(([, key]) => key)
+                    : [],
+            ),
+    );
     const [scanningBarcode, setScanningBarcode] = useState(false);
 
     const columnOf = (key: LabelKey): NutrientColumn =>

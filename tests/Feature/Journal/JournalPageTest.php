@@ -59,3 +59,19 @@ it('never shows another users entries', function () {
         ->get(route('journal.show', '2026-03-01'))
         ->assertInertia(fn ($page) => $page->has('groups', 0)->where('totals.entries_count', 0));
 });
+
+it('groups the day by meal in day order and keeps entries without a food', function () {
+    foreach ([['autre', 'D'], ['dejeuner', 'B'], ['petit-dejeuner', 'A']] as [$meal, $name]) {
+        FoodEntry::factory()->for($this->user)->create(['date' => '2026-03-01', 'meal' => $meal, 'name' => $name, 'food_id' => null]);
+    }
+
+    $this->actingAs($this->user)
+        ->get(route('journal.show', '2026-03-01'))
+        ->assertInertia(fn ($page) => $page
+            ->where('groups.0.meal', 'petit-dejeuner')
+            ->where('groups.0.label', 'Petit-déjeuner')
+            ->where('groups.1.meal', 'dejeuner')
+            ->where('groups.2.meal', 'autre')
+            ->where('groups.2.entries.0.food_id', null)
+            ->has('goals', 0));
+});
