@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { isValidGtin } from './barcode';
+import { acceptCode, isValidGtin } from './barcode';
 
 describe('isValidGtin', () => {
     it.each(['3017620422003', '96385074', '036000291452'])(
@@ -18,5 +18,14 @@ describe('isValidGtin', () => {
         '',
     ])('rejects %s', (code) => {
         expect(isValidGtin(code)).toBe(false);
+    });
+});
+
+describe('acceptCode', () => {
+    it('trims a valid code and rejects the rest', () => {
+        expect(acceptCode(' 3017620422003\n')).toBe('3017620422003');
+        expect(acceptCode('3017620422004')).toBeNull();
+        expect(acceptCode('')).toBeNull();
+        expect(acceptCode('hello')).toBeNull();
     });
 });

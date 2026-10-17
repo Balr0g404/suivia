@@ -15,3 +15,10 @@ export function isValidGtin(code: string): boolean {
 
     return (10 - (sum % 10)) % 10 === check;
 }
+
+/** A scanned or typed code, trimmed, only when it is a valid GTIN. */
+export function acceptCode(raw: string): string | null {
+    const code = raw.trim();
+
+    return isValidGtin(code) ? code : null;
+}

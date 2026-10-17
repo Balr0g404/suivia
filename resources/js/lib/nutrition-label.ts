@@ -41,7 +41,7 @@ function toNumber(token: string): number {
 /** Numbers of a line, in reading order, each with its unit; values after "<" are skipped. */
 function numbersOf(
     line: string,
-): { value: number; unit: string; lessThan: boolean }[] {
+): { value: number; unit: string; lessThan: boolean; raw: string }[] {
     const numbers = [];
 
     for (const match of line.matchAll(NUMBER)) {
@@ -49,7 +49,12 @@ function numbersOf(
         let value = toNumber(match[2]);
 
         if (unit === 'mg') value /= 1000;
-        numbers.push({ value, unit, lessThan: Boolean(match[1]) });
+        numbers.push({
+            value,
+            unit,
+            lessThan: Boolean(match[1]),
+            raw: match[2],
+        });
     }
 
     return numbers;
@@ -111,10 +116,17 @@ export function parseNutritionLabel(text: string): ParsedLabel {
         );
         const chosen = numbers[portionFirst && numbers.length > 1 ? 1 : 0];
 
-        if (chosen === undefined || chosen.lessThan || chosen.value > 100)
-            continue;
+        if (chosen === undefined || chosen.lessThan) continue;
 
-        values[key] = Math.round(chosen.value * 100) / 100;
+        // A "g" read as "9" glues itself to the number: 289 is 28 g. Only tried when the number is impossible.
+        const value =
+            chosen.value > 100 && chosen.unit === '' && chosen.raw.endsWith('9')
+                ? toNumber(chosen.raw.slice(0, -1))
+                : chosen.value;
+
+        if (value > 100) continue;
+
+        values[key] = Math.round(value * 100) / 100;
     }
 
     return { values, found: Object.keys(values) as LabelKey[], basis };
@@ -137,6 +149,9 @@ export function checkNutritionConsistency(v: LabelValues): string[] {
         warnings.push(
             'Protéines, glucides et lipides dépassent 100 g pour 100 g.',
         );
+    }
+    if ((v.salt ?? 0) > 10) {
+        warnings.push('Le sel paraît très élevé : vérifiez la virgule.');
     }
     if (sugars !== undefined && carbs !== undefined && sugars > carbs) {
         warnings.push('Les sucres dépassent les glucides.');

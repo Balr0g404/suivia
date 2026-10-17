@@ -1,4 +1,4 @@
-// Copies the self-hosted Tesseract files (worker, WASM cores, French/English data) to public/ocr
+// Copies the self-hosted scanner files (Tesseract worker, WASM cores, French/English data, ZXing reader) to public/ocr
 // so the browser never contacts a CDN and the production CSP can stay on 'self'.
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,6 +19,8 @@ for (const file of readdirSync(join(root, core))) {
         copy(`${core}/${file}`);
     }
 }
+
+copy('node_modules/zxing-wasm/dist/reader/zxing_reader.wasm');
 
 for (const lang of ['fra', 'eng']) {
     copy(

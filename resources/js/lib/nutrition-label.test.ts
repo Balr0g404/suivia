@@ -138,6 +138,32 @@ Salt 1.1 g`;
         expect(values).toEqual({ saturated_fat: 5.1, sugars: 9.5 });
     });
 
+    it('recovers a trailing "g" misread as 9 when the number is otherwise impossible', () => {
+        expect(parseNutritionLabel('Glucides 289').values).toEqual({
+            carbs: 28,
+        });
+    });
+
+    it('handles the text Tesseract really produced from a rendered table', () => {
+        const real =
+            'Informations nutritionnelles\n\nPour 100 g\n\nValeur énergétique 1046 kJ / 250 kcal\nMatières grasses 12g\n\ndont acides gras saturés 5,1 g\nGlucides 289\n\ndont sucres 9,5g\n\nFibres alimentaires 2,3g\n\nProtéines 6,4g\n\nSel 11g\n';
+
+        const { values } = parseNutritionLabel(real);
+
+        expect(values).toMatchObject({
+            kcal: 250,
+            fat: 12,
+            saturated_fat: 5.1,
+            carbs: 28,
+            sugars: 9.5,
+            fiber: 2.3,
+            protein: 6.4,
+        });
+        expect(checkNutritionConsistency(values)).toContainEqual(
+            expect.stringContaining('sel'),
+        );
+    });
+
     it('drops impossible values', () => {
         expect(
             parseNutritionLabel('Glucides 280 g').values.carbs,
@@ -199,5 +225,12 @@ describe('checkNutritionConsistency', () => {
                 kcal: 170,
             }),
         ).toEqual([]);
+    });
+
+    it('warns about implausible values such as a lost decimal comma', () => {
+        expect(checkNutritionConsistency({ salt: 11 })).toContainEqual(
+            expect.stringContaining('sel'),
+        );
+        expect(checkNutritionConsistency({ salt: 1.1 })).toEqual([]);
     });
 });
