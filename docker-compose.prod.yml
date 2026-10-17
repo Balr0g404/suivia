@@ -37,7 +37,7 @@ services:
             SESSION_SAME_SITE: lax
             CACHE_STORE: database
             QUEUE_CONNECTION: sync
-            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
             MAIL_MAILER: ${MAIL_MAILER:-smtp}
             MAIL_SCHEME: ${MAIL_SCHEME:-}
             MAIL_HOST: ${MAIL_HOST:-mail.example.com}

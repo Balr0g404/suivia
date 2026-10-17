@@ -52,6 +52,7 @@ for name, svc in cfg["services"].items():
     assert svc["logging"]["options"]["max-size"] == "10m", f"{name} sans rotation des logs"
 app = cfg["services"]["app"]
 assert "8080" in [str(p) for p in app.get("expose", [])], "app doit exposer 8080"
+assert app["environment"]["TRUSTED_PROXIES"] == "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "plages Docker privées attendues par défaut"
 assert app["environment"]["DB_HOST"] == "postgres"
 assert app["environment"]["APP_ENV"] == "production"
 assert app["depends_on"]["postgres"]["condition"] == "service_healthy"
@@ -84,7 +85,7 @@ check_image() {
     done
     in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
     in_image 'test ! -e /app/.env && test ! -e /app/docs && test ! -e /app/tests && test ! -e /app/node_modules' || fail "fichiers de développement dans l'image"
-    in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"
+    in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" -o -name "*.sqlite*" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"
     in_image '! command -v node && ! command -v npm && ! command -v composer && ! command -v git' || fail "Node, Composer ou Git dans le runtime"
     in_image '! touch /app/app/probe 2>/dev/null && ! touch /app/vendor/probe 2>/dev/null' || fail "code inscriptible"
     in_image 'touch /app/storage/logs/probe && touch /app/bootstrap/cache/probe && rm /app/storage/logs/probe /app/bootstrap/cache/probe' || fail "caches non inscriptibles"
@@ -113,8 +114,9 @@ check_stack() {
     wait_code /login 200 10 || fail "/login ne répond pas 200"
     psql_db "select count(*) from migrations" | grep -qE '^[1-9]' || fail "migrations non appliquées"
     psql_db "create table check_marker (v text); insert into check_marker values ('synthetique')" >/dev/null
-    dc up -d --no-build --force-recreate --no-deps --wait --wait-timeout 180 app >/dev/null 2>&1 || fail "recréation de l'app"
-    [ "$(psql_db 'select v from check_marker')" = synthetique ] || fail "donnée perdue après recréation"
+    dc down >/dev/null 2>&1 || fail "arrêt de la stack"
+    dc up -d --no-build --wait --wait-timeout 180 app >/dev/null 2>&1 || fail "redémarrage de la stack"
+    [ "$(psql_db 'select v from check_marker')" = synthetique ] || fail "donnée perdue après suppression des conteneurs"
     [ "$(psql_db 'select count(*) from migrations' | tr -d ' ')" -ge 1 ] || fail "migrations perdues"
     if docker run --rm -e APP_ENV=production -e APP_URL=https://x.test -e DB_PASSWORD=x "$IMAGE" >"$TMP/nokey.log" 2>&1; then
         fail "l'entrypoint démarre sans APP_KEY"
@@ -155,7 +157,7 @@ artisan() { dc exec -T app php artisan "$@"; }
 check_accounts() {
     build_image
     dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
-    local pass_a pass_b
+    local pass_a pass_b out
     pass_a="Aa1!$(openssl rand -hex 12)"; pass_b="Bb2?$(openssl rand -hex 12)"
     artisan app:create-admin a@example.test --name=Alice --password="$pass_a" >/dev/null || fail "création du compte A"
     artisan app:create-admin b@example.test --name=Bob --password="$pass_b" >/dev/null || fail "création du compte B"
@@ -174,12 +176,15 @@ check_accounts() {
     local b_before; b_before="$(snapshot b@example.test)"
     [ "$(count_of b@example.test)" = 1 ] || fail "B devrait avoir une entrée"
 
-    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test --dry-run | grep -q 'Simulation' || fail "dry-run sans bandeau de simulation"
+    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test --dry-run)"
+    grep -q 'Simulation' <<<"$out" || fail "dry-run sans bandeau de simulation"
     [ "$(count_of a@example.test)" = 0 ] || fail "le dry-run a écrit des données"
 
-    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test | grep -q 'Importées : 3' || fail "import A : 3 lignes attendues"
+    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test)"
+    grep -q 'Importées : 3' <<<"$out" || fail "import A : 3 lignes attendues"
     [ "$(count_of a@example.test)" = 3 ] || fail "A devrait avoir 3 entrées"
-    artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test | grep -q 'Déjà présentes : 3' || fail "second import non idempotent"
+    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test)"
+    grep -q 'Déjà présentes : 3' <<<"$out" || fail "second import non idempotent"
     [ "$(count_of a@example.test)" = 3 ] || fail "le second import a ajouté des lignes"
     [ "$b_before" = "$(snapshot b@example.test)" ] || fail "les données de B ont changé"
     dc exec -T app rm -rf /tmp/mydiet-import
@@ -196,6 +201,7 @@ check_dryrun() {
     artisan app:create-admin jetable@example.test --name=Jetable --password="Aa1!$(openssl rand -hex 12)" >/dev/null || fail "compte jetable"
     dc exec -T app mkdir -p /tmp/mydiet-import
     docker cp "$file" "$(dc ps -q app):/tmp/mydiet-import/classeur.xlsx"
+    dc exec -T -u root app chmod 644 /tmp/mydiet-import/classeur.xlsx
     artisan diet:import-spreadsheet /tmp/mydiet-import/classeur.xlsx --user=jetable@example.test --dry-run >"$TMP/report.txt" || fail "dry-run en échec"
     grep -E '^(Simulation|Lignes lues|Importées|Déjà présentes|Écartées|Aliments)' "$TMP/report.txt" | sed 's/^Simulation.*/Simulation : aucune donnée écrite./'
     echo "Motifs d'écart (sans détail) :"

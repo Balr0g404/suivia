@@ -27,3 +27,13 @@ it('reports 503 without leaking details when the database is down', function () 
         ->not->toContain('hunter2-secret')
         ->not->toContain('SQLSTATE');
 });
+
+it('stays reachable while the application is in maintenance mode', function () {
+    $this->artisan('down')->assertSuccessful();
+
+    try {
+        $this->get('/up')->assertOk();
+    } finally {
+        $this->artisan('up');
+    }
+});

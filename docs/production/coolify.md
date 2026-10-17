@@ -6,7 +6,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 
 - Un enregistrement DNS `A` (et `AAAA` si le VPS a une IPv6) `suivia.example.com` vers le VPS.
 - Le dépôt accessible par Coolify (clé de déploiement ou GitHub App).
-- Un relais SMTP (hôte, port, chiffrement, identifiants, expéditeur) pour la réinitialisation de mot de passe.
+- Une boîte mailcow `suivia@example.com` sur `mail.example.com` pour la réinitialisation de mot de passe.
 
 ## 2. Créer l'application
 
@@ -15,7 +15,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 3. **Domaine du service `app`** : `https://suivia.example.com:8080` (8080 est le port *interne* ; l'URL publique reste `https://suivia.example.com`). Aucun domaine sur `postgres`.
 4. Ne publier aucun port sur le VPS : le Compose n'utilise que `expose`, et ne fixe ni `container_name` ni port hôte. Seul le proxy Coolify écoute en 80/443.
 5. Renseigner les variables (section 3) **avant** le premier déploiement, puis *Deploy*.
-6. Une fois le certificat émis, activer HSTS au niveau du proxy (sans `includeSubDomains` ni preload) et vérifier la redirection HTTP → HTTPS.
+6. Une fois le certificat émis, activer HSTS au niveau du proxy (middleware ou labels Traefik personnalisés du service `app` dans Coolify, sans `includeSubDomains` ni preload) et vérifier la redirection HTTP → HTTPS.
 
 ## 3. Variables
 
@@ -26,7 +26,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 | `APP_KEY` | **à générer une seule fois** | voir ci-dessous |
 | `DB_PASSWORD` | à générer | secret long et aléatoire (`openssl rand -hex 24`) |
 | `DB_DATABASE`, `DB_USERNAME` | optionnelles | `mydiet` par défaut |
-| `TRUSTED_PROXIES` | à relever | IP/CIDR du proxy, voir section 4 |
+| `TRUSTED_PROXIES` | optionnelle | plages Docker privées par défaut, voir section 4 |
 | `MAIL_MAILER` | imposée par défaut | `smtp` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | défauts prévus pour mailcow | `mail.example.com`, `587`, `suivia@example.com`, `suivia@example.com` |
 | `MAIL_PASSWORD` | **à fournir** | mot de passe de la boîte `suivia@example.com` (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
@@ -38,18 +38,18 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 
 Mailcow : créez la boîte `suivia@example.com` (ou un alias avec identifiants SMTP dédiés) ; l'authentification SMTP se fait avec l'adresse complète. Après le premier déploiement, testez une réinitialisation de mot de passe réelle ; la fonction n'est considérée opérationnelle qu'après cet essai.
 
-## 4. Relever `TRUSTED_PROXIES`
+## 4. `TRUSTED_PROXIES`
 
-Sans cette variable, l'application ignore tous les en-têtes `X-Forwarded-*` et peut ne pas reconnaître HTTPS (cookies, redirections). Elle ne fait confiance qu'aux adresses listées.
+Par défaut, le Compose fait confiance aux plages privées Docker (`10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`) : le proxy Coolify termine le TLS et transmet en HTTP, et l'application doit lire son en-tête `X-Forwarded-Proto` pour générer des URL HTTPS (sinon les assets sont bloqués en contenu mixte). Comme aucun port n'est publié, seuls les conteneurs des réseaux Docker du VPS peuvent joindre l'application.
 
-Sur le VPS, après un premier déploiement, relevez le sous-réseau du réseau Docker de l'application (il ne contient que le proxy Coolify et les services) :
+Pour resserrer (facultatif), relevez le sous-réseau du réseau Docker de l'application et saisissez-le dans `TRUSTED_PROXIES` (valeurs séparées par des virgules) :
 
 ```sh
 docker network ls --format '{{.Name}}' | grep <uuid-de-l-application>
 docker network inspect <réseau> --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'
 ```
 
-Saisissez ce CIDR (plusieurs valeurs séparées par des virgules) dans `TRUSTED_PROXIES`, puis redéployez. Seuls le schéma, l'IP cliente et le port transmis sont pris en compte ; `X-Forwarded-Host` est ignoré.
+Seuls le schéma, l'IP cliente et le port transmis sont pris en compte ; `X-Forwarded-Host` est ignoré. Une variable vide désactive toute confiance (à éviter derrière Coolify).
 
 ## 5. Vérifications après déploiement
 
@@ -113,7 +113,7 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 
 ## 8. Redéploiement, rollback, secours
 
-- **Redéploiement** : *Deploy* dans Coolify. Au démarrage, l'entrypoint met en cache la config, lance `migrate --force`, puis sert. Une erreur (variable manquante, migration en échec) arrête le conteneur et reste visible dans ses logs. Une seule instance `app` : ne pas passer à plusieurs réplicas sans sortir les migrations du démarrage.
+- **Redéploiement** : *Deploy* dans Coolify. Au démarrage, l'entrypoint met en cache la config, lance `migrate --force`, puis sert. Une erreur (variable manquante, migration en échec) fait quitter le conteneur ; avec `restart: unless-stopped` il redémarre en boucle (la migration est rejouée à chaque essai) et l'erreur reste visible dans ses logs. Le déploiement échoue alors dans Coolify : surveillez-le. Une seule instance `app` : ne pas passer à plusieurs réplicas sans sortir les migrations du démarrage.
 - **Rollback du code** : redéployer un commit antérieur. **Aucune migration n'est annulée automatiquement** : si le commit visé précède une migration déjà appliquée, écrire une migration corrective (il n'y a pas de sauvegarde à restaurer).
 - **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer le volume `postgres-data` depuis Coolify : **il n'existe aucune sauvegarde** (choix assumé, VPS à stockage réduit). En cas de besoin ponctuel : `pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /tmp/mydiet.dump` dans le terminal du service `postgres`, puis copie hors du VPS. L'historique du tableur reste réimportable.
 - **Secours** : logs du service (stderr JSON/Laravel), `/up` (503 si la base ne répond pas), terminal `app` pour `php artisan`, terminal `postgres` pour `psql`.

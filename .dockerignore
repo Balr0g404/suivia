@@ -26,6 +26,8 @@ resources/js/wayfinder
 *.xlsx
 *.dump
 *.sql
+**/*.sqlite
+**/*.sqlite3
 *.log
 docker-compose*.yml
 compose.yaml
