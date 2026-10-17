@@ -44,11 +44,18 @@ class FoodController extends Controller
         return response()->json($foods);
     }
 
+    public function barcode(Request $request, string $barcode): JsonResponse
+    {
+        $food = $request->user()->foods()->where('barcode', $barcode)->first();
+
+        return response()->json(['food' => $food === null ? null : $this->serialise($food)]);
+    }
+
     public function store(SaveFoodRequest $request): RedirectResponse
     {
         Gate::authorize('create', Food::class);
 
-        Food::create($request->validated());
+        Food::create($request->foodData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment ajouté.')]);
 
@@ -59,7 +66,7 @@ class FoodController extends Controller
     {
         Gate::authorize('update', $food);
 
-        $food->update($request->validated());
+        $food->update($request->foodData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Aliment modifié.')]);
 

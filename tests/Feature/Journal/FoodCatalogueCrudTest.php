@@ -110,3 +110,90 @@ it('returns numeric values in search results', function () {
         'name' => 'Riz', 'kcal_per_100g' => 130.0, 'protein_per_100g' => 2.7, 'carbs_per_100g' => null,
     ]);
 });
+
+it('stores brand, barcode, source and the extended nutrients', function () {
+    $this->post(route('foods.store'), foodPayload([
+        'brand' => 'Ferrero', 'barcode' => '3017620422003', 'source' => 'scan',
+        'carbs_per_100g' => 57.5, 'sugars_per_100g' => 56.3, 'fat_per_100g' => 30.9, 'saturated_fat_per_100g' => 10.6,
+        'fiber_per_100g' => 3.4, 'salt_per_100g' => 0.11,
+    ]))->assertSessionHasNoErrors();
+
+    $food = Food::query()->sole();
+    expect($food->brand)->toBe('Ferrero')
+        ->and($food->barcode)->toBe('3017620422003')
+        ->and($food->source)->toBe('scan')
+        ->and($food->salt_per_100g)->toBe('0.11')
+        ->and($food->fiber_per_100g)->toBe('3.40');
+});
+
+it('rejects a second food with the same barcode and names the owner', function () {
+    Food::factory()->for($this->user)->create(['name' => 'Pâte à tartiner', 'barcode' => '3017620422003']);
+
+    $this->post(route('foods.store'), foodPayload(['barcode' => '3017620422003']))
+        ->assertSessionHasErrors(['barcode' => 'Ce code-barres est déjà associé à « Pâte à tartiner ».']);
+
+    expect(Food::query()->count())->toBe(1);
+});
+
+it('allows the same barcode for another user and an edited food keeps its own', function () {
+    Food::factory()->for(User::factory())->create(['barcode' => '3017620422003']);
+    $mine = Food::factory()->for($this->user)->create(['barcode' => '3017620422003']);
+
+    $this->put(route('foods.update', $mine), foodPayload(['name' => 'Renommé', 'barcode' => '3017620422003']))
+        ->assertSessionHasNoErrors();
+});
+
+it('treats an empty barcode as no barcode', function () {
+    $this->post(route('foods.store'), foodPayload(['name' => 'A', 'barcode' => '']))->assertSessionHasNoErrors();
+    $this->post(route('foods.store'), foodPayload(['name' => 'B', 'barcode' => '']))->assertSessionHasNoErrors();
+
+    expect(Food::query()->whereNull('barcode')->count())->toBe(2);
+});
+
+it('rejects an invalid barcode', function () {
+    $this->post(route('foods.store'), foodPayload(['barcode' => '3017620422004']))->assertSessionHasErrors('barcode');
+});
+
+it('asks for confirmation when an identical nutrition table exists', function () {
+    Food::factory()->for($this->user)->create([
+        'name' => 'Biscuit A', 'kcal_per_100g' => 250, 'protein_per_100g' => 5, 'salt_per_100g' => 1.2,
+    ]);
+    $payload = foodPayload(['name' => 'Biscuit B', 'kcal_per_100g' => 250, 'protein_per_100g' => 5, 'salt_per_100g' => 1.2]);
+
+    $this->post(route('foods.store'), $payload)->assertSessionHasErrors('duplicate');
+    expect(Food::query()->count())->toBe(1);
+
+    $this->post(route('foods.store'), $payload + ['confirm_duplicate' => 1])->assertSessionHasNoErrors();
+    expect(Food::query()->count())->toBe(2);
+});
+
+it('does not flag foods that only share their calories', function () {
+    Food::factory()->for($this->user)->create(['name' => 'Simple A', 'kcal_per_100g' => 250]);
+
+    $this->post(route('foods.store'), foodPayload(['name' => 'Simple B', 'kcal_per_100g' => 250]))
+        ->assertSessionHasNoErrors();
+});
+
+it('does not compare a food with itself or with another user\'s foods', function () {
+    $mine = Food::factory()->for($this->user)->create(['kcal_per_100g' => 250, 'protein_per_100g' => 5]);
+    Food::factory()->for(User::factory())->create(['kcal_per_100g' => 300, 'protein_per_100g' => 7]);
+
+    $this->put(route('foods.update', $mine), foodPayload(['kcal_per_100g' => 250, 'protein_per_100g' => 5]))
+        ->assertSessionHasNoErrors();
+    $this->post(route('foods.store'), foodPayload(['name' => 'Autre', 'kcal_per_100g' => 300, 'protein_per_100g' => 7]))
+        ->assertSessionHasNoErrors();
+});
+
+it('rejects inconsistent sub-nutrients', function (array $overrides, string $field) {
+    $this->post(route('foods.store'), foodPayload($overrides))->assertSessionHasErrors($field);
+})->with([
+    'sugars above carbs' => [['carbs_per_100g' => 10, 'sugars_per_100g' => 12], 'sugars_per_100g'],
+    'saturated above fat' => [['fat_per_100g' => 5, 'saturated_fat_per_100g' => 6], 'saturated_fat_per_100g'],
+    'salt above 100' => [['salt_per_100g' => 101], 'salt_per_100g'],
+    'brand too long' => [['brand' => str_repeat('a', 121)], 'brand'],
+    'unknown source' => [['source' => 'off'], 'source'],
+]);
+
+it('accepts sub-nutrients without their parent', function () {
+    $this->post(route('foods.store'), foodPayload(['sugars_per_100g' => 12]))->assertSessionHasNoErrors();
+});

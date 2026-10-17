@@ -87,6 +87,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
     Route::get('foods/search', [FoodController::class, 'search'])
         ->middleware('throttle:120,1')->name('foods.search');
+    Route::get('foods/barcode/{barcode}', [FoodController::class, 'barcode'])
+        ->where('barcode', '\d{8,14}')
+        ->middleware('throttle:120,1')->name('foods.barcode');
     Route::post('foods', [FoodController::class, 'store'])
         ->middleware('throttle:60,1')->name('foods.store');
     Route::put('foods/{food}', [FoodController::class, 'update'])

@@ -19,7 +19,7 @@ it('finds the expected data routes', function () {
     expect($names)->toContain(
         'journal.show', 'entries.store', 'entries.update', 'entries.destroy',
         'entries.duplicate', 'foods.index', 'foods.search', 'foods.store',
-        'foods.update', 'foods.destroy',
+        'foods.update', 'foods.destroy', 'foods.barcode',
         'transit.show', 'transit.events.store', 'transit.events.update',
         'transit.events.destroy', 'transit.events.asleep',
         'admin.users.index', 'admin.users.store',
