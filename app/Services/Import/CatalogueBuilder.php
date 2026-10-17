@@ -44,7 +44,7 @@ class CatalogueBuilder
         foreach ($groups as $names) {
             if (count($names) > 1) {
                 sort($names);
-                $variants[] = array_values($names);
+                $variants[] = $names;
             }
         }
 
