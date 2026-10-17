@@ -26,17 +26,13 @@ window.__bench = {
 
         if (engine === 'paddle') {
             const { readLabel } = await import('@/lib/ocr/engine/client');
-            const { orderIntoLines } =
-                await import('@/lib/ocr/engine/reading-order');
+            const { parseLabelItems } = await import('@/lib/label-layout');
             const { items } = await readLabel(blob, {
                 keepAlive: true,
                 createWorker: () =>
                     new Worker('/bundle/worker.js', { type: 'module' }),
             });
-            const text = orderIntoLines(items)
-                .map((line) => line.map((item) => item.text).join('  '))
-                .join('\n');
-            const parsed = parseNutritionLabels([text]);
+            const parsed = parseLabelItems(items);
 
             return {
                 parsed,

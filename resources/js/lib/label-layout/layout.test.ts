@@ -211,4 +211,93 @@ describe('parseLabelItems', () => {
 
         expect(parsed.found).toEqual([]);
     });
+
+    it('reads the rows by position when their labels are unreadable', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Eerge', '386 kcal'),
+            ...row(220, 'Matères ge', '3,6 g'),
+            ...row(280, 'dr idg', '1,6 g'),
+            ...row(340, 'Gide', '78,9 g'),
+            ...row(400, 'dosue', '75,1 g'),
+            ...row(460, 'Fbesalientaires', '7,7 g'),
+            ...row(520, 'Artins', '5,1 g'),
+            ...row(580, 'e', '0,41 g'),
+        ]);
+
+        expect(parsed.values).toEqual({
+            kcal: 386,
+            fat: 3.6,
+            saturated_fat: 1.6,
+            carbs: 78.9,
+            sugars: 75.1,
+            fiber: 7.7,
+            protein: 5.1,
+            salt: 0.41,
+        });
+    });
+
+    it('ignores a "g" read as a separate 9 next to a value', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Énergie', '198 kcal'),
+            ...row(220, 'Matières grasses', '15 g'),
+            ...row(280, 'Glucides', '2,4'),
+            cell('9', 520, 280, 20),
+            ...row(340, 'Protéines', '11'),
+            cell('9', 520, 340, 20),
+        ]);
+
+        expect(parsed.values).toMatchObject({
+            fat: 15,
+            carbs: 2.4,
+            protein: 11,
+        });
+    });
+
+    it('puts the salt on the last row when its label was matched one row too high', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 ml'),
+            ...row(160, 'Énergie', '63 kcal'),
+            ...row(220, 'Matières grasses', '< 0,5 g'),
+            cell('Protéines', 20, 280, 200),
+            cell('Sel / Zout', 20, 300, 200),
+            cell('9,1 g', 400, 280, 110),
+            cell('17,2 g', 400, 345, 110),
+        ]);
+
+        expect(parsed.values.salt).toBe(17.2);
+        expect(parsed.values.protein).not.toBe(17.2);
+    });
+
+    it('takes the first value row under the energy for the fat when its label is unreadable', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Énergie', '365 kcal'),
+            ...row(220, 'xx', '33 g'),
+            ...row(280, 'yy', '24 g'),
+            ...row(340, 'Protéines', '17 g'),
+            ...row(400, 'Sel', '1,2 g'),
+        ]);
+
+        expect(parsed.values).toMatchObject({
+            fat: 33,
+            saturated_fat: 24,
+            protein: 17,
+            salt: 1.2,
+        });
+    });
+
+    it('does not let a row with an unreadable label borrow the label above', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Énergie', '100 kcal'),
+            ...row(220, 'Protéines', '9,1 g'),
+            ...row(280, 'Gucices', '2,1 g'),
+            ...row(340, 'Sel', '1,2 g'),
+        ]);
+
+        expect(parsed.values.protein).toBe(9.1);
+        expect(parsed.values.salt).toBe(1.2);
+    });
 });

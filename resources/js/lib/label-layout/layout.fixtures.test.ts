@@ -59,5 +59,36 @@ describe('layout analysis on recorded OCR of real labels', () => {
         if (process.env.LAYOUT_REPORT)
             writeFileSync(process.env.LAYOUT_REPORT, report.join('\n'));
         expect(total.total).toBeGreaterThan(0);
+
+        // Ratchet: raise these as the analysis improves, never lower them.
+        expect(total.rightPct).toBeGreaterThanOrEqual(75);
+        expect(total.wrongPct).toBeLessThanOrEqual(2);
+    });
+
+    it.each(['01', '02', '03', '05', '07', '09', '10', '12'])(
+        'reads photo %s completely',
+        (id) => {
+            const fixture = fixtures.find((candidate) => candidate.id === id)!;
+            const score = scoreLabel(
+                parseLabelItems(fixture.items),
+                fixture.truth,
+            );
+
+            expect(score.wrong).toEqual([]);
+            expect(score.extra).toEqual([]);
+            expect(score.missing).toEqual([]);
+        },
+    );
+
+    it('never fills a value that a poor photo does not give', () => {
+        for (const id of ['04', '06', '08', '11']) {
+            const fixture = fixtures.find((candidate) => candidate.id === id)!;
+            const score = scoreLabel(
+                parseLabelItems(fixture.items),
+                fixture.truth,
+            );
+
+            expect(score.wrong, id).toEqual([]);
+        }
     });
 });

@@ -148,7 +148,8 @@ function wordScore(word: string, stem: string): number {
 
     const distance = levenshtein(word, stem);
 
-    if (stem.length <= 5) return word.length >= 4 && distance <= 1 ? 0.9 : 0;
+    if (stem.length <= 5)
+        return word.length >= stem.length && distance <= 1 ? 0.9 : 0;
     if (word.length >= stem.length && word.includes(stem)) return 0.95;
 
     const similarity = 1 - distance / Math.max(word.length, stem.length);
@@ -161,6 +162,13 @@ function wordScore(word: string, stem: string): number {
  * damage seen on real photos: cut-off first letters, glued words, a few wrong characters.
  */
 export function keywordFor(text: string): LabelKey | null {
+    return keywordMatch(text)?.key ?? null;
+}
+
+/** Like keywordFor, with how sure the match is: 0.9 and above is an exact or near-exact word, below is a fuzzy guess. */
+export function keywordMatch(
+    text: string,
+): { key: LabelKey; score: number } | null {
     const normalized = normalize(text);
 
     if (normalized.length === 0 || normalized.length > 90) return null;
@@ -191,9 +199,9 @@ export function keywordFor(text: string): LabelKey | null {
             best = { key, score };
     }
 
-    if (best) return best.key;
+    if (best) return best;
 
     return words.length === 1 && ['se', 'el'].includes(words[0])
-        ? 'salt'
+        ? { key: 'salt', score: 0.75 }
         : null;
 }

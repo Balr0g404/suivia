@@ -1,7 +1,7 @@
 import type { LabelKey } from '@/lib/nutrition-label';
 import type { Box, OcrItem } from '@/lib/ocr/engine/types';
 import { columnBasis, type ColumnBasis } from './columns';
-import { keywordFor, normalize } from './keywords';
+import { keywordMatch, normalize } from './keywords';
 
 export type Unit = '' | 'g' | 'mg' | 'kcal' | 'kj';
 
@@ -17,7 +17,12 @@ export type Token = {
     item: number;
 };
 
-export type LabelCell = { text: string; key: LabelKey; box: Box };
+export type LabelCell = {
+    text: string;
+    key: LabelKey;
+    box: Box;
+    score: number;
+};
 
 export type HeaderSegment = { text: string; box: Box; basis: ColumnBasis };
 
@@ -130,17 +135,18 @@ export function splitItem(item: OcrItem): SplitItem {
     for (const token of tokens) token.solo = tokens.length === 1;
 
     label += text.slice(cursor);
-    const key = keywordFor(label);
+    const match = keywordMatch(label);
     const labelEnd =
         tokens.length > 0
             ? Math.min(...tokens.map((token) => token.box.x0))
             : item.box.x1;
 
     return {
-        label: key
+        label: match
             ? {
                   text: label.trim(),
-                  key,
+                  key: match.key,
+                  score: match.score,
                   box: {
                       ...item.box,
                       x1: Math.max(
