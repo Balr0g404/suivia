@@ -22,7 +22,10 @@ type Props = {
 };
 
 export function PeriodPicker({ period, errors }: Props) {
-    const [custom, setCustom] = useState(period.key === 'custom');
+    const [customChosen, setCustom] = useState(period.key === 'custom');
+    // A validation error means the custom form was just submitted: keep it open.
+    const custom =
+        customChosen || Boolean(errors.from || errors.to || errors.period);
     const [from, setFrom] = useState(period.from);
     const [to, setTo] = useState(period.to);
 
