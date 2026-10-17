@@ -109,8 +109,17 @@ export function DayPickerNav({
                         required
                         selected={selected}
                         defaultMonth={selected}
+                        captionLayout={min && max ? 'dropdown' : 'label'}
+                        startMonth={min ? isoToDate(min) : undefined}
+                        endMonth={max ? isoToDate(max) : undefined}
                         today={isoToDate(today)}
                         locale={fr}
+                        formatters={{
+                            formatMonthDropdown: (day) =>
+                                new Intl.DateTimeFormat('fr-FR', {
+                                    month: 'short',
+                                }).format(day),
+                        }}
                         autoFocus
                         className="[--cell-size:2.25rem]"
                         disabled={[

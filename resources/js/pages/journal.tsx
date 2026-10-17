@@ -84,9 +84,8 @@ export default function Journal({
                     <DayTotals totals={totals} compact />
                 </div>
                 <div aria-busy={navigating}>
-                    {navigating ? (
-                        <ListSkeleton />
-                    ) : (
+                    {navigating && <ListSkeleton />}
+                    <div hidden={navigating}>
                         <EntryList
                             key={date}
                             groups={groups}
@@ -94,7 +93,7 @@ export default function Journal({
                             onEdit={openEdit}
                             onDuplicate={setDuplicating}
                         />
-                    )}
+                    </div>
                 </div>
             </div>
 
