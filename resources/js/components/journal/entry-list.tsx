@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
-import { Copy, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { Copy, MoreVertical, NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import FoodEntryController from '@/actions/App/Http/Controllers/FoodEntryController';
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -20,9 +21,11 @@ type Props = {
 export function EntryList({ groups, onEdit, onDuplicate }: Props) {
     if (groups.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                Rien de saisi pour ce jour. Ajoutez un aliment avec le bouton +.
-            </p>
+            <EmptyState
+                icon={NotebookPen}
+                title="Rien de saisi pour ce jour"
+                description="Ajoutez un aliment avec le bouton « Ajouter » pour suivre vos calories."
+            />
         );
     }
 
@@ -34,27 +37,27 @@ export function EntryList({ groups, onEdit, onDuplicate }: Props) {
                     aria-label={group.label ?? 'Sans libellé'}
                 >
                     {group.label !== null && (
-                        <h2 className="mb-2 text-sm font-semibold text-muted-foreground">
+                        <h2 className="mb-2 px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
                             {group.label}
                         </h2>
                     )}
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-xl border bg-card shadow-soft">
                         {group.entries.map((entry) => (
                             <li
                                 key={entry.id}
-                                className="flex items-center gap-3 p-3"
+                                className="flex items-center gap-3 p-4"
                             >
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate font-medium">
                                         {entry.name}
                                     </p>
-                                    <p className="text-xs text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground tabular-nums">
                                         {formatNumber(entry.quantity_g, 2)} g
                                         {entry.eaten_at &&
                                             ` · ${entry.eaten_at}`}
                                     </p>
                                 </div>
-                                <p className="font-medium tabular-nums">
+                                <p className="font-heading font-bold tabular-nums">
                                     {formatNumber(entry.kcal, 1)} kcal
                                 </p>
                                 <DropdownMenu>

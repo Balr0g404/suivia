@@ -1,0 +1,116 @@
+import { formatNumber } from '@/lib/nutrition';
+import type { BudgetSummary } from '@/types/journal';
+
+const STROKE = 14;
+
+const STROKE_CLASS: Record<BudgetSummary['status'], string> = {
+    none: 'stroke-muted-foreground/40',
+    under: 'stroke-budget-under',
+    near: 'stroke-budget-near',
+    over: 'stroke-budget-over',
+};
+
+/** Dash offset for a ring filled to `ratio` (clamped to 0..1; null = empty). */
+export function ringOffset(
+    ratio: number | null,
+    circumference: number,
+): number {
+    const filled = ratio === null ? 0 : Math.min(1, Math.max(0, ratio));
+
+    return circumference * (1 - filled);
+}
+
+export function budgetLabel(budget: BudgetSummary): string {
+    if (budget.kcal === null || budget.remaining === null) {
+        return `${formatNumber(budget.consumed)} kcal consommées, aucun budget défini`;
+    }
+
+    const state =
+        budget.remaining >= 0
+            ? `il reste ${formatNumber(budget.remaining)} kcal`
+            : `dépassement de ${formatNumber(-budget.remaining)} kcal`;
+
+    return `${formatNumber(budget.consumed)} kcal consommées sur ${formatNumber(budget.kcal)}, ${state}`;
+}
+
+export function BudgetRing({
+    budget,
+    size = 176,
+}: {
+    budget: BudgetSummary;
+    size?: number;
+}) {
+    const radius = (size - STROKE) / 2;
+    const circumference = 2 * Math.PI * radius;
+    const percent =
+        budget.ratio === null ? null : Math.round(budget.ratio * 100);
+
+    return (
+        <section
+            aria-label="Budget calorique"
+            className="flex flex-col items-center gap-3 rounded-xl border bg-card p-5 shadow-soft"
+        >
+            <div
+                role="img"
+                aria-label={budgetLabel(budget)}
+                className="relative"
+                style={{ width: size, height: size }}
+            >
+                <svg
+                    width={size}
+                    height={size}
+                    viewBox={`0 0 ${size} ${size}`}
+                    className="-rotate-90"
+                    aria-hidden
+                >
+                    <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        fill="none"
+                        strokeWidth={STROKE}
+                        className="stroke-muted"
+                    />
+                    <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        fill="none"
+                        strokeWidth={STROKE}
+                        strokeLinecap="round"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={ringOffset(
+                            budget.ratio,
+                            circumference,
+                        )}
+                        className={`${STROKE_CLASS[budget.status]} transition-[stroke-dashoffset] duration-500`}
+                    />
+                </svg>
+                <div
+                    aria-hidden
+                    className="absolute inset-0 flex flex-col items-center justify-center"
+                >
+                    <span className="font-heading text-3xl font-extrabold tabular-nums">
+                        {formatNumber(budget.consumed)}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                        {budget.kcal === null
+                            ? 'kcal'
+                            : `/ ${formatNumber(budget.kcal)} kcal`}
+                    </span>
+                </div>
+            </div>
+            <p
+                aria-hidden
+                className="text-center text-sm text-muted-foreground"
+            >
+                {budget.remaining === null
+                    ? 'Aucun budget défini'
+                    : budget.remaining >= 0
+                      ? `Reste ${formatNumber(budget.remaining)} kcal`
+                      : `Dépassement de ${formatNumber(-budget.remaining)} kcal`}
+                {percent !== null && ` · ${percent} %`}
+            </p>
+        </section>
+    );
+}

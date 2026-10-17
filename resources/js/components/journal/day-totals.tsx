@@ -1,35 +1,36 @@
+import { Beef, Droplet, Wheat } from 'lucide-react';
+import { StatCard } from '@/components/stat-card';
 import { formatNumber } from '@/lib/nutrition';
 import type { DayTotals as DayTotalsType } from '@/types/journal';
 
 const MACROS = [
-    ['protein', 'Protéines'],
-    ['carbs', 'Glucides'],
-    ['fat', 'Lipides'],
+    ['protein', 'Protéines', Beef],
+    ['carbs', 'Glucides', Wheat],
+    ['fat', 'Lipides', Droplet],
 ] as const;
 
 export function DayTotals({ totals }: { totals: DayTotalsType }) {
     return (
-        <dl className="grid grid-cols-3 gap-3 text-center">
-            {MACROS.map(([key, label]) => {
+        <dl className="grid grid-cols-3 gap-3">
+            {MACROS.map(([key, label, icon]) => {
                 const macro = totals[key];
 
                 return (
-                    <div key={key}>
-                        <dt className="text-xs text-muted-foreground">
-                            {label}
-                        </dt>
-                        <dd className="font-medium tabular-nums">
-                            {macro.total === null
+                    <StatCard
+                        key={key}
+                        icon={icon}
+                        label={label}
+                        value={
+                            macro.total === null
                                 ? '—'
-                                : `${formatNumber(macro.total, 1)} g`}
-                        </dd>
-                        {macro.partial && (
-                            <p className="text-xs text-amber-600 dark:text-amber-400">
-                                partiel : {macro.counted}/{totals.entries_count}{' '}
-                                entrées
-                            </p>
-                        )}
-                    </div>
+                                : `${formatNumber(macro.total, 1)} g`
+                        }
+                        hint={
+                            macro.partial
+                                ? `partiel : ${macro.counted}/${totals.entries_count} entrées`
+                                : undefined
+                        }
+                    />
                 );
             })}
         </dl>

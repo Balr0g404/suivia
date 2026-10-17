@@ -34,7 +34,7 @@ export function DateNav({ date, prevDate, nextDate, today, hrefFor }: Props) {
                 type="date"
                 value={date}
                 aria-label="Choisir une date"
-                className="w-auto"
+                className="w-auto tabular-nums"
                 onChange={(event) => {
                     if (event.target.value) {
                         router.visit(hrefFor(event.target.value));
