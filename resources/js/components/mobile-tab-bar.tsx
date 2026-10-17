@@ -13,7 +13,7 @@ import {
     UserCog,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -21,6 +21,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
@@ -56,6 +57,11 @@ export function MobileTabBar() {
     const { auth } = usePage<{ auth: Auth }>().props;
     const { isCurrentUrl } = useCurrentUrl();
     const [open, setOpen] = useState(false);
+    const isMobile = useIsMobile();
+
+    useEffect(() => {
+        if (!isMobile) setOpen(false);
+    }, [isMobile]);
 
     const menuItems = [
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
@@ -79,7 +85,7 @@ export function MobileTabBar() {
         <>
             <nav
                 aria-label="Navigation principale"
-                className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+                className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur xl:hidden"
             >
                 {TABS.map((tab) => {
                     const active = isCurrentUrl(tab.href);
@@ -110,7 +116,10 @@ export function MobileTabBar() {
             </nav>
 
             <Sheet open={open} onOpenChange={setOpen}>
-                <SheetContent side="bottom" className="rounded-t-2xl pb-6">
+                <SheetContent
+                    side="bottom"
+                    className="max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+                >
                     <SheetHeader>
                         <SheetTitle>Menu</SheetTitle>
                         <SheetDescription className="sr-only">

@@ -10,7 +10,7 @@ export function AppSidebarHeader({
 }) {
     return (
         <>
-            <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 md:hidden">
+            <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 xl:hidden">
                 <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
                     <AppLogoIcon className="size-4" />
                 </span>
@@ -18,9 +18,9 @@ export function AppSidebarHeader({
                     MyDiet
                 </span>
             </header>
-            <header className="hidden h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-4 md:flex">
+            <header className="hidden h-14 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-4 xl:flex">
                 <SidebarTrigger className="-ml-1" />
-                {breadcrumbs.length > 1 && (
+                {breadcrumbs.length > 0 && (
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 )}
             </header>

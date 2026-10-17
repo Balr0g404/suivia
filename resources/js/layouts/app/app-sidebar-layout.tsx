@@ -14,7 +14,7 @@ export default function AppSidebarLayout({
             <AppSidebar />
             <AppContent className="min-w-0 overflow-x-clip">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <div className="mx-auto w-full max-w-6xl flex-1 pb-16 md:pb-0">
+                <div className="mx-auto w-full max-w-6xl flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] xl:pb-0">
                     {children}
                 </div>
             </AppContent>
