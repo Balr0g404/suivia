@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Meal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,7 @@ class SaveFoodEntryRequest extends FormRequest
         return [
             'date' => ['required', 'date_format:Y-m-d'],
             'eaten_at' => ['nullable', 'date_format:H:i'],
-            'label' => ['nullable', 'string', 'max:60'],
+            'meal' => ['required', Rule::enum(Meal::class)],
             'name' => ['required', 'string', 'max:120'],
             'quantity_g' => ['required', 'numeric', 'gt:0', 'max:99999', 'decimal:0,2'],
             'kcal_per_100g' => ['required', 'numeric', 'between:0,900', 'decimal:0,2'],

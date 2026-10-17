@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Meal;
 use App\Models\Food;
 use App\Models\FoodEntry;
 use App\Models\User;
@@ -11,6 +12,7 @@ function entryPayload(array $overrides = []): array
         'name' => 'Pâtes',
         'quantity_g' => 150,
         'kcal_per_100g' => 350,
+        'meal' => 'dejeuner',
     ], $overrides);
 }
 
@@ -20,13 +22,13 @@ beforeEach(function () {
 });
 
 it('creates an entry for the authenticated user and redirects to its day', function () {
-    $this->post(route('entries.store'), entryPayload(['label' => 'déjeuner', 'eaten_at' => '12:30']))
+    $this->post(route('entries.store'), entryPayload(['meal' => 'gouter', 'eaten_at' => '12:30']))
         ->assertRedirect(route('journal.show', '2026-03-01'));
 
     $entry = FoodEntry::query()->sole();
     expect($entry->user_id)->toBe($this->user->id)
         ->and($entry->name)->toBe('Pâtes')
-        ->and($entry->label)->toBe('déjeuner')
+        ->and($entry->meal)->toBe(Meal::Gouter)
         ->and($entry->date->toDateString())->toBe('2026-03-01')
         ->and($entry->quantity_g)->toBe('150.00')
         ->and($entry->kcal_per_100g)->toBe('350.00');
@@ -37,7 +39,6 @@ it('stores empty macro fields as null, not zero', function () {
         'protein_per_100g' => '',
         'carbs_per_100g' => '',
         'fat_per_100g' => '',
-        'label' => '',
         'eaten_at' => '',
     ]))->assertSessionHasNoErrors();
 
@@ -45,7 +46,7 @@ it('stores empty macro fields as null, not zero', function () {
     expect($entry->protein_per_100g)->toBeNull()
         ->and($entry->carbs_per_100g)->toBeNull()
         ->and($entry->fat_per_100g)->toBeNull()
-        ->and($entry->label)->toBeNull()
+        ->and($entry->meal)->toBe(Meal::Dejeuner)
         ->and($entry->eaten_at)->toBeNull();
 });
 
@@ -81,7 +82,8 @@ it('rejects invalid input', function (array $overrides, string $field) {
     'macro above 100' => [['protein_per_100g' => 100.5], 'protein_per_100g'],
     'impossible date' => [['date' => '2026-02-30'], 'date'],
     'bad time' => [['eaten_at' => '25:00'], 'eaten_at'],
-    'label too long' => [['label' => str_repeat('a', 61)], 'label'],
+    'unknown meal' => [['meal' => 'brunch'], 'meal'],
+    'missing meal' => [['meal' => ''], 'meal'],
 ]);
 
 it('updates an entry', function () {

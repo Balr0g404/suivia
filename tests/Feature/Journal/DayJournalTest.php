@@ -62,20 +62,21 @@ it('does not flag macros covering every entry', function () {
     expect($this->journal->forDate($this->user, $this->day)['totals']['carbs']['partial'])->toBeFalse();
 });
 
-it('groups by label in order of first appearance with unlabelled entries last', function () {
-    dayEntry($this->user, ['name' => 'A', 'label' => 'déjeuner', 'eaten_at' => '12:00']);
-    dayEntry($this->user, ['name' => 'B', 'label' => null, 'eaten_at' => '12:15']);
-    dayEntry($this->user, ['name' => 'C', 'label' => 'goûter', 'eaten_at' => '16:00']);
-    dayEntry($this->user, ['name' => 'D', 'label' => 'déjeuner', 'eaten_at' => '12:45']);
+it('groups by meal in day order and skips empty meals', function () {
+    dayEntry($this->user, ['name' => 'A', 'meal' => 'dejeuner', 'eaten_at' => '12:00']);
+    dayEntry($this->user, ['name' => 'B', 'meal' => 'autre', 'eaten_at' => '12:15']);
+    dayEntry($this->user, ['name' => 'C', 'meal' => 'gouter', 'eaten_at' => '16:00']);
+    dayEntry($this->user, ['name' => 'D', 'meal' => 'dejeuner', 'eaten_at' => '12:45']);
 
     $groups = $this->journal->forDate($this->user, $this->day)['groups'];
 
-    expect(array_column($groups, 'label'))->toBe(['déjeuner', 'goûter', null])
+    expect(array_column($groups, 'meal'))->toBe(['dejeuner', 'gouter', 'autre'])
+        ->and(array_column($groups, 'label'))->toBe(['Déjeuner', 'Goûter', 'Autre'])
         ->and(array_column($groups[0]['entries'], 'name'))->toBe(['A', 'D'])
         ->and(array_column($groups[2]['entries'], 'name'))->toBe(['B']);
 });
 
-it('lists unlabelled entries chronologically with untimed ones last', function () {
+it('lists entries of one meal chronologically with untimed ones last', function () {
     dayEntry($this->user, ['name' => 'late', 'eaten_at' => '20:00']);
     dayEntry($this->user, ['name' => 'untimed']);
     dayEntry($this->user, ['name' => 'early', 'eaten_at' => '08:00']);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Meal;
 use App\Models\FoodEntry;
 use App\Models\User;
 use App\Services\Stats\StatsPeriod;
@@ -14,7 +15,7 @@ function bWindow(string $from, string $to): StatsPeriod
 function bEat(User $user, string $date, string $name, float $quantity, float $kcal100, ?string $label = null, array $macros = []): FoodEntry
 {
     return FoodEntry::factory()->for($user)->create(array_merge([
-        'date' => $date, 'name' => $name, 'quantity_g' => $quantity, 'kcal_per_100g' => $kcal100, 'label' => $label,
+        'date' => $date, 'name' => $name, 'quantity_g' => $quantity, 'kcal_per_100g' => $kcal100, 'label' => $label, 'meal' => Meal::fromLabel($label)->value,
         'protein_per_100g' => null, 'carbs_per_100g' => null, 'fat_per_100g' => null,
     ], $macros));
 }
@@ -120,7 +121,7 @@ it('returns empty rankings for an empty window and ignores other users', functio
 
 // --- meals ----------------------------------------------------------------------------------
 
-it('breaks calories down by label with the unlabelled group last', function () {
+it('breaks calories down by meal in day order', function () {
     $user = User::factory()->create();
     bEat($user, '2026-03-02', 'A', 100, 100, 'Déjeuner');   // 100
     bEat($user, '2026-03-02', 'B', 300, 100, 'Dîner');      // 300
@@ -130,14 +131,14 @@ it('breaks calories down by label with the unlabelled group last', function () {
     $meals = (new StatsQuery)->meals($user, bWindow('2026-03-01', '2026-03-07'), 2);
 
     expect($meals['labels'])->toBe([
-        ['label' => 'Déjeuner', 'total_kcal' => 300.0, 'entries' => 2, 'days' => 2, 'avg_per_tracked_day' => 150.0],
-        ['label' => 'Dîner', 'total_kcal' => 300.0, 'entries' => 1, 'days' => 1, 'avg_per_tracked_day' => 150.0],
-        ['label' => null, 'total_kcal' => 1000.0, 'entries' => 1, 'days' => 1, 'avg_per_tracked_day' => 500.0],
+        ['meal' => 'dejeuner', 'label' => 'Déjeuner', 'total_kcal' => 300.0, 'entries' => 2, 'days' => 2, 'avg_per_tracked_day' => 150.0],
+        ['meal' => 'diner', 'label' => 'Dîner', 'total_kcal' => 300.0, 'entries' => 1, 'days' => 1, 'avg_per_tracked_day' => 150.0],
+        ['meal' => 'autre', 'label' => 'Autre', 'total_kcal' => 1000.0, 'entries' => 1, 'days' => 1, 'avg_per_tracked_day' => 500.0],
     ])->and($meals['days'])->toBe([
-        ['date' => '2026-03-02', 'label' => 'Déjeuner', 'kcal' => 100.0],
-        ['date' => '2026-03-02', 'label' => 'Dîner', 'kcal' => 300.0],
-        ['date' => '2026-03-03', 'label' => 'Déjeuner', 'kcal' => 200.0],
-        ['date' => '2026-03-03', 'label' => null, 'kcal' => 1000.0],
+        ['date' => '2026-03-02', 'meal' => 'dejeuner', 'label' => 'Déjeuner', 'kcal' => 100.0],
+        ['date' => '2026-03-02', 'meal' => 'diner', 'label' => 'Dîner', 'kcal' => 300.0],
+        ['date' => '2026-03-03', 'meal' => 'dejeuner', 'label' => 'Déjeuner', 'kcal' => 200.0],
+        ['date' => '2026-03-03', 'meal' => 'autre', 'label' => 'Autre', 'kcal' => 1000.0],
     ]);
 });
 

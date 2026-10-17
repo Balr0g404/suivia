@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Meal;
 use App\Models\FoodEntry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,6 +20,7 @@ class FoodEntryFactory extends Factory
             'date' => fake()->dateTimeBetween('-30 days', 'now')->format('Y-m-d'),
             'eaten_at' => null,
             'label' => null,
+            'meal' => Meal::Autre,
             'name' => fake()->words(2, true),
             'quantity_g' => fake()->randomFloat(2, 10, 500),
             'kcal_per_100g' => fake()->randomFloat(2, 20, 600),

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Meal;
 use App\Models\FoodEntry;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -46,7 +47,7 @@ class DayJournal
         return [
             'id' => $entry->id,
             'name' => $entry->name,
-            'label' => $entry->label,
+            'meal' => $entry->meal->value,
             'eaten_at' => $entry->eaten_at === null ? null : substr($entry->eaten_at, 0, 5),
             'quantity_g' => (float) $entry->quantity_g,
             'kcal_per_100g' => (float) $entry->kcal_per_100g,
@@ -67,28 +68,21 @@ class DayJournal
     }
 
     /**
+     * Non-empty meals in day order.
+     *
      * @param  list<array<string, mixed>>  $entries
-     * @return list<array{label: ?string, entries: list<array<string, mixed>>}>
+     * @return list<array{meal: string, label: string, entries: list<array<string, mixed>>}>
      */
     private function groups(array $entries): array
     {
-        $labelled = [];
-        $unlabelled = [];
-
-        foreach ($entries as $entry) {
-            if ($entry['label'] === null) {
-                $unlabelled[] = $entry;
-            } else {
-                $labelled[$entry['label']][] = $entry;
-            }
-        }
-
         $groups = [];
-        foreach ($labelled as $label => $items) {
-            $groups[] = ['label' => (string) $label, 'entries' => $items];
-        }
-        if ($unlabelled !== []) {
-            $groups[] = ['label' => null, 'entries' => $unlabelled];
+
+        foreach (Meal::cases() as $meal) {
+            $items = array_values(array_filter($entries, fn (array $entry) => $entry['meal'] === $meal->value));
+
+            if ($items !== []) {
+                $groups[] = ['meal' => $meal->value, 'label' => $meal->label(), 'entries' => $items];
+            }
         }
 
         return $groups;

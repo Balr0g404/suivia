@@ -2,6 +2,7 @@
 
 namespace App\Services\Import;
 
+use App\Enums\Meal;
 use App\Models\Food;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -102,6 +103,7 @@ class HistoryImporter
                 'date' => $entry->date,
                 'eaten_at' => null,
                 'label' => $entry->label,
+                'meal' => Meal::fromLabel($entry->label)->value,
                 'name' => $entry->name,
                 'quantity_g' => $entry->quantity,
                 'kcal_per_100g' => $entry->kcalPer100g,
@@ -148,10 +150,10 @@ class HistoryImporter
         $stored = DB::table('food_entries')
             ->where('user_id', $user->id)
             ->whereBetween('date', [min($dates), max($dates)])
-            ->get(['date', 'name', 'quantity_g', 'label']);
+            ->get(['date', 'name', 'quantity_g', 'meal']);
 
         foreach ($stored as $row) {
-            $key = $this->key((string) $row->date, (string) $row->name, (float) $row->quantity_g, $row->label);
+            $key = $this->key((string) $row->date, (string) $row->name, (float) $row->quantity_g, (string) $row->meal);
             $existing[$key] = ($existing[$key] ?? 0) + 1;
         }
 
@@ -159,7 +161,7 @@ class HistoryImporter
         $toInsert = [];
         $alreadyPresent = 0;
         foreach ($entries as $entry) {
-            $key = $this->key($entry->date, $entry->name, $entry->quantity, $entry->label);
+            $key = $this->key($entry->date, $entry->name, $entry->quantity, Meal::fromLabel($entry->label)->value);
             $seen[$key] = ($seen[$key] ?? 0) + 1;
 
             if ($seen[$key] <= ($existing[$key] ?? 0)) {
@@ -172,8 +174,8 @@ class HistoryImporter
         return [$toInsert, $alreadyPresent];
     }
 
-    private function key(string $date, string $name, float $quantity, ?string $label): string
+    private function key(string $date, string $name, float $quantity, string $meal): string
     {
-        return implode('|', [$date, mb_strtolower(trim($name)), number_format($quantity, 2, '.', ''), $label ?? '']);
+        return implode('|', [$date, mb_strtolower(trim($name)), number_format($quantity, 2, '.', ''), $meal]);
     }
 }

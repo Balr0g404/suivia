@@ -2,6 +2,7 @@
 
 namespace App\Services\Stats;
 
+use App\Enums\Meal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -165,34 +166,39 @@ class StatsQuery
     public function meals(User $user, StatsPeriod $period, int $trackedDays): array
     {
         $bindings = [$user->id, $period->from->toDateString(), $period->to->toDateString()];
+        $order = array_flip(array_map(fn (Meal $meal) => $meal->value, Meal::cases()));
+        $byMeal = fn (array $a, array $b) => ($order[$a['meal']] ?? 99) <=> ($order[$b['meal']] ?? 99);
 
         $labels = array_map(fn (\stdClass $row) => [
-            'label' => $row->label === null ? null : (string) $row->label,
+            'meal' => (string) $row->meal,
+            'label' => Meal::from((string) $row->meal)->label(),
             'total_kcal' => round((float) $row->total_kcal, 2),
             'entries' => (int) $row->entries,
             'days' => (int) $row->days,
             'avg_per_tracked_day' => $trackedDays === 0 ? null : round((float) $row->total_kcal / $trackedDays, 1),
         ], DB::select(
-            'SELECT label, SUM('.self::KCAL.') AS total_kcal, COUNT(*) AS entries, COUNT(DISTINCT date) AS days
+            'SELECT meal, SUM('.self::KCAL.') AS total_kcal, COUNT(*) AS entries, COUNT(DISTINCT date) AS days
              FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
-             GROUP BY label
-             ORDER BY (label IS NULL), SUM('.self::KCAL.') DESC, label',
+             GROUP BY meal',
             $bindings,
         ));
+        usort($labels, $byMeal);
 
         $days = array_map(fn (\stdClass $row) => [
             'date' => (string) $row->day,
-            'label' => $row->label === null ? null : (string) $row->label,
+            'meal' => (string) $row->meal,
+            'label' => Meal::from((string) $row->meal)->label(),
             'kcal' => round((float) $row->kcal, 2),
         ], DB::select(
-            'SELECT date AS day, label, SUM('.self::KCAL.') AS kcal
+            'SELECT date AS day, meal, SUM('.self::KCAL.') AS kcal
              FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
-             GROUP BY date, label
-             ORDER BY date, (label IS NULL), label',
+             GROUP BY date, meal
+             ORDER BY date',
             $bindings,
         ));
+        usort($days, fn (array $a, array $b) => [$a['date'], $order[$a['meal']] ?? 99] <=> [$b['date'], $order[$b['meal']] ?? 99]);
 
-        return ['labels' => array_values($labels), 'days' => array_values($days)];
+        return ['labels' => $labels, 'days' => $days];
     }
 
     /**

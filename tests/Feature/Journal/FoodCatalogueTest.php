@@ -13,6 +13,7 @@ function catalogueEntry(array $overrides = []): array
         'quantity_g' => 125,
         'kcal_per_100g' => 97,
         'protein_per_100g' => 9,
+        'meal' => 'dejeuner',
     ], $overrides);
 }
 

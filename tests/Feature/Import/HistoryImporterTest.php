@@ -106,7 +106,7 @@ it('keeps legitimate duplicates of the same day and does not duplicate them on a
 it('completes a partial earlier import', function () {
     $user = User::factory()->create();
     FoodEntry::factory()->for($user)->create([
-        'date' => '2020-11-20', 'name' => 'Pomme', 'quantity_g' => 100, 'kcal_per_100g' => 52, 'label' => 'Déjeuner',
+        'date' => '2020-11-20', 'name' => 'Pomme', 'quantity_g' => 100, 'kcal_per_100g' => 52, 'label' => 'Déjeuner', 'meal' => 'dejeuner',
     ]);
     $path = sheet(line('Pomme', 100, 52, '2020-11-20'), line('Pomme', 100, 52, '2020-11-20'), line('Pain', 50, 130, '2020-11-21'));
 
@@ -120,7 +120,7 @@ it('does not count another users entries as already present and leaves them unto
     $user = User::factory()->create();
     $other = User::factory()->create();
     $otherEntry = FoodEntry::factory()->for($other)->create([
-        'date' => '2020-11-20', 'name' => 'Pomme', 'quantity_g' => 100, 'kcal_per_100g' => 52, 'label' => 'Déjeuner',
+        'date' => '2020-11-20', 'name' => 'Pomme', 'quantity_g' => 100, 'kcal_per_100g' => 52, 'label' => 'Déjeuner', 'meal' => 'dejeuner',
     ]);
     $otherFood = Food::factory()->for($other)->create(['name' => 'Pomme', 'kcal_per_100g' => 99]);
 

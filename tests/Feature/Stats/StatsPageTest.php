@@ -10,7 +10,7 @@ it('renders the statistics page with the thirty day window by default', function
     $today = CalendarDay::today();
     CalorieBudget::factory()->for($user)->create(['daily_kcal' => 2000, 'effective_from' => $today->subDays(60)->toDateString()]);
     FoodEntry::factory()->for($user)->create([
-        'date' => $today->toDateString(), 'name' => 'Pomme', 'quantity_g' => 200, 'kcal_per_100g' => 50, 'label' => 'Déjeuner',
+        'date' => $today->toDateString(), 'name' => 'Pomme', 'quantity_g' => 200, 'kcal_per_100g' => 50, 'label' => 'Déjeuner', 'meal' => 'dejeuner',
     ]);
 
     $this->actingAs($user)
