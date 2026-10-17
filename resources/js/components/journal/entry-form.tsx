@@ -26,7 +26,7 @@ type Props = {
 export function EntryForm({ open, onOpenChange, date, entry }: Props) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
                         {entry ? 'Modifier l’entrée' : 'Ajouter un aliment'}

@@ -118,14 +118,16 @@ export function FoodAutocomplete({ value, onChange, onSelect, error }: Props) {
                         id={optionId(index)}
                         role="option"
                         aria-selected={index === active}
-                        className={`flex cursor-pointer items-center justify-between rounded-sm px-2 py-1.5 text-sm hover:bg-accent ${
+                        className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm px-2 py-1.5 text-sm hover:bg-accent ${
                             index === active ? 'bg-accent' : ''
                         }`}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(food)}
                     >
-                        <span>{food.name}</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                            {food.name}
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
                             {food.kcal_per_100g} kcal/100 g
                         </span>
                     </li>
