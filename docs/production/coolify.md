@@ -130,4 +130,6 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 
 Contrôle navigateur (Chromium headless sur l'image de production, port loopback en HTTP) : la page `/login` se charge sous la CSP stricte, React s'initialise, polices et scripts viennent de l'application, **aucune requête externe, aucune erreur console ni violation CSP**. Limite : la simulation est en HTTP ; le cookie de session `Secure` et la reconnaissance HTTPS derrière le proxy ne sont couverts que par les tests PHP (`tests/Feature/Production`), pas par une connexion complète réelle.
 
+Caméra et lecture du tableau nutritionnel : `Permissions-Policy` autorise `camera=(self)` ; la CSP ajoute seulement `'wasm-unsafe-eval'` et `worker-src 'self'` pour Tesseract, dont le worker, les cœurs WebAssembly et les données de langue (français, anglais) sont servis par l'application sous `/ocr/` (copiés au build par `scripts/copy-ocr-assets.mjs`, aucun CDN). Les photos ne quittent jamais le navigateur.
+
 Suite de référence : `composer ci:check` (702 tests), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.

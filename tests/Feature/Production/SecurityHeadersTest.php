@@ -21,7 +21,7 @@ it('adds hardening headers in production', function () {
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
 });
 
 it('serves a strict content security policy in production', function () {
@@ -32,11 +32,11 @@ it('serves a strict content security policy in production', function () {
 
     expect($nonce)->not->toBe('')
         ->and($csp)->toBe(
-            "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'unsafe-inline'; "
-            ."img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; "
+            "default-src 'self'; script-src 'self' 'nonce-{$nonce}' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+            ."img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; "
             ."base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         )
-        ->and(explode(';', $csp)[1])->not->toContain('unsafe-eval')->not->toContain('unsafe-inline');
+        ->and(explode(';', $csp)[1])->not->toContain("'unsafe-eval'")->not->toContain("'unsafe-inline'");
 });
 
 it('puts the response nonce on the inline appearance script', function () {
