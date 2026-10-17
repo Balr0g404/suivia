@@ -73,13 +73,13 @@ export default function TransitIndex({
         <>
             <Head title="Suivi transit" />
 
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-4xl space-y-4 p-4 md:space-y-6 md:p-6">
                 <PageHeader
                     title="Suivi transit"
                     description="Mictions et selles de la journée."
                 />
                 <TransitTabs />
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-2">
                     <DateNav
                         date={date}
                         prevDate={prevDate}
@@ -89,12 +89,15 @@ export default function TransitIndex({
                     />
                     <NightSettingsDialog night={night} />
                 </div>
-                <div className="flex flex-wrap gap-3">
-                    <Button className="min-h-11" onClick={() => onAdd('void')}>
+                <div className="grid grid-cols-2 gap-3 sm:flex">
+                    <Button
+                        className="min-h-12 sm:min-h-11"
+                        onClick={() => onAdd('void')}
+                    >
                         <Plus /> <Droplets /> Miction
                     </Button>
                     <Button
-                        className="min-h-11"
+                        className="min-h-12 sm:min-h-11"
                         variant="secondary"
                         onClick={() => onAdd('stool')}
                     >

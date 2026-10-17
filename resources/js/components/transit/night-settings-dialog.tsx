@@ -22,8 +22,15 @@ export function NightSettingsDialog({ night }: { night: NightWindow }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm">
-                    <Moon /> Heures de nuit
+                <Button
+                    variant="outline"
+                    className="size-11 shrink-0 sm:size-auto sm:h-8 sm:px-3"
+                    aria-label="Heures de nuit"
+                >
+                    <Moon />{' '}
+                    <span className="sr-only sm:not-sr-only">
+                        Heures de nuit
+                    </span>
                 </Button>
             </DialogTrigger>
             <DialogContent>

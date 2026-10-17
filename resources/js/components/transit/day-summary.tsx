@@ -12,7 +12,7 @@ export function DaySummary({ summary }: { summary: TransitSummary }) {
             />
             <StatCard
                 icon={Moon}
-                label="dont nycturies"
+                label="Nycturies"
                 value={String(summary.nocturias)}
             />
             <StatCard
