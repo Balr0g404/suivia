@@ -1,25 +1,82 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link } from '@inertiajs/react';
+import { Droplets, NotebookPen, Plus } from 'lucide-react';
+import { BudgetRing } from '@/components/journal/budget-ring';
+import { DayTotals } from '@/components/journal/day-totals';
+import { PageHeader } from '@/components/page-header';
+import { DaySummary } from '@/components/transit/day-summary';
+import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
+import { show as journalShow } from '@/routes/journal';
+import { show as transitShow } from '@/routes/transit';
+import type {
+    BudgetSummary,
+    DayTotals as DayTotalsType,
+} from '@/types/journal';
+import type { TransitSummary } from '@/types/transit';
 
-export default function Dashboard() {
+type Props = {
+    today: string;
+    budget: BudgetSummary;
+    totals: DayTotalsType;
+    transit: TransitSummary;
+};
+
+const longDate = (iso: string) =>
+    new Intl.DateTimeFormat('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+    }).format(new Date(`${iso}T00:00:00Z`));
+
+export default function Dashboard({ today, budget, totals, transit }: Props) {
     return (
         <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+            <Head title="Aujourd’hui" />
+
+            <div className="space-y-6 p-4 md:p-6">
+                <PageHeader title="Aujourd’hui" description={longDate(today)} />
+
+                <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
+                    <BudgetRing budget={budget} />
+
+                    <div className="space-y-6">
+                        <section
+                            aria-label="Macronutriments du jour"
+                            className="space-y-3"
+                        >
+                            <h2 className="font-heading text-lg font-bold">
+                                Macronutriments
+                            </h2>
+                            <DayTotals totals={totals} />
+                        </section>
+
+                        <section
+                            aria-label="Transit du jour"
+                            className="space-y-3"
+                        >
+                            <h2 className="font-heading text-lg font-bold">
+                                Transit
+                            </h2>
+                            <DaySummary summary={transit} />
+                        </section>
+
+                        <section
+                            aria-label="Accès rapides"
+                            className="flex flex-wrap gap-3"
+                        >
+                            <Button asChild size="lg">
+                                <Link href={journalShow()}>
+                                    <NotebookPen /> Ouvrir le journal
+                                </Link>
+                            </Button>
+                            <Button asChild size="lg" variant="secondary">
+                                <Link href={transitShow()}>
+                                    <Plus /> <Droplets /> Noter un événement
+                                </Link>
+                            </Button>
+                        </section>
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
                 </div>
             </div>
         </>
@@ -27,10 +84,5 @@ export default function Dashboard() {
 }
 
 Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-        },
-    ],
+    breadcrumbs: [{ title: 'Aujourd’hui', href: dashboard() }],
 };
