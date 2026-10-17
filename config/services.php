@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    /*
+    | Open Food Facts is only prepared for now: while this stays false, no request leaves the server.
+    */
+    'openfoodfacts' => [
+        'enabled' => (bool) env('OFF_ENABLED', false),
+    ],
+
 ];

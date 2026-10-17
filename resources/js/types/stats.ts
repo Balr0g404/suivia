@@ -37,7 +37,11 @@ export type MacrosProps = {
     entries_count: number;
     protein: MacroStat;
     carbs: MacroStat;
+    sugars: MacroStat;
     fat: MacroStat;
+    saturated_fat: MacroStat;
+    fiber: MacroStat;
+    salt: MacroStat;
 };
 
 export type FoodRow = {
@@ -55,14 +59,20 @@ export type FoodsProps = {
 };
 
 export type MealLabel = {
-    label: string | null;
+    meal: string;
+    label: string;
     total_kcal: number;
     entries: number;
     days: number;
     avg_per_tracked_day: number | null;
 };
 
-export type MealDay = { date: string; label: string | null; kcal: number };
+export type MealDay = {
+    date: string;
+    meal: string;
+    label: string;
+    kcal: number;
+};
 
 export type MealsProps = { labels: MealLabel[]; days: MealDay[] };
 

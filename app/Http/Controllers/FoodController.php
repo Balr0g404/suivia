@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\ProductSource;
 use App\Enums\Nutrient;
 use App\Http\Requests\SaveFoodRequest;
 use App\Models\Food;
@@ -44,11 +45,16 @@ class FoodController extends Controller
         return response()->json($foods);
     }
 
-    public function barcode(Request $request, string $barcode): JsonResponse
+    public function barcode(Request $request, ProductSource $source, string $barcode): JsonResponse
     {
         $food = $request->user()->foods()->where('barcode', $barcode)->first();
 
-        return response()->json(['food' => $food === null ? null : $this->serialise($food)]);
+        // Open Food Facts is prepared, not used: the suggestion stays null until the feature is switched on.
+        $suggestion = $food === null && config('services.openfoodfacts.enabled')
+            ? $source->findByBarcode($barcode)
+            : null;
+
+        return response()->json(['food' => $food === null ? null : $this->serialise($food), 'suggestion' => $suggestion]);
     }
 
     public function store(SaveFoodRequest $request): RedirectResponse

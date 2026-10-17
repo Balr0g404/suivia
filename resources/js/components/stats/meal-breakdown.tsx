@@ -19,9 +19,6 @@ const SERIES_COLORS = [
     'var(--chart-5)',
 ];
 
-const NONE = 'Sans libellé';
-const name = (label: string | null) => label ?? NONE;
-
 /** Stacked per-day bars only stay readable on short windows. */
 const MAX_DAYS_FOR_DAILY_CHART = 90;
 
@@ -36,14 +33,14 @@ export function MealBreakdown({
         return null;
     }
 
-    const names = meals.labels.map((meal) => name(meal.label));
+    const names = meals.labels.map((meal) => meal.label);
     const byDate = new Map<string, Record<string, number | string>>();
     for (const day of meals.days) {
         const row = byDate.get(day.date) ?? {
             date: day.date,
             label: shortDate(day.date),
         };
-        row[name(day.label)] = day.kcal;
+        row[day.label] = day.kcal;
         byDate.set(day.date, row);
     }
     const data = [...byDate.values()];
@@ -58,7 +55,7 @@ export function MealBreakdown({
             <ul className="divide-y rounded-xl border bg-card shadow-soft">
                 {meals.labels.map((meal, index) => (
                     <li
-                        key={name(meal.label)}
+                        key={meal.label}
                         className="flex items-center gap-3 p-3"
                     >
                         <span
@@ -70,9 +67,7 @@ export function MealBreakdown({
                             }}
                         />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium">
-                                {name(meal.label)}
-                            </p>
+                            <p className="truncate font-medium">{meal.label}</p>
                             <p className="text-xs text-muted-foreground tabular-nums">
                                 {meal.avg_per_tracked_day === null
                                     ? '—'
