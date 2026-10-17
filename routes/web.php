@@ -10,6 +10,7 @@ use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
+use App\Http\Controllers\TransitInterventionController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.events.destroy');
     Route::patch('transit/events/{event}/asleep', [TransitEventController::class, 'toggleAsleep'])
         ->middleware('throttle:120,1')->name('transit.events.asleep');
+
+    Route::get('transit/interventions', [TransitInterventionController::class, 'index'])
+        ->name('transit.interventions.index');
+    Route::post('transit/interventions', [TransitInterventionController::class, 'store'])
+        ->middleware('throttle:60,1')->name('transit.interventions.store');
+    Route::put('transit/interventions/{intervention}', [TransitInterventionController::class, 'update'])
+        ->middleware('throttle:60,1')->name('transit.interventions.update');
+    Route::delete('transit/interventions/{intervention}', [TransitInterventionController::class, 'destroy'])
+        ->middleware('throttle:60,1')->name('transit.interventions.destroy');
+    Route::post('transit/interventions/{intervention}/end', [TransitInterventionController::class, 'end'])
+        ->middleware('throttle:60,1')->name('transit.interventions.end');
 
     Route::get('budget', [BudgetController::class, 'index'])->name('budget.index');
     Route::post('budget', [BudgetController::class, 'store'])

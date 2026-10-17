@@ -27,6 +27,8 @@ it('finds the expected data routes', function () {
         'stats.index',
         'weight.index', 'weight.store', 'weight.destroy',
         'weight.goal.store', 'weight.goal.destroy',
+        'transit.interventions.index', 'transit.interventions.store', 'transit.interventions.update',
+        'transit.interventions.destroy', 'transit.interventions.end',
     );
 });
 

@@ -45,6 +45,10 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'kind' => 'type',
+        'starts_on' => 'date de début',
+        'ends_on' => 'date de fin',
+        'notes' => 'notes',
         'weight_kg' => 'poids',
         'target_weight_kg' => 'poids cible',
         'target_date' => 'date cible',
