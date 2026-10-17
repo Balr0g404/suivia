@@ -90,10 +90,10 @@ export function GoalCard({
     return (
         <section
             aria-label="Objectif de poids"
-            className="rounded-xl border bg-card p-5 shadow-soft"
+            className="border-t pt-5 xl:border-t-0"
         >
             <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 font-heading text-lg font-bold">
+                <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Target className="size-5" aria-hidden /> Objectif
                 </h2>
                 {goal?.achieved && <Badge>Atteint</Badge>}
@@ -120,7 +120,7 @@ export function GoalCard({
                         aria-valuemax={100}
                         aria-valuenow={goal.progress_percent}
                         aria-label="Progression vers l’objectif"
-                        className="h-3 overflow-hidden rounded-full bg-muted"
+                        className="h-1.5 overflow-hidden rounded-full bg-muted"
                     >
                         <div
                             className="h-full bg-budget-under transition-all"

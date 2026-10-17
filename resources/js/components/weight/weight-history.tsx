@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
-import { Scale, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import WeightController from '@/actions/App/Http/Controllers/WeightController';
-import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { formatNumber } from '@/lib/nutrition';
 import { longDay } from '@/lib/stats';
@@ -10,21 +9,17 @@ import type { WeightEntryRow } from '@/types/weight';
 export function WeightHistory({ entries }: { entries: WeightEntryRow[] }) {
     return (
         <section aria-label="Historique des pesées">
-            <h2 className="mb-2 px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                Historique
-            </h2>
+            <h2 className="mb-2 text-base font-semibold">Dernières pesées</h2>
             {entries.length === 0 ? (
-                <EmptyState
-                    icon={Scale}
-                    title="Aucune pesée sur cette période"
-                    description="Enregistrez votre poids pour suivre son évolution."
-                />
+                <p className="py-3 text-sm text-muted-foreground">
+                    Aucune pesée sur cette période.
+                </p>
             ) : (
-                <ul className="divide-y rounded-xl border bg-card shadow-soft">
+                <ul className="divide-y">
                     {entries.map((entry) => (
                         <li
                             key={entry.id}
-                            className="flex items-center gap-3 p-4"
+                            className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3"
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="font-heading font-bold tabular-nums">
@@ -35,9 +30,7 @@ export function WeightHistory({ entries }: { entries: WeightEntryRow[] }) {
                                 </p>
                             </div>
                             {entry.delta_kg !== null && (
-                                <p
-                                    className={`text-sm font-medium tabular-nums ${entry.delta_kg > 0 ? 'text-budget-near' : entry.delta_kg < 0 ? 'text-budget-under' : 'text-muted-foreground'}`}
-                                >
+                                <p className="text-xs font-medium text-muted-foreground tabular-nums">
                                     {entry.delta_kg > 0 ? '+' : ''}
                                     {formatNumber(entry.delta_kg, 1)} kg
                                 </p>

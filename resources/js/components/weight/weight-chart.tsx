@@ -62,11 +62,11 @@ export function WeightChart({
 
     return (
         <section aria-label="Courbe du poids" className="space-y-3">
-            <h2 className="font-heading text-lg font-bold">Courbe du poids</h2>
+            <h2 className="sr-only">Courbe du poids</h2>
             <div
                 role="img"
                 aria-label={`Courbe de ${series.length} pesée${series.length > 1 ? 's' : ''}${targetKg == null ? '' : `, objectif ${formatNumber(targetKg, 1)} kg`}`}
-                className="rounded-xl border bg-card p-3 shadow-soft"
+                className="min-w-0"
             >
                 <ResponsiveContainer width="100%" height={260}>
                     <LineChart
@@ -118,8 +118,8 @@ export function WeightChart({
                     </LineChart>
                 </ResponsiveContainer>
             </div>
-            <details className="rounded-xl border bg-card text-sm">
-                <summary className="cursor-pointer px-4 py-2 font-medium">
+            <details className="border-b text-xs">
+                <summary className="cursor-pointer py-2 font-medium text-muted-foreground">
                     Voir les données
                 </summary>
                 <div className="max-h-72 overflow-auto px-4 pb-3">

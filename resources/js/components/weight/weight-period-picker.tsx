@@ -17,7 +17,7 @@ export function WeightPeriodPicker({ period }: { period: WeightPeriodProps }) {
             variant="outline"
             value={period.key}
             aria-label="Période"
-            className="flex-wrap justify-start"
+            className="flex-wrap justify-start rounded-lg border bg-card p-1"
             onValueChange={(value) => {
                 if (value) {
                     router.get(
@@ -29,7 +29,11 @@ export function WeightPeriodPicker({ period }: { period: WeightPeriodProps }) {
             }}
         >
             {OPTIONS.map(([value, label]) => (
-                <ToggleGroupItem key={value} value={value}>
+                <ToggleGroupItem
+                    key={value}
+                    value={value}
+                    className="h-8 border-0 px-2 text-xs shadow-none"
+                >
                     {label}
                 </ToggleGroupItem>
             ))}

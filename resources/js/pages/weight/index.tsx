@@ -1,6 +1,9 @@
 import { Head } from '@inertiajs/react';
-import { PageHeader } from '@/components/page-header';
-import { BmiCard, WeightSummary } from '@/components/weight/weight-summary';
+import {
+    BmiCard,
+    WeightSummary,
+    WeightLatestSummary,
+} from '@/components/weight/weight-summary';
 import { GoalCard } from '@/components/weight/goal-card';
 import { WeightChart } from '@/components/weight/weight-chart';
 import { WeightForm } from '@/components/weight/weight-form';
@@ -24,32 +27,57 @@ export default function WeightIndex({
         <>
             <Head title="Poids" />
 
-            <div className="space-y-6 p-4 md:p-6">
-                <PageHeader
-                    title="Poids"
-                    description="Vos pesées, leur évolution et votre indice de masse corporelle."
-                />
-
-                <div className="grid gap-6 xl:grid-cols-[minmax(16rem,18rem)_minmax(0,1fr)] xl:items-start xl:gap-8">
-                    <div className="min-w-0 space-y-4">
-                        <WeightForm today={today} />
-                        <BmiCard bmi={bmi} heightCm={height_cm} />
+            <div className="space-y-7 p-4 md:p-6 xl:p-10">
+                <header>
+                    <p className="text-[10px] font-medium tracking-[0.18em] text-muted-foreground">
+                        MON SUIVI
+                    </p>
+                    <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight md:text-4xl">
+                        Mon poids
+                    </h1>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                        Prendre du recul sur votre évolution.
+                    </p>
+                </header>
+                <WeightForm today={today} />
+                <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-8">
+                    <div className="min-w-0 space-y-6">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                            <WeightLatestSummary
+                                summary={summary}
+                                latest={latest}
+                            />
+                            <WeightPeriodPicker period={period} />
+                        </div>
+                        <WeightChart
+                            series={series}
+                            targetKg={goal?.target_kg ?? null}
+                        />
+                        {series.length === 0 && (
+                            <div className="border-b py-8">
+                                <h2 className="font-semibold">
+                                    La première mesure suffit pour commencer.
+                                </h2>
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                    Enregistrez votre poids ci-dessus. Votre
+                                    courbe se dessinera au fil des pesées.
+                                </p>
+                            </div>
+                        )}
+                        <WeightSummary summary={summary} />
+                        <WeightHistory entries={entries} />
+                    </div>
+                    <aside
+                        className="min-w-0 space-y-6 xl:border-l xl:pl-6"
+                        aria-label="Objectif et indice de masse corporelle"
+                    >
                         <GoalCard
                             goal={goal}
                             today={today}
                             hasWeighing={latest !== null}
                         />
-                    </div>
-
-                    <div className="min-w-0 space-y-6">
-                        <WeightPeriodPicker period={period} />
-                        <WeightSummary summary={summary} latest={latest} />
-                        <WeightChart
-                            series={series}
-                            targetKg={goal?.target_kg ?? null}
-                        />
-                        <WeightHistory entries={entries} />
-                    </div>
+                        <BmiCard bmi={bmi} heightCm={height_cm} />
+                    </aside>
                 </div>
             </div>
         </>

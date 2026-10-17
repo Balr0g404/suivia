@@ -1,12 +1,4 @@
 import { Link } from '@inertiajs/react';
-import {
-    ArrowDownToLine,
-    ArrowUpToLine,
-    Scale,
-    Sigma,
-    TrendingDown,
-} from 'lucide-react';
-import { StatCard } from '@/components/stat-card';
 import { formatNumber } from '@/lib/nutrition';
 import { longDay } from '@/lib/stats';
 import { edit } from '@/routes/profile';
@@ -22,7 +14,7 @@ const kg = (value: number | null) =>
 const ageLabel = (days: number) =>
     days === 0 ? 'aujourd’hui' : days === 1 ? 'hier' : `il y a ${days} jours`;
 
-export function WeightSummary({
+export function WeightLatestSummary({
     summary,
     latest,
 }: {
@@ -30,52 +22,52 @@ export function WeightSummary({
     latest: WeightLatest | null;
 }) {
     const change = summary.change_kg;
-
     return (
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <StatCard
-                icon={Scale}
-                label="Poids actuel"
-                value={kg(latest?.weight_kg ?? null)}
-                hint={latest ? ageLabel(latest.days_ago) : undefined}
-                hintTone="muted"
-            />
-            <StatCard
-                icon={TrendingDown}
-                label="Variation sur la période"
-                value={
-                    change === null
-                        ? '—'
-                        : `${change > 0 ? '+' : ''}${formatNumber(change, 1)} kg`
-                }
-                hint={
-                    change !== null && summary.first
-                        ? `depuis le ${longDay(summary.first.date)}`
-                        : 'Pas assez de pesées'
-                }
-                hintTone="muted"
-            />
-            <StatCard
-                icon={Sigma}
-                label="Moyenne"
-                value={kg(summary.avg_kg)}
-                hint={`${summary.count} pesée${summary.count > 1 ? 's' : ''}`}
-                hintTone="muted"
-            />
-            <StatCard
-                icon={ArrowDownToLine}
-                label="Minimum"
-                value={kg(summary.min?.weight_kg ?? null)}
-                hint={summary.min ? longDay(summary.min.date) : undefined}
-                hintTone="muted"
-            />
-            <StatCard
-                icon={ArrowUpToLine}
-                label="Maximum"
-                value={kg(summary.max?.weight_kg ?? null)}
-                hint={summary.max ? longDay(summary.max.date) : undefined}
-                hintTone="muted"
-            />
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+            <div>
+                <p className="text-[10px] font-medium tracking-[0.16em] text-muted-foreground">
+                    DERNIÈRE PESÉE
+                </p>
+                <p className="mt-1 font-heading text-5xl leading-tight font-extrabold tracking-tighter tabular-nums">
+                    {latest ? formatNumber(latest.weight_kg, 1) : '—'}
+                    <span className="ml-1 font-sans text-base font-normal tracking-normal text-muted-foreground">
+                        kg
+                    </span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                    {latest
+                        ? `${longDay(latest.date)} · ${ageLabel(latest.days_ago)}`
+                        : 'Aucune pesée enregistrée'}
+                </p>
+            </div>
+            <p className="pb-1 text-sm tabular-nums">
+                {change === null
+                    ? '—'
+                    : `${change > 0 ? '+' : ''}${formatNumber(change, 1)} kg`}
+                <span className="mt-1 block text-xs text-muted-foreground">
+                    {change === null
+                        ? 'Pas assez de pesées sur la période'
+                        : 'sur la période sélectionnée'}
+                </span>
+            </p>
+        </div>
+    );
+}
+
+export function WeightSummary({ summary }: { summary: WeightSummaryProps }) {
+    return (
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3 border-b pb-5 text-xs sm:grid-cols-4">
+            {[
+                ['Moyenne', kg(summary.avg_kg)],
+                ['Minimum', kg(summary.min?.weight_kg ?? null)],
+                ['Maximum', kg(summary.max?.weight_kg ?? null)],
+                ['Pesées', String(summary.count)],
+            ].map(([label, value]) => (
+                <div key={label}>
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+                </div>
+            ))}
         </dl>
     );
 }
@@ -99,7 +91,7 @@ export function BmiCard({
     return (
         <section
             aria-label="Indice de masse corporelle"
-            className="rounded-xl border bg-card p-5 shadow-soft"
+            className="border-t pt-5 xl:border-t-0"
         >
             <p className="text-sm font-medium text-muted-foreground">
                 IMC (dernière pesée)
