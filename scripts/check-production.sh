@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Production stack checks. Usage: check-production.sh compose|image|stack|all
+# Production stack checks. Usage: check-production.sh compose|image|stack|backup|all
 # Uses its own disposable Compose project, synthetic secrets and a temp dir;
 # never reads .env and never touches the Sail stack or its volumes.
 set -euo pipefail
@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 
 PROJECT="mydiet-check-$$"
 IMAGE="mydiet-check-app:$$"
+BACKUP_IMAGE="mydiet-check-backup:$$"
 TMP="$(mktemp -d)"
 COMPOSE_FILE="docker-compose.prod.yml"
 DB_USER=mydiet
@@ -17,7 +18,7 @@ ok() { echo "ok : $*"; }
 
 cleanup() {
     docker compose -p "$PROJECT" --env-file "$TMP/env" -f "$COMPOSE_FILE" -f "$TMP/override.yml" down -v --remove-orphans >/dev/null 2>&1 || true
-    docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
+    docker image rm -f "$IMAGE" "$BACKUP_IMAGE" >/dev/null 2>&1 || true
     rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -35,6 +36,8 @@ services:
     image: $IMAGE
     ports:
       - "127.0.0.1:$PORT:8080"
+  backup:
+    image: $BACKUP_IMAGE
 YML
 
 dc() { docker compose -p "$PROJECT" --env-file "$TMP/env" -f "$COMPOSE_FILE" -f "$TMP/override.yml" "$@"; }
@@ -128,10 +131,69 @@ check_stack() {
     ok "stack : migrations, persistance, clé obligatoire, 503 sans base puis reprise"
 }
 
+backup_sh() { dc run --rm -T --no-deps --entrypoint /usr/local/bin/backup.sh backup "$@"; }
+in_backup() { dc run --rm -T --no-deps --entrypoint sh backup -c "$1"; }
+
+check_backup() {
+    [ -f docker/backup.sh ] || fail "docker/backup.sh est absent"
+    build_image
+    docker build --target backup -t "$BACKUP_IMAGE" . >"$TMP/build-backup.log" 2>&1 || { tail -30 "$TMP/build-backup.log" >&2; fail "build de l'image backup"; }
+    [ "$(docker run --rm --entrypoint id "$BACKUP_IMAGE" -un)" = postgres ] || fail "backup doit tourner en postgres"
+    dc up -d --no-build --wait --wait-timeout 180 app backup >"$TMP/up.log" 2>&1 || { dc logs --no-color >&2 || true; fail "démarrage avec backup"; }
+
+    # Healthy right after the first dump (loop mode dumps at start).
+    [ "$(dc ps backup --format '{{.Health}}')" = healthy ] || fail "backup devrait être sain après le premier dump"
+    [ "$(in_backup 'ls /backups/mydiet-*.dump | wc -l')" -ge 1 ] || fail "aucun dump créé au démarrage"
+    [ "$(in_backup 'stat -c %a /backups')" = 700 ] || fail "/backups doit être en 0700"
+
+    # Synthetic data for two users.
+    psql_db "create table check_users (id int primary key, email text); create table check_entries (user_id int references check_users(id), note text);
+        insert into check_users values (1,'a@example.test'),(2,'b@example.test');
+        insert into check_entries values (1,'a-1'),(1,'a-2'),(2,'b-1')" >/dev/null
+    backup_sh once >/dev/null 2>&1 || fail "backup once a échoué"
+    LATEST="$(in_backup 'ls -t /backups/mydiet-*.dump | head -1')"
+    in_backup "pg_restore --list '$LATEST' >/dev/null" || fail "dump illisible"
+
+    # Restore into a brand-new database and compare.
+    psql_db "create database restore_check" >/dev/null
+    in_backup "pg_restore --exit-on-error --no-owner --no-acl -d restore_check '$LATEST'" >/dev/null 2>&1 || fail "restauration en base neuve"
+    q() { dc exec -T postgres psql -v ON_ERROR_STOP=1 -U "$DB_USER" -d "$1" -tA -c "$2"; }
+    per_user="select u.email, string_agg(e.note, ',' order by e.note) from check_users u join check_entries e on e.user_id = u.id group by u.email order by u.email"
+    [ "$(q mydiet "$per_user")" = "$(q restore_check "$per_user")" ] || fail "données restaurées différentes"
+    [ "$(q restore_check "$per_user" | head -1)" = 'a@example.test|a-1,a-2' ] || fail "données du compte A incorrectes"
+    [ "$(q restore_check "$per_user" | tail -1)" = 'b@example.test|b-1' ] || fail "données du compte B mélangées"
+    [ "$(q mydiet 'select count(*) from migrations')" = "$(q restore_check 'select count(*) from migrations')" ] || fail "migrations différentes après restauration"
+
+    # A truncated dump must fail loudly.
+    in_backup "head -c 200 '$LATEST' > /backups/truncated.dump && ! pg_restore --list /backups/truncated.dump >/dev/null 2>&1 && rm /backups/truncated.dump" || fail "un dump tronqué ne doit pas être accepté"
+
+    # A failing pg_dump keeps old dumps, leaves no temp/dump file and no new success marker.
+    before="$(in_backup 'ls /backups | sort; cat /backups/.last-success')"
+    if dc run --rm -T --no-deps -e PGPASSWORD=wrong --entrypoint /usr/local/bin/backup.sh backup once >/dev/null 2>&1; then
+        fail "backup once doit échouer avec un mauvais mot de passe"
+    fi
+    [ "$before" = "$(in_backup 'ls /backups | sort; cat /backups/.last-success')" ] || fail "un échec a modifié /backups"
+
+    # Retention only after success, only for the expected pattern.
+    in_backup 'touch -d "20 days ago" /backups/mydiet-20000101-000000+0100.AAAAAA.dump /backups/autre.txt'
+    if dc run --rm -T --no-deps -e PGPASSWORD=wrong --entrypoint /usr/local/bin/backup.sh backup once >/dev/null 2>&1; then fail "échec attendu"; fi
+    in_backup 'test -e /backups/mydiet-20000101-000000+0100.AAAAAA.dump' || fail "purge faite malgré l'échec"
+    backup_sh once >/dev/null 2>&1 || fail "backup once"
+    in_backup 'test ! -e /backups/mydiet-20000101-000000+0100.AAAAAA.dump' || fail "ancien dump non purgé"
+    in_backup 'test -e /backups/autre.txt' || fail "fichier hors motif purgé"
+
+    # Stale success marker makes the healthcheck fail.
+    backup_sh health >/dev/null 2>&1 || fail "health devrait réussir juste après un dump"
+    in_backup 'echo $(( $(date +%s) - 100000 )) > /backups/.last-success'
+    if backup_sh health >/dev/null 2>&1; then fail "health devrait échouer avec un marqueur vieux de 27 h"; fi
+    ok "backup : dump atomique, restauration en base neuve, dump tronqué, échec sans effet, rétention, santé"
+}
+
 case "${1:-all}" in
     compose) check_compose ;;
     image) check_image ;;
     stack) check_stack ;;
-    all) check_compose; check_image; check_stack ;;
-    *) fail "usage : $0 compose|image|stack|all" ;;
+    backup) check_backup ;;
+    all) check_compose; check_image; check_stack; check_backup ;;
+    *) fail "usage : $0 compose|image|stack|backup|all" ;;
 esac
