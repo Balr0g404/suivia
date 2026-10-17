@@ -45,6 +45,9 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'period' => 'période',
+        'from' => 'date de début',
+        'to' => 'date de fin',
         'daily_kcal' => 'budget calorique',
         'effective_from' => 'date d’effet',
         'email' => 'adresse e-mail',
