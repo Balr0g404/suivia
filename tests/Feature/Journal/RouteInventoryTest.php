@@ -26,6 +26,7 @@ it('finds the expected data routes', function () {
         'budget.index', 'budget.store', 'budget.destroy',
         'stats.index',
         'weight.index', 'weight.store', 'weight.destroy',
+        'weight.goal.store', 'weight.goal.destroy',
     );
 });
 

@@ -57,6 +57,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:120,1')->name('weight.index');
     Route::post('weight', [WeightController::class, 'store'])
         ->middleware('throttle:60,1')->name('weight.store');
+    Route::post('weight/goal', [WeightController::class, 'storeGoal'])
+        ->middleware('throttle:60,1')->name('weight.goal.store');
+    Route::delete('weight/goal', [WeightController::class, 'destroyGoal'])
+        ->middleware('throttle:60,1')->name('weight.goal.destroy');
     Route::delete('weight/{entry}', [WeightController::class, 'destroy'])
         ->whereNumber('entry')->middleware('throttle:60,1')->name('weight.destroy');
 
