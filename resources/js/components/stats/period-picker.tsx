@@ -6,22 +6,31 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { index } from '@/routes/stats';
-import type { StatsPeriodProps } from '@/types/stats';
+type Option = readonly [string, string];
 
-const OPTIONS = [
+const FOOD_OPTIONS: readonly Option[] = [
     ['7', '7 jours'],
     ['30', '30 jours'],
     ['90', '90 jours'],
     ['12m', '12 mois'],
     ['custom', 'Personnalisée'],
-] as const;
+];
 
 type Props = {
-    period: StatsPeriodProps;
+    period: { key: string; from: string; to: string };
     errors: Record<string, string>;
+    url?: (query: Record<string, string>) => ReturnType<typeof index>;
+    keep?: Record<string, string>;
+    options?: readonly Option[];
 };
 
-export function PeriodPicker({ period, errors }: Props) {
+export function PeriodPicker({
+    period,
+    errors,
+    url,
+    keep,
+    options = FOOD_OPTIONS,
+}: Props) {
     const [customChosen, setCustom] = useState(period.key === 'custom');
     // A validation error means the custom form was just submitted: keep it open.
     const custom =
@@ -30,7 +39,11 @@ export function PeriodPicker({ period, errors }: Props) {
     const [to, setTo] = useState(period.to);
 
     const visit = (query: Record<string, string>) =>
-        router.get(index({ query }), {}, { preserveScroll: true });
+        router.get(
+            (url ?? ((q) => index({ query: q })))({ ...keep, ...query }),
+            {},
+            { preserveScroll: true },
+        );
 
     return (
         <div className="space-y-3">
@@ -55,7 +68,7 @@ export function PeriodPicker({ period, errors }: Props) {
                     visit({ period: value });
                 }}
             >
-                {OPTIONS.map(([value, label]) => (
+                {options.map(([value, label]) => (
                     <ToggleGroupItem key={value} value={value}>
                         {label}
                     </ToggleGroupItem>

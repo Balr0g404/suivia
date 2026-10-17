@@ -1,5 +1,77 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { BarChart3 } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
+import { PeriodPicker } from '@/components/stats/period-picker';
+import { StatsCards } from '@/components/transit/stats-cards';
+import { TransitChart } from '@/components/transit/stats-chart';
+import { TransitTabs } from '@/components/transit/transit-tabs';
+import { stats } from '@/routes/transit';
+import type { TransitStatsProps } from '@/types/transit';
 
-export default function TransitStats() {
-    return <Head title="Statistiques transit" />;
+const OPTIONS = [
+    ['7', '7 jours'],
+    ['30', '30 jours'],
+    ['90', '90 jours'],
+    ['custom', 'Personnalisée'],
+] as const;
+
+export default function TransitStats({
+    period,
+    summary,
+    series,
+    bands,
+    selected,
+    before_days,
+}: TransitStatsProps) {
+    const errors = usePage().props.errors as Record<string, string>;
+    const keep: Record<string, string> = { before: String(before_days) };
+
+    if (selected !== null) {
+        keep.intervention = String(selected);
+    }
+
+    return (
+        <>
+            <Head title="Statistiques transit" />
+
+            <div className="space-y-6 p-4 md:p-6">
+                <PageHeader
+                    title="Suivi transit"
+                    description="Vos mictions et selles sur la période. Les jours sans événement sont exclus des moyennes."
+                />
+                <TransitTabs />
+
+                <PeriodPicker
+                    period={period}
+                    errors={errors}
+                    url={(query) => stats({ query })}
+                    keep={keep}
+                    options={OPTIONS}
+                />
+
+                {summary.tracked_days === 0 ? (
+                    <EmptyState
+                        icon={BarChart3}
+                        title="Aucun événement sur cette période"
+                        description="Choisissez une autre période, ou notez des mictions et des selles dans le journal."
+                    />
+                ) : (
+                    <>
+                        <StatsCards summary={summary} />
+                        <TransitChart series={series} bands={bands} />
+                    </>
+                )}
+
+                <p className="text-xs text-muted-foreground">
+                    Indicateur de suivi, pas un avis médical ni une preuve de
+                    causalité.
+                </p>
+            </div>
+        </>
+    );
 }
+
+TransitStats.layout = {
+    breadcrumbs: [{ title: 'Statistiques transit', href: stats() }],
+};
