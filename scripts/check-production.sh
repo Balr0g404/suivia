@@ -84,7 +84,6 @@ check_image() {
         in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
     done
     in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
-    in_image 'test -f /app/public/ocr/worker.min.js && test -f /app/public/ocr/fra.traineddata.gz && test -f /app/public/ocr/tesseract-core-simd-lstm.wasm.js' || fail "fichiers OCR auto-hébergés absents de l'image"
     in_image 'ls /app/public/ocr/models/*/det.onnx /app/public/ocr/models/*/rec.onnx /app/public/ocr/models/*/dict.txt /app/public/ocr/ort-*/ort-wasm-simd-threaded.wasm >/dev/null' || fail "modèles ou moteur WebAssembly absents de l'image"
     in_image 'test ! -e /app/.env && test ! -e /app/docs && test ! -e /app/tests && test ! -e /app/node_modules' || fail "fichiers de développement dans l'image"
     in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" -o -name "*.sqlite*" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"

@@ -5,7 +5,6 @@ Rejoue le **vrai** pipeline de lecture (modules de `resources/js/lib/ocr` et `re
 ```sh
 node scripts/ocr-bench/run.mjs                       # les 12 photos, moteur par défaut
 node scripts/ocr-bench/run.mjs --ids 01,03           # seulement certaines photos
-node scripts/ocr-bench/run.mjs --engine tesseract    # moteur de référence (avant remplacement)
 node scripts/ocr-bench/run.mjs --save-items resources/js/lib/fixtures/ocr   # enregistre les éléments OCR
 node scripts/ocr-bench/run.mjs --json /tmp/out.json  # sortie détaillée
 ```

@@ -244,7 +244,7 @@ export function readTable(items: OcrItem[]): TableResult | null {
         .filter(
             (label) =>
                 centreY(label.box) >= top - tokenHeight &&
-                centreY(label.box) <= bottom &&
+                centreY(label.box) <= bottom + tokenHeight * 1.5 &&
                 label.box.x0 < columns[0].x0,
         );
 

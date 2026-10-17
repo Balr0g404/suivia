@@ -1,5 +1,4 @@
 // Runs inside Chromium: the bench calls window.__bench.readPhoto(url) for each photo.
-import { parseNutritionLabels } from '@/lib/nutrition-label';
 
 declare global {
     interface Window {
@@ -16,13 +15,6 @@ window.__bench = {
     async readPhoto(url, engine) {
         const blob = await (await fetch(url)).blob();
         const started = performance.now();
-
-        if (engine === 'tesseract') {
-            const { recognizeLabel } = await import('@/lib/ocr/recognize');
-            const parsed = parseNutritionLabels(await recognizeLabel(blob));
-
-            return { parsed, ms: Math.round(performance.now() - started) };
-        }
 
         if (engine === 'paddle') {
             const { readLabel } = await import('@/lib/ocr/engine/client');

@@ -301,3 +301,92 @@ describe('parseLabelItems', () => {
         expect(parsed.values.salt).toBe(1.2);
     });
 });
+
+describe('numeric repair of misread values', () => {
+    const KCAL = [...header('pour 100 g'), ...row(160, 'Énergie', '73 kcal')];
+
+    it('repairs a lost decimal comma with the calories as a witness', () => {
+        const parsed = parseLabelItems([
+            ...KCAL,
+            ...row(220, 'Matières grasses', '359'),
+            ...row(280, 'Glucides', '939'),
+            ...row(340, 'Protéines', '11 g'),
+        ]);
+
+        expect(parsed.values).toMatchObject({
+            fat: 3.5,
+            carbs: 9.3,
+            protein: 1.1,
+        });
+        expect(parsed.repaired).toEqual(
+            expect.arrayContaining(['fat', 'carbs', 'protein']),
+        );
+    });
+
+    it('reads a leading zero as a decimal', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Matières grasses', '3 g'),
+            ...row(220, 'Dont acides gras saturés', '04 g'),
+            ...row(280, 'Sel', '091 g'),
+        ]);
+
+        expect(parsed.values).toMatchObject({ saturated_fat: 0.4, salt: 0.91 });
+    });
+
+    it('prefers one decimal over two for nutrients other than salt', () => {
+        const parsed = parseLabelItems([
+            ...KCAL,
+            ...row(220, 'Matières grasses', '3,5 g'),
+            ...row(280, 'Dont acides gras saturés', '049'),
+        ]);
+
+        expect(parsed.values.saturated_fat).toBe(0.4);
+    });
+
+    it('does not guess a lost comma without calories to check against', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Glucides', '280 g'),
+            ...row(220, 'Protéines', '1,0 g'),
+            ...row(280, 'Sel', '11 g'),
+        ]);
+
+        expect(parsed.values.carbs).toBeUndefined();
+        expect(parsed.values.salt).toBe(11);
+    });
+
+    it('recovers a unit misread as a trailing 9 when the number is impossible', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Glucides', '289'),
+            ...row(220, 'Sel', '1,1 g'),
+        ]);
+
+        expect(parsed.values.carbs).toBe(28);
+    });
+
+    it('deduces the one macro whose value is unreadable from the calories', () => {
+        const parsed = parseLabelItems([
+            ...KCAL,
+            ...row(220, 'Matières grasses', '3,5 g'),
+            ...row(280, 'Glucides', '9,3 g'),
+            cell('Protéines', 20, 340, 300),
+        ]);
+
+        expect(parsed.values.protein).toBe(1.1);
+        expect(parsed.deduced).toEqual(['protein']);
+    });
+
+    it('never deduces a nutrient printed as "< x"', () => {
+        const parsed = parseLabelItems([
+            ...header('pour 100 g'),
+            ...row(160, 'Énergie', '63 kcal'),
+            ...row(220, 'Matières grasses', '< 0,5 g'),
+            ...row(280, 'Glucides', '0 g'),
+            ...row(340, 'Protéines', '9,1 g'),
+        ]);
+
+        expect(parsed.values.fat).toBeUndefined();
+    });
+});

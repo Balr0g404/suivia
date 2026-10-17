@@ -2,7 +2,6 @@ import { Camera } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { parseNutritionLabels } from '@/lib/nutrition-label';
 import type { ParsedLabel } from '@/lib/nutrition-label';
 
 type Props = {
@@ -12,30 +11,70 @@ type Props = {
     prominent?: boolean;
 };
 
+const STAGES = {
+    load: 'Chargement du lecteur…',
+    detect: 'Détection du tableau…',
+    recognize: 'Lecture du tableau…',
+} as const;
+
+type Progress = { ratio: number; stage: keyof typeof STAGES };
+
 export function LabelScanner({
     onResult,
     label = 'Photographier le tableau',
     prominent = false,
 }: Props) {
     const input = useRef<HTMLInputElement>(null);
-    const [progress, setProgress] = useState<number | null>(null);
+    const controller = useRef<AbortController | null>(null);
+    const [progress, setProgress] = useState<Progress | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const scan = async (file: File) => {
         setError(null);
-        setProgress(0);
+        setProgress({ ratio: 0, stage: 'load' });
+        controller.current = new AbortController();
 
         try {
-            const { recognizeLabel } = await import('@/lib/ocr/recognize');
-            const texts = await recognizeLabel(file, setProgress);
-            const parsed = parseNutritionLabels(texts);
+            const [{ readLabel, OcrError }, { parseLabelItems }] =
+                await Promise.all([
+                    import('@/lib/ocr/engine/client'),
+                    import('@/lib/label-layout'),
+                ]).catch(() => {
+                    throw new Error('code');
+                });
 
-            if (parsed.found.length === 0) {
+            try {
+                const { items } = await readLabel(file, {
+                    signal: controller.current.signal,
+                    onProgress: (ratio, stage) => setProgress({ ratio, stage }),
+                });
+                const parsed = parseLabelItems(items);
+
+                if (parsed.found.length === 0) {
+                    setError(
+                        parsed.warnings.length > 0
+                            ? parsed.warnings.join(' ')
+                            : 'Aucune valeur reconnue. Rapprochez-vous, évitez les reflets, ou saisissez à la main.',
+                    );
+                } else {
+                    onResult(parsed);
+                }
+            } catch (failure) {
+                if (
+                    failure instanceof OcrError &&
+                    failure.code === 'cancelled'
+                ) {
+                    return;
+                }
+
                 setError(
-                    'Aucune valeur reconnue. Rapprochez-vous, évitez les reflets, ou saisissez à la main.',
+                    failure instanceof OcrError && failure.code === 'wasm'
+                        ? 'Ce navigateur ne peut pas lancer la lecture du tableau. Saisissez les valeurs à la main.'
+                        : failure instanceof OcrError &&
+                            failure.code === 'model'
+                          ? 'Le lecteur n’a pas pu être chargé (connexion ?). Réessayez ou saisissez les valeurs à la main.'
+                          : 'La lecture a échoué. Vous pouvez saisir les valeurs à la main.',
                 );
-            } else {
-                onResult(parsed);
             }
         } catch {
             setError(
@@ -43,6 +82,7 @@ export function LabelScanner({
             );
         } finally {
             setProgress(null);
+            controller.current = null;
         }
     };
 
@@ -80,8 +120,19 @@ export function LabelScanner({
                 )}
                 {progress === null
                     ? label
-                    : `Lecture du tableau… ${Math.round(progress * 100)} %`}
+                    : `${STAGES[progress.stage]} ${Math.round(progress.ratio * 100)} %`}
             </Button>
+            {progress !== null && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    data-test="label-cancel"
+                    onClick={() => controller.current?.abort()}
+                >
+                    Annuler
+                </Button>
+            )}
             {error && (
                 <p role="alert" className="text-sm text-destructive">
                     {error}

@@ -58,12 +58,13 @@ type FormData = {
     confirm_duplicate: boolean;
 } & Record<NutrientColumn, string>;
 
-type ScanMark = 'scanned' | 'repaired' | 'deduced';
+type ScanMark = 'scanned' | 'repaired' | 'deduced' | 'converted';
 
 const SCAN_MARK: Record<ScanMark, string> = {
     scanned: 'lu par scan, à vérifier',
     repaired: 'corrigé automatiquement (virgule), à vérifier',
     deduced: 'déduit des calories, à vérifier',
+    converted: 'converti depuis la portion, à vérifier',
 };
 
 function marksOf(parsed: ParsedLabel): Map<LabelKey, ScanMark> {
@@ -72,11 +73,20 @@ function marksOf(parsed: ParsedLabel): Map<LabelKey, ScanMark> {
             key,
             parsed.deduced.includes(key)
                 ? 'deduced'
-                : parsed.repaired.includes(key)
-                  ? 'repaired'
-                  : 'scanned',
+                : parsed.converted.includes(key)
+                  ? 'converted'
+                  : parsed.repaired.includes(key)
+                    ? 'repaired'
+                    : 'scanned',
         ]),
     );
+}
+
+/** What to tell the user about a scan: the analysis' warnings, else the doubt about the basis. */
+function notesOf(parsed: ParsedLabel): string[] {
+    const note = basisNote(parsed);
+
+    return parsed.warnings.length > 0 ? parsed.warnings : note ? [note] : [];
 }
 
 const text = (value: number | string | null | undefined) =>
@@ -138,8 +148,8 @@ function FoodFields({
     scan = null,
     onSaved,
 }: Props) {
-    const [scanNote, setScanNote] = useState<string | null>(
-        scan ? basisNote(scan) : null,
+    const [scanNotes, setScanNotes] = useState<string[]>(() =>
+        scan ? notesOf(scan) : [],
     );
     const form = useForm<FormData>(initialData(food, initial));
     const [scanned, setScanned] = useState<Map<LabelKey, ScanMark>>(() =>
@@ -158,7 +168,7 @@ function FoodFields({
         }
         form.setData('source', 'scan');
         setScanned(marksOf(parsed));
-        setScanNote(basisNote(parsed));
+        setScanNotes(notesOf(parsed));
     };
 
     const edit = (column: NutrientColumn, value: string) => {
@@ -178,10 +188,7 @@ function FoodFields({
             numbers[key] = Number(form.data[column]);
         }
     }
-    const warnings = [
-        ...(scanNote ? [scanNote] : []),
-        ...checkNutritionConsistency(numbers),
-    ];
+    const warnings = [...scanNotes, ...checkNutritionConsistency(numbers)];
 
     const submit = (confirmDuplicate: boolean) => {
         form.transform((data) => ({

@@ -34,29 +34,8 @@ export const NUTRIENTS: NutrientKey[] = [
     'salt',
 ];
 
-/**
- * Order matters: a line is attributed to the first nutrient whose pattern matches. Patterns work on
- * accent-free lower-case text and tolerate a cut-off first letter ("nergie", "lucides", "rotéines").
- */
-const LINES: [NutrientKey, RegExp][] = [
-    ['saturated_fat', /satur|acides?\s+gras/],
-    ['sugars', /sucres?|sugars?/],
-    ['fiber', /fibres?|fiber/],
-    ['fat', /\bgrasses?\b|lipides?|\bfat\b/],
-    ['carbs', /ucides?|carbohydrates?/],
-    ['protein', /roteines?|\bprotein/],
-    ['salt', /\bsel\b|\bsalt\b|^\W{0,3}el\b/],
-];
-
 /** A possible reading of one printed number, with how far it is from what the OCR literally gave. */
 export type Candidate = { value: number; cost: number; repaired: boolean };
-
-const TOKEN =
-    /(<\s*)?(?<![A-Za-z0-9])([0-9OoIl|][0-9OoIl|.,]*)\s*(mg|g|kj|kcal|kd)?(?![A-Za-z0-9])/gi;
-
-function unaccent(text: string): string {
-    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
 
 function digitsOf(raw: string): string {
     return raw
@@ -133,86 +112,6 @@ export interface Reading {
     candidates: Partial<Record<NutrientKey, Candidate[]>>;
 }
 
-function detectBasis(text: string): {
-    basis: ParsedLabel['basis'];
-    portionFirst: boolean;
-} {
-    const per100 = text.search(/100\s*(g|ml)\b/i);
-    const portion = text.search(/portion|serving|par\s+\d+\s*(g|ml)\b/i);
-
-    if (per100 >= 0) {
-        return {
-            basis: '100g',
-            portionFirst: portion >= 0 && portion < per100,
-        };
-    }
-
-    return { basis: portion >= 0 ? 'portion' : 'unknown', portionFirst: false };
-}
-
-function energyOf(text: string, portionFirst: boolean): number | undefined {
-    const kcal = [
-        ...text.matchAll(/(\d+(?:[.,]\d+)?)\s*k[ce][a-z1]{1,3}\b/gi),
-    ].map((match) => Number(match[1].replace(',', '.')));
-    const index = portionFirst && kcal.length > 1 ? 1 : 0;
-
-    if (kcal[index] !== undefined) {
-        return kcal[index] <= 900 ? Math.round(kcal[index]) : undefined;
-    }
-
-    const kj = [
-        ...text.matchAll(/(\d{1,3}(?:[\s\u00a0]?\d{3})*|\d+)\s*k[jJdD]\b/g),
-    ].map((match) => Number(match[1].replace(/[\s\u00a0]/g, '')));
-    const value = kj[portionFirst && kj.length > 1 ? 1 : 0];
-
-    return value === undefined ? undefined : Math.round(value / 4.184);
-}
-
-function read(text: string): Reading {
-    const { basis, portionFirst } = detectBasis(text);
-    const kcal = energyOf(text, portionFirst);
-    const candidates: Reading['candidates'] = {};
-    const seen = new Set<NutrientKey>();
-
-    for (const raw of text.split(/\r?\n/)) {
-        const line = unaccent(raw).toLowerCase();
-        const key = LINES.find(([, pattern]) => pattern.test(line))?.[0];
-
-        if (key === undefined || candidates[key] !== undefined) continue;
-        seen.add(key);
-
-        const numbers = [...unaccent(raw).matchAll(TOKEN)]
-            .map((match) => ({
-                lessThan: Boolean(match[1]),
-                raw: match[2],
-                unit: (match[3] ?? '').toLowerCase(),
-            }))
-            .filter(
-                (number) =>
-                    /\d/.test(number.raw) &&
-                    !['kj', 'kd', 'kcal'].includes(number.unit),
-            );
-        const chosen = numbers[portionFirst && numbers.length > 1 ? 1 : 0];
-
-        if (chosen === undefined || chosen.lessThan) continue;
-
-        const options = candidatesOf(
-            key,
-            chosen.raw,
-            chosen.unit,
-            kcal !== undefined,
-        ).map((candidate) =>
-            chosen.unit === 'mg'
-                ? { ...candidate, value: candidate.value / 1000 }
-                : candidate,
-        );
-
-        if (options.length > 0) candidates[key] = options;
-    }
-
-    return { kcal, seen, basis, candidates };
-}
-
 /** Penalty for a combination of values that cannot all be true. */
 function inconsistency(
     values: Partial<Record<NutrientKey, number>>,
@@ -249,16 +148,6 @@ function inconsistency(
     }
 
     return penalty;
-}
-
-/**
- * Reads one or several OCR passes of the same label. Each pass offers possible readings per nutrient;
- * the best combination wins: readings agreed by several passes are favoured, repairs are paid for, and
- * a combination that contradicts itself (sugars above carbohydrates, macros that do not add up to the
- * calories) is rejected.
- */
-export function parseNutritionLabels(texts: string[]): ParsedLabel {
-    return solveReadings(texts.map(read));
 }
 
 /** Picks the best consistent combination among the candidate readings of one or several passes. */
@@ -399,10 +288,6 @@ export function solveReadings(readings: Reading[]): ParsedLabel {
         warnings: [],
         basis,
     };
-}
-
-export function parseNutritionLabel(text: string): ParsedLabel {
-    return parseNutritionLabels([text]);
 }
 
 /** French warnings about values that cannot all be right; never blocking. */
