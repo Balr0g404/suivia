@@ -84,4 +84,135 @@ class StatsQuery
             'avg_budget' => $withBudget === [] ? null : round(array_sum(array_column($withBudget, 'budget')) / count($withBudget), 1),
         ];
     }
+
+    /**
+     * @return array{entries_count: int, protein: array<string, mixed>, carbs: array<string, mixed>, fat: array<string, mixed>}
+     */
+    public function macros(User $user, StatsPeriod $period): array
+    {
+        $select = ['COUNT(*) AS entries_count'];
+        foreach (['protein', 'carbs', 'fat'] as $macro) {
+            $column = "{$macro}_per_100g";
+            $select[] = "COUNT({$column}) AS {$macro}_counted";
+            $select[] = "SUM(ROUND(quantity_g * {$column} / 100, 2)) AS {$macro}_total";
+            $select[] = "COUNT(DISTINCT date) FILTER (WHERE {$column} IS NOT NULL) AS {$macro}_days";
+        }
+
+        $row = DB::selectOne(
+            'SELECT '.implode(', ', $select).' FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date',
+            [$user->id, $period->from->toDateString(), $period->to->toDateString()],
+        );
+
+        $entries = (int) $row->entries_count;
+        $result = ['entries_count' => $entries];
+
+        foreach (['protein', 'carbs', 'fat'] as $macro) {
+            $counted = (int) $row->{"{$macro}_counted"};
+            $days = (int) $row->{"{$macro}_days"};
+            $total = $counted === 0 ? null : round((float) $row->{"{$macro}_total"}, 1);
+
+            $result[$macro] = [
+                'total' => $total,
+                'counted' => $counted,
+                'partial' => $counted > 0 && $counted < $entries,
+                'days_with_macro' => $days,
+                'avg_per_day' => $total === null || $days === 0 ? null : round($total / $days, 1),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{by_kcal: list<array<string, mixed>>, by_frequency: list<array<string, mixed>>, by_density: list<array<string, mixed>>}
+     */
+    public function foods(User $user, StatsPeriod $period): array
+    {
+        $rows = DB::select(
+            'SELECT LOWER(name) AS key, MODE() WITHIN GROUP (ORDER BY name) AS name, COUNT(*) AS occurrences,
+                    SUM(quantity_g) AS total_g, SUM('.self::KCAL.') AS total_kcal
+             FROM food_entries
+             WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
+             GROUP BY LOWER(name)',
+            [$user->id, $period->from->toDateString(), $period->to->toDateString()],
+        );
+
+        $foods = array_map(fn (\stdClass $row) => [
+            'name' => (string) $row->name,
+            'occurrences' => (int) $row->occurrences,
+            'total_g' => round((float) $row->total_g, 2),
+            'total_kcal' => round((float) $row->total_kcal, 2),
+            'density' => (float) $row->total_g > 0 ? round((float) $row->total_kcal / (float) $row->total_g * 100, 1) : 0.0,
+        ], $rows);
+
+        $rank = function (callable $compare) use ($foods): array {
+            $sorted = $foods;
+            usort($sorted, fn (array $a, array $b) => $compare($a, $b) ?: strcmp($a['name'], $b['name']));
+
+            return array_slice($sorted, 0, 10);
+        };
+
+        return [
+            'by_kcal' => $rank(fn (array $a, array $b) => $b['total_kcal'] <=> $a['total_kcal']),
+            'by_frequency' => $rank(fn (array $a, array $b) => ($b['occurrences'] <=> $a['occurrences']) ?: ($b['total_kcal'] <=> $a['total_kcal'])),
+            'by_density' => $rank(fn (array $a, array $b) => $b['density'] <=> $a['density']),
+        ];
+    }
+
+    /**
+     * @return array{labels: list<array<string, mixed>>, days: list<array<string, mixed>>}
+     */
+    public function meals(User $user, StatsPeriod $period, int $trackedDays): array
+    {
+        $bindings = [$user->id, $period->from->toDateString(), $period->to->toDateString()];
+
+        $labels = array_map(fn (\stdClass $row) => [
+            'label' => $row->label === null ? null : (string) $row->label,
+            'total_kcal' => round((float) $row->total_kcal, 2),
+            'entries' => (int) $row->entries,
+            'days' => (int) $row->days,
+            'avg_per_tracked_day' => $trackedDays === 0 ? null : round((float) $row->total_kcal / $trackedDays, 1),
+        ], DB::select(
+            'SELECT label, SUM('.self::KCAL.') AS total_kcal, COUNT(*) AS entries, COUNT(DISTINCT date) AS days
+             FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
+             GROUP BY label
+             ORDER BY (label IS NULL), SUM('.self::KCAL.') DESC, label',
+            $bindings,
+        ));
+
+        $days = array_map(fn (\stdClass $row) => [
+            'date' => (string) $row->day,
+            'label' => $row->label === null ? null : (string) $row->label,
+            'kcal' => round((float) $row->kcal, 2),
+        ], DB::select(
+            'SELECT date AS day, label, SUM('.self::KCAL.') AS kcal
+             FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
+             GROUP BY date, label
+             ORDER BY date, (label IS NULL), label',
+            $bindings,
+        ));
+
+        return ['labels' => array_values($labels), 'days' => array_values($days)];
+    }
+
+    /**
+     * @return list<array{month: string, total_kcal: float, tracked_days: int, avg_per_tracked_day: float}>
+     */
+    public function months(User $user, StatsPeriod $period): array
+    {
+        $rows = DB::select(
+            'SELECT TO_CHAR(date_trunc(\'month\', date), \'YYYY-MM\') AS month,
+                    SUM('.self::KCAL.') AS total_kcal, COUNT(DISTINCT date) AS tracked_days
+             FROM food_entries WHERE user_id = ? AND date BETWEEN ?::date AND ?::date
+             GROUP BY 1 ORDER BY 1',
+            [$user->id, $period->from->toDateString(), $period->to->toDateString()],
+        );
+
+        return array_values(array_map(fn (\stdClass $row) => [
+            'month' => (string) $row->month,
+            'total_kcal' => round((float) $row->total_kcal, 2),
+            'tracked_days' => (int) $row->tracked_days,
+            'avg_per_tracked_day' => round((float) $row->total_kcal / max(1, (int) $row->tracked_days), 1),
+        ], $rows));
+    }
 }
