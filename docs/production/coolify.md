@@ -118,6 +118,10 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 - **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer le volume `postgres-data` depuis Coolify : **il n'existe aucune sauvegarde** (choix assumé, VPS à stockage réduit). En cas de besoin ponctuel : `pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /tmp/mydiet.dump` dans le terminal du service `postgres`, puis copie hors du VPS. L'historique du tableur reste réimportable.
 - **Secours** : logs du service (stderr JSON/Laravel), `/up` (503 si la base ne répond pas), terminal `app` pour `php artisan`, terminal `postgres` pour `psql`.
 
+## 8 bis. Avant de déployer la fonction « scan et repas »
+
+Elle ajoute trois migrations (repas fixes, nutriments élargis et marque/code-barres, objectifs) exécutées automatiquement au démarrage. Aucune donnée n'est supprimée (testé sur 2 400 entrées synthétiques) et le libellé d'origine des entrées est conservé, mais **il n'y a pas de sauvegarde automatique** : faites un `pg_dump` manuel (section 8) avant ce déploiement. Les entrées existantes sont rangées dans les cinq repas d'après leur libellé (« Déjeuner », « Goûter »… ; tout le reste dans « Autre »).
+
 ## 9. Limites connues
 
 - Aucune sauvegarde automatique : la perte du volume `postgres-data` ou du VPS fait perdre les saisies postérieures à l'import du tableur.
