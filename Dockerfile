@@ -27,7 +27,8 @@ COPY public public
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 COPY package.json package-lock.json vite.config.ts tsconfig.json components.json ./
-COPY scripts/copy-ocr-assets.mjs scripts/copy-ocr-assets.mjs
+COPY scripts/copy-ocr-assets.mjs scripts/fetch-ocr-models.mjs scripts/ocr-models.json scripts/
+COPY scripts/lib/fetch-models.mjs scripts/lib/fetch-models.mjs
 COPY resources resources
 RUN npm ci && npm run build \
     && rm -rf node_modules

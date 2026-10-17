@@ -85,6 +85,7 @@ check_image() {
     done
     in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
     in_image 'test -f /app/public/ocr/worker.min.js && test -f /app/public/ocr/fra.traineddata.gz && test -f /app/public/ocr/tesseract-core-simd-lstm.wasm.js' || fail "fichiers OCR auto-hébergés absents de l'image"
+    in_image 'ls /app/public/ocr/models/*/det.onnx /app/public/ocr/models/*/rec.onnx /app/public/ocr/models/*/dict.txt /app/public/ocr/ort-*/ort-wasm-simd-threaded.wasm >/dev/null' || fail "modèles ou moteur WebAssembly absents de l'image"
     in_image 'test ! -e /app/.env && test ! -e /app/docs && test ! -e /app/tests && test ! -e /app/node_modules' || fail "fichiers de développement dans l'image"
     in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" -o -name "*.sqlite*" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"
     in_image '! command -v node && ! command -v npm && ! command -v composer && ! command -v git' || fail "Node, Composer ou Git dans le runtime"
@@ -113,6 +114,10 @@ check_stack() {
     dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
     wait_code /up 200 30 || fail "/up ne répond pas 200"
     wait_code /login 200 10 || fail "/login ne répond pas 200"
+    ocr_dir="$(python3 -c "import json; print(json.load(open('scripts/ocr-models.json'))['directory'])")"
+    ort_version="$(python3 -c "import json; print(json.load(open('package.json'))['dependencies']['onnxruntime-web'])")"
+    curl -sI "http://127.0.0.1:$PORT/ocr/models/$ocr_dir/det.onnx" | grep -qi '^cache-control: public, max-age=31536000, immutable' || fail "modèle OCR sans cache long"
+    curl -sI "http://127.0.0.1:$PORT/ocr/ort-$ort_version/ort-wasm-simd-threaded.wasm" | grep -qi '^content-type: application/wasm' || fail "le .wasm n'est pas servi en application/wasm"
     psql_db "select count(*) from migrations" | grep -qE '^[1-9]' || fail "migrations non appliquées"
     psql_db "create table check_marker (v text); insert into check_marker values ('synthetique')" >/dev/null
     dc down >/dev/null 2>&1 || fail "arrêt de la stack"

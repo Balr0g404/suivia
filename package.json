@@ -3,15 +3,16 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "npm run ocr:assets && vp build",
+        "build": "npm run ocr:models && npm run ocr:assets && vp build",
         "build:ssr": "vp build && vp build --ssr",
-        "dev": "npm run ocr:assets && vp dev",
+        "dev": "npm run ocr:models && npm run ocr:assets && vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
         "types:check": "tsc --noEmit",
         "check:contrast": "node scripts/check-contrast.mjs",
         "ocr:assets": "node scripts/copy-ocr-assets.mjs",
-        "test:js": "vp test run"
+        "test:js": "vp test run",
+        "ocr:models": "node scripts/fetch-ocr-models.mjs"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
@@ -44,6 +45,7 @@
         "input-otp": "^1.4.2",
         "laravel-vite-plugin": "^3.0.0",
         "lucide-react": "^0.475.0",
+        "onnxruntime-web": "1.22.0",
         "react": "^19.2.0",
         "react-day-picker": "^9.14.0",
         "react-dom": "^19.2.0",

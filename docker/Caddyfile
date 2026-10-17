@@ -7,5 +7,8 @@
     root * /app/public
     encode zstd gzip
     header -Server
+    # Fingerprinted / versioned OCR files never change: let phones keep them for good.
+    @ocrImmutable path_regexp ^/ocr/(models/v[0-9a-f]+|ort-[0-9.]+)/
+    header @ocrImmutable Cache-Control "public, max-age=31536000, immutable"
     php_server
 }

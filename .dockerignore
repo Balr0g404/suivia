@@ -9,6 +9,12 @@ docs
 tests
 scripts/*
 !scripts/copy-ocr-assets.mjs
+!scripts/fetch-ocr-models.mjs
+!scripts/ocr-models.json
+!scripts/lib
+scripts/lib/*
+!scripts/lib/fetch-models.mjs
+public/ocr
 node_modules
 vendor
 public/build
