@@ -10,6 +10,7 @@ use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
+use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -51,6 +52,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('stats', [StatsController::class, 'index'])
         ->middleware('throttle:120,1')->name('stats.index');
+
+    Route::get('weight', [WeightController::class, 'index'])
+        ->middleware('throttle:120,1')->name('weight.index');
+    Route::post('weight', [WeightController::class, 'store'])
+        ->middleware('throttle:60,1')->name('weight.store');
+    Route::delete('weight/{entry}', [WeightController::class, 'destroy'])
+        ->whereNumber('entry')->middleware('throttle:60,1')->name('weight.destroy');
 
     Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
     Route::get('foods/search', [FoodController::class, 'search'])
