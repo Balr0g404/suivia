@@ -5,9 +5,16 @@ type Props = {
     label: string;
     value: string;
     hint?: string;
+    hintTone?: 'warning' | 'muted';
 };
 
-export function StatCard({ icon: Icon, label, value, hint }: Props) {
+export function StatCard({
+    icon: Icon,
+    label,
+    value,
+    hint,
+    hintTone = 'warning',
+}: Props) {
     return (
         <div className="rounded-xl border bg-card p-3 shadow-soft">
             <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -18,7 +25,10 @@ export function StatCard({ icon: Icon, label, value, hint }: Props) {
                 {value}
             </dd>
             {hint && (
-                <p className="text-xs text-budget-near" role="note">
+                <p
+                    className={`text-xs ${hintTone === 'warning' ? 'text-budget-near' : 'text-muted-foreground'}`}
+                    role="note"
+                >
                     {hint}
                 </p>
             )}

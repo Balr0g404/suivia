@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Apple,
+    ChartColumn,
     Droplets,
     LogOut,
     Menu,
@@ -26,6 +27,7 @@ import { index as adminUsersIndex } from '@/routes/admin/users';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
+import { index as statsIndex } from '@/routes/stats';
 import { edit as editProfile } from '@/routes/profile';
 import { show as transitShow } from '@/routes/transit';
 import type { Auth } from '@/types';
@@ -56,6 +58,7 @@ export function MobileTabBar() {
     const menuItems = [
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
         { title: 'Budget', href: budgetIndex(), icon: Target },
+        { title: 'Statistiques', href: statsIndex(), icon: ChartColumn },
         { title: 'Paramètres', href: editProfile(), icon: Settings },
         ...(auth.user.is_admin
             ? [

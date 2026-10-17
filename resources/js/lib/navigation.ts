@@ -1,5 +1,6 @@
 import {
     Apple,
+    ChartColumn,
     Droplets,
     NotebookPen,
     Sun,
@@ -11,6 +12,7 @@ import { index as adminUsersIndex } from '@/routes/admin/users';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
+import { index as statsIndex } from '@/routes/stats';
 import { show as transitShow } from '@/routes/transit';
 import type { NavGroup } from '@/types';
 
@@ -26,6 +28,11 @@ export function navGroups(isAdmin: boolean): NavGroup[] {
                 { title: 'Journal', href: journalShow(), icon: NotebookPen },
                 { title: 'Aliments', href: foodsIndex(), icon: Apple },
                 { title: 'Budget', href: budgetIndex(), icon: Target },
+                {
+                    title: 'Statistiques',
+                    href: statsIndex(),
+                    icon: ChartColumn,
+                },
             ],
         },
         {
