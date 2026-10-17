@@ -3,6 +3,7 @@ import { BarChart3 } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { PeriodPicker } from '@/components/stats/period-picker';
+import { ComparisonCard } from '@/components/transit/comparison-card';
 import { StatsCards } from '@/components/transit/stats-cards';
 import { TransitChart } from '@/components/transit/stats-chart';
 import { TransitTabs } from '@/components/transit/transit-tabs';
@@ -21,8 +22,10 @@ export default function TransitStats({
     summary,
     series,
     bands,
+    interventions,
     selected,
     before_days,
+    comparison,
 }: TransitStatsProps) {
     const errors = usePage().props.errors as Record<string, string>;
     const keep: Record<string, string> = { before: String(before_days) };
@@ -62,6 +65,14 @@ export default function TransitStats({
                         <TransitChart series={series} bands={bands} />
                     </>
                 )}
+
+                <ComparisonCard
+                    interventions={interventions}
+                    selected={selected}
+                    beforeDays={before_days}
+                    comparison={comparison}
+                    period={period}
+                />
 
                 <p className="text-xs text-muted-foreground">
                     Indicateur de suivi, pas un avis médical ni une preuve de
