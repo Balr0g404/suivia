@@ -20,3 +20,4 @@ node scripts/ocr-bench/run.mjs --json /tmp/out.json  # sortie détaillée
 | Date       | Pipeline                                      | Justes    | Fausses   | Manquantes | Temps moyen |
 | ---------- | --------------------------------------------- | --------- | --------- | ---------- | ----------- |
 | 2026-10-18 | Tesseract + analyse de texte (état de départ) | 15 (18 %) | 13 (16 %) | 57         | 4,4 s       |
+| 2026-10-18 | PaddleOCR (détection 2560 px) + ancien analyseur de texte, rappel des nombres 94 % | 40 (48 %) | 14 (17 %) | 30 | 2,8 s |

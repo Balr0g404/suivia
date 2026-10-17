@@ -64,7 +64,10 @@ function chromePath() {
 
 const work = mkdtempSync(join(tmpdir(), 'ocr-bench-'));
 const bundle = await rolldown({
-    input: join(root, 'scripts/ocr-bench/page.ts'),
+    input: {
+        page: join(root, 'scripts/ocr-bench/page.ts'),
+        worker: join(root, 'resources/js/lib/ocr/engine/worker.ts'),
+    },
     resolve: { alias: { '@': join(root, 'resources/js') } },
     platform: 'browser',
     logLevel: 'silent',
@@ -72,7 +75,7 @@ const bundle = await rolldown({
 await bundle.write({
     dir: join(work, 'bundle'),
     format: 'esm',
-    entryFileNames: 'page.js',
+    entryFileNames: '[name].js',
     chunkFileNames: '[name].js',
 });
 
@@ -184,6 +187,8 @@ const photos = readdirSync(photosDir)
     .sort()
     .filter((id) => ids.length === 0 || ids.includes(id));
 const scores = [];
+let recallHit = 0;
+let recallTotal = 0;
 const out = {};
 let totalMs = 0;
 for (const id of photos) {
@@ -212,6 +217,22 @@ for (const id of photos) {
         );
     }
     if (!truth[id]) continue;
+    if (items) {
+        const numbers = new Set(
+            [
+                ...items
+                    .map((item) => item.text)
+                    .join('\n')
+                    .replace(/,/g, '.')
+                    .matchAll(/\d+(?:\.\d+)?/g),
+            ].map((m) => Number(m[0])),
+        );
+        for (const [key, value] of Object.entries(truth[id])) {
+            if (key !== 'kcal' && value === 0) continue;
+            recallTotal++;
+            if (numbers.has(value)) recallHit++;
+        }
+    }
     const score = scoreLabel(parsed, truth[id]);
     scores.push(score);
     const bits = [
@@ -229,6 +250,10 @@ const total = summarize(scores);
 console.log(
     `\nTOTAL vérité=${total.total} justes=${total.right} (${total.rightPct} %) fausses=${total.wrong} (${total.wrongPct} %) manquantes=${total.missing} · moyenne ${photos.length ? Math.round(totalMs / photos.length) : 0} ms/photo`,
 );
+if (recallTotal)
+    console.log(
+        `Rappel des nombres : ${recallHit}/${recallTotal} (${Math.round((100 * recallHit) / recallTotal)} %)`,
+    );
 if (issues.length)
     console.log('Problèmes console :', JSON.stringify(issues.slice(0, 5)));
 if (jsonOut)

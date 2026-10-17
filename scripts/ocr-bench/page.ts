@@ -24,6 +24,27 @@ window.__bench = {
             return { parsed, ms: Math.round(performance.now() - started) };
         }
 
+        if (engine === 'paddle') {
+            const { readLabel } = await import('@/lib/ocr/engine/client');
+            const { orderIntoLines } =
+                await import('@/lib/ocr/engine/reading-order');
+            const { items } = await readLabel(blob, {
+                keepAlive: true,
+                createWorker: () =>
+                    new Worker('/bundle/worker.js', { type: 'module' }),
+            });
+            const text = orderIntoLines(items)
+                .map((line) => line.map((item) => item.text).join('  '))
+                .join('\n');
+            const parsed = parseNutritionLabels([text]);
+
+            return {
+                parsed,
+                items,
+                ms: Math.round(performance.now() - started),
+            };
+        }
+
         throw new Error(`Unknown engine "${engine}"`);
     },
 };
