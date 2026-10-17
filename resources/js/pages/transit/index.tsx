@@ -73,55 +73,42 @@ export default function TransitIndex({
         <>
             <Head title="Suivi transit" />
 
-            <div className="space-y-6 p-4 pb-32 md:p-6 md:pb-28">
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
                 <PageHeader
                     title="Suivi transit"
                     description="Mictions et selles de la journée."
-                    actions={
-                        <>
-                            <NightSettingsDialog night={night} />
-                            <DateNav
-                                date={date}
-                                prevDate={prevDate}
-                                nextDate={nextDate}
-                                today={today}
-                                hrefFor={show}
-                            />
-                        </>
-                    }
                 />
                 <TransitTabs />
-
-                <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
-                    <div className="lg:sticky lg:top-6">
-                        <DaySummary summary={summary} />
-                    </div>
-                    <div aria-busy={navigating}>
-                        {navigating ? (
-                            <ListSkeleton />
-                        ) : (
-                            <EventTimeline events={events} onEdit={onEdit} />
-                        )}
-                    </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <DateNav
+                        date={date}
+                        prevDate={prevDate}
+                        nextDate={nextDate}
+                        today={today}
+                        hrefFor={show}
+                    />
+                    <NightSettingsDialog night={night} />
                 </div>
-            </div>
-
-            <div className="fixed inset-x-0 bottom-16 z-20 flex gap-3 border-t bg-background/95 p-3 backdrop-blur md:bottom-0 md:left-auto md:border-0 md:bg-transparent md:p-6 md:backdrop-blur-none">
-                <Button
-                    size="lg"
-                    className="flex-1 shadow-lg md:flex-none"
-                    onClick={() => onAdd('void')}
-                >
-                    <Plus /> <Droplets /> Miction
-                </Button>
-                <Button
-                    size="lg"
-                    variant="secondary"
-                    className="flex-1 shadow-lg md:flex-none"
-                    onClick={() => onAdd('stool')}
-                >
-                    <Plus /> Selle
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                    <Button className="min-h-11" onClick={() => onAdd('void')}>
+                        <Plus /> <Droplets /> Miction
+                    </Button>
+                    <Button
+                        className="min-h-11"
+                        variant="secondary"
+                        onClick={() => onAdd('stool')}
+                    >
+                        <Plus /> Selle
+                    </Button>
+                </div>
+                <DaySummary summary={summary} />
+                <div aria-busy={navigating}>
+                    {navigating ? (
+                        <ListSkeleton />
+                    ) : (
+                        <EventTimeline events={events} onEdit={onEdit} />
+                    )}
+                </div>
             </div>
 
             <EventForm

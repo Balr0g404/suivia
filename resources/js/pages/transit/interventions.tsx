@@ -34,7 +34,7 @@ export default function TransitInterventions({ today, interventions }: Props) {
         <>
             <Head title="Interventions" />
 
-            <div className="space-y-6 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
                 <PageHeader
                     title="Suivi transit"
                     description="Interventions datées (probiotique, traitement, neurostimulation…) à comparer dans les statistiques."
@@ -57,7 +57,7 @@ export default function TransitInterventions({ today, interventions }: Props) {
                         {interventions.map((item) => (
                             <li key={item.id} className="space-y-2 p-4">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <p className="font-heading font-bold">
+                                    <p className="font-heading font-bold [overflow-wrap:anywhere]">
                                         {item.name}
                                     </p>
                                     <Badge variant="outline">
@@ -80,7 +80,7 @@ export default function TransitInterventions({ today, interventions }: Props) {
                                         : ' — sans date de fin'}
                                 </p>
                                 {item.notes && (
-                                    <p className="text-sm break-words whitespace-pre-wrap">
+                                    <p className="text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">
                                         {item.notes}
                                     </p>
                                 )}

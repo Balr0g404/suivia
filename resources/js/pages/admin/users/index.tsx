@@ -4,6 +4,7 @@ import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import { CreateUserDialog } from '@/components/admin/create-user-dialog';
 import { ResetPasswordDialog } from '@/components/admin/reset-password-dialog';
+import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,11 +32,11 @@ export default function AdminUsers({ users, passwordRules }: Props) {
         <>
             <Head title="Utilisateurs" />
 
-            <div className="mx-auto w-full max-w-4xl space-y-6 p-4">
-                <div className="flex items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Utilisateurs</h1>
-                    <CreateUserDialog passwordRules={passwordRules} />
-                </div>
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
+                <PageHeader
+                    title="Utilisateurs"
+                    actions={<CreateUserDialog passwordRules={passwordRules} />}
+                />
 
                 {errors.user && (
                     <p
@@ -54,7 +55,7 @@ export default function AdminUsers({ users, passwordRules }: Props) {
                         >
                             <div className="min-w-0 flex-1">
                                 <p className="flex flex-wrap items-center gap-2 font-medium">
-                                    <span className="truncate">
+                                    <span className="[overflow-wrap:anywhere]">
                                         {user.name}
                                     </span>
                                     {user.is_self && (
@@ -74,7 +75,7 @@ export default function AdminUsers({ users, passwordRules }: Props) {
                                         </Badge>
                                     )}
                                 </p>
-                                <p className="truncate text-sm text-muted-foreground">
+                                <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">
                                     {user.email}
                                 </p>
                             </div>
@@ -84,6 +85,7 @@ export default function AdminUsers({ users, passwordRules }: Props) {
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            className="size-11 shrink-0"
                                             aria-label={`Actions pour ${user.name}`}
                                         >
                                             <MoreVertical />

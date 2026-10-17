@@ -30,8 +30,8 @@ export default function WeightIndex({
                     description="Vos pesées, leur évolution et votre indice de masse corporelle."
                 />
 
-                <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
-                    <div className="space-y-4">
+                <div className="grid gap-6 xl:grid-cols-[minmax(16rem,18rem)_minmax(0,1fr)] xl:items-start xl:gap-8">
+                    <div className="min-w-0 space-y-4">
                         <WeightForm today={today} />
                         <BmiCard bmi={bmi} heightCm={height_cm} />
                         <GoalCard
@@ -41,7 +41,7 @@ export default function WeightIndex({
                         />
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6">
                         <WeightPeriodPicker period={period} />
                         <WeightSummary summary={summary} latest={latest} />
                         <WeightChart
