@@ -1,15 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    Apple,
-    BookOpen,
-    Droplets,
-    FolderGit2,
-    LayoutGrid,
-    NotebookPen,
-    UserCog,
-} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -21,45 +11,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { navGroups } from '@/lib/navigation';
 import { dashboard } from '@/routes';
-import { index as adminUsersIndex } from '@/routes/admin/users';
-import { index as foodsIndex } from '@/routes/foods';
-import { show as journalShow } from '@/routes/journal';
-import { show as transitShow } from '@/routes/transit';
-import type { Auth, NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    { title: 'Journal', href: journalShow(), icon: NotebookPen },
-    { title: 'Aliments', href: foodsIndex(), icon: Apple },
-    { title: 'Suivi transit', href: transitShow(), icon: Droplets },
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+import type { Auth } from '@/types';
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
-    const navItems: NavItem[] = auth.user.is_admin
-        ? [
-              ...mainNavItems,
-              { title: 'Utilisateurs', href: adminUsersIndex(), icon: UserCog },
-          ]
-        : mainNavItems;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -76,11 +33,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={navItems} />
+                <NavMain groups={navGroups(auth.user.is_admin)} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
