@@ -1,0 +1,18 @@
+{
+    "rows": ["kcal:63kcal", "protein:9,1g"],
+    "cols": [
+        {
+            "basis": {
+                "kind": "100",
+                "unit": "g",
+                "size": null
+            },
+            "headerText": "pour 100 g",
+            "x0": 400,
+            "x1": 510,
+            "sample": "63kcal@175 9,1g@235"
+        }
+    ],
+    "w": [],
+    "c": ["protein"]
+}

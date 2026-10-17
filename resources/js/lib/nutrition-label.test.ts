@@ -177,6 +177,8 @@ Salt 1.1 g`;
             found: [],
             repaired: [],
             deduced: [],
+            converted: [],
+            warnings: [],
             basis: 'unknown',
         });
     });

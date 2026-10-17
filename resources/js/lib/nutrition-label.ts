@@ -15,10 +15,16 @@ export type ParsedLabel = {
     repaired: LabelKey[];
     /** Values worked out from the calories because their line was printed but unreadable. */
     deduced: LabelKey[];
+    /** Values converted from a per-portion column to per 100 g. */
+    converted: LabelKey[];
+    /** Reasons for caution (several 100 columns, per 100 ml...), shown with the result. */
+    warnings: string[];
+    /** Where the table is on the photo (pixels), when the layout analysis found it. */
+    table?: { x0: number; y0: number; x1: number; y1: number };
     basis: '100g' | 'portion' | 'unknown';
 };
 
-const NUTRIENTS: NutrientKey[] = [
+export const NUTRIENTS: NutrientKey[] = [
     'protein',
     'carbs',
     'sugars',
@@ -43,7 +49,7 @@ const LINES: [NutrientKey, RegExp][] = [
 ];
 
 /** A possible reading of one printed number, with how far it is from what the OCR literally gave. */
-type Candidate = { value: number; cost: number; repaired: boolean };
+export type Candidate = { value: number; cost: number; repaired: boolean };
 
 const TOKEN =
     /(<\s*)?(?<![A-Za-z0-9])([0-9OoIl|][0-9OoIl|.,]*)\s*(mg|g|kj|kcal|kd)?(?![A-Za-z0-9])/gi;
@@ -69,7 +75,7 @@ function decimalsOf(value: number): number {
  * "359" or "35g") and read the "g" as 9 or 0; readings that need such a repair cost more, and the
  * comma-insertion ones are only offered when calories exist to check them against.
  */
-function candidatesOf(
+export function candidatesOf(
     key: NutrientKey,
     raw: string,
     unit: string,
@@ -118,9 +124,11 @@ function candidatesOf(
     return [...found.values()];
 }
 
-interface Reading {
+export interface Reading {
     kcal?: number;
     seen: Set<NutrientKey>;
+    /** Nutrients printed as "< x": known to be tiny, so never deduced from the calories. */
+    belowLimit?: Set<NutrientKey>;
     basis: ParsedLabel['basis'];
     candidates: Partial<Record<NutrientKey, Candidate[]>>;
 }
@@ -250,7 +258,11 @@ function inconsistency(
  * calories) is rejected.
  */
 export function parseNutritionLabels(texts: string[]): ParsedLabel {
-    const readings = texts.map(read);
+    return solveReadings(texts.map(read));
+}
+
+/** Picks the best consistent combination among the candidate readings of one or several passes. */
+export function solveReadings(readings: Reading[]): ParsedLabel {
     const kcals = readings
         .map((reading) => reading.kcal)
         .filter((value): value is number => value !== undefined);
@@ -350,7 +362,8 @@ export function parseNutritionLabels(texts: string[]): ParsedLabel {
     const unreadable = energyKeys.filter(
         (key) =>
             values[key] === undefined &&
-            readings.some((reading) => reading.seen.has(key)),
+            readings.some((reading) => reading.seen.has(key)) &&
+            !readings.some((reading) => reading.belowLimit?.has(key)),
     );
 
     if (kcal !== undefined && unreadable.length === 1) {
@@ -382,6 +395,8 @@ export function parseNutritionLabels(texts: string[]): ParsedLabel {
         found: Object.keys(values) as LabelKey[],
         repaired,
         deduced,
+        converted: [],
+        warnings: [],
         basis,
     };
 }
