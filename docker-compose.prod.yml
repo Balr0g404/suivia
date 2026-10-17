@@ -1,114 +1,118 @@
 # Production stack for Coolify (Docker Compose build pack, path /docker-compose.prod.yml).
 # Secrets (APP_KEY, DB_PASSWORD, MAIL_*) come from Coolify at runtime, never from Git.
 x-logging: &logging
-  driver: json-file
-  options:
-    max-size: 10m
-    max-file: "3"
+    driver: json-file
+    options:
+        max-size: 10m
+        max-file: '3'
 
 services:
-  app:
-    build:
-      context: .
-      target: app
-    restart: unless-stopped
-    expose:
-      - "8080"
-    environment:
-      APP_NAME: MyDiet
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
-      APP_URL: ${APP_URL:?APP_URL est obligatoire}
-      APP_LOCALE: fr
-      APP_FALLBACK_LOCALE: fr
-      APP_TIMEZONE: Europe/Paris
-      LOG_CHANNEL: stderr
-      LOG_LEVEL: info
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: "5432"
-      DB_DATABASE: ${DB_DATABASE:-mydiet}
-      DB_USERNAME: ${DB_USERNAME:-mydiet}
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
-      SESSION_DRIVER: database
-      SESSION_SECURE_COOKIE: "true"
-      SESSION_HTTP_ONLY: "true"
-      SESSION_SAME_SITE: lax
-      CACHE_STORE: database
-      QUEUE_CONNECTION: sync
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
-      MAIL_MAILER: ${MAIL_MAILER:-smtp}
-      MAIL_SCHEME: ${MAIL_SCHEME:-}
-      MAIL_HOST: ${MAIL_HOST:-}
-      MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
-      MAIL_FROM_NAME: MyDiet
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/up"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 40s
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    logging: *logging
+    app:
+        build:
+            context: .
+            target: app
+        restart: unless-stopped
+        expose:
+            - '8080'
+        environment:
+            APP_NAME: MyDiet
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
+            APP_URL: ${APP_URL:?APP_URL est obligatoire}
+            APP_LOCALE: fr
+            APP_FALLBACK_LOCALE: fr
+            APP_TIMEZONE: Europe/Paris
+            LOG_CHANNEL: stderr
+            LOG_LEVEL: info
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: '5432'
+            DB_DATABASE: ${DB_DATABASE:-mydiet}
+            DB_USERNAME: ${DB_USERNAME:-mydiet}
+            DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+            SESSION_DRIVER: database
+            SESSION_SECURE_COOKIE: 'true'
+            SESSION_HTTP_ONLY: 'true'
+            SESSION_SAME_SITE: lax
+            CACHE_STORE: database
+            QUEUE_CONNECTION: sync
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+            MAIL_MAILER: ${MAIL_MAILER:-smtp}
+            MAIL_SCHEME: ${MAIL_SCHEME:-}
+            MAIL_HOST: ${MAIL_HOST:-}
+            MAIL_PORT: ${MAIL_PORT:-587}
+            MAIL_USERNAME: ${MAIL_USERNAME:-}
+            MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+            MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+            MAIL_FROM_NAME: MyDiet
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8080/up']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 40s
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
+        logging: *logging
 
-  postgres:
-    image: postgres:18-bookworm
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_DATABASE:-mydiet}
-      POSTGRES_USER: ${DB_USERNAME:-mydiet}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
-      TZ: Europe/Paris
-    volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    logging: *logging
+    postgres:
+        image: postgres:18-bookworm
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-mydiet}
+            POSTGRES_USER: ${DB_USERNAME:-mydiet}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+            TZ: Europe/Paris
+        volumes:
+            - postgres-data:/var/lib/postgresql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}',
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 20s
+        logging: *logging
 
-  backup:
-    build:
-      context: .
-      target: backup
-    restart: unless-stopped
-    environment:
-      PGHOST: postgres
-      PGPORT: "5432"
-      PGDATABASE: ${DB_DATABASE:-mydiet}
-      PGUSER: ${DB_USERNAME:-mydiet}
-      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
-      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    volumes:
-      - backups:/backups
-    healthcheck:
-      test: ["CMD", "/usr/local/bin/backup.sh", "health"]
-      interval: 5m
-      timeout: 10s
-      retries: 1
-      start_period: 2m
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    logging: *logging
+    backup:
+        build:
+            context: .
+            target: backup
+        restart: unless-stopped
+        environment:
+            PGHOST: postgres
+            PGPORT: '5432'
+            PGDATABASE: ${DB_DATABASE:-mydiet}
+            PGUSER: ${DB_USERNAME:-mydiet}
+            PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}
+            BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+            BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+        depends_on:
+            postgres:
+                condition: service_healthy
+        volumes:
+            - backups:/backups
+        healthcheck:
+            test: ['CMD', '/usr/local/bin/backup.sh', 'health']
+            interval: 5m
+            timeout: 10s
+            retries: 1
+            start_period: 2m
+        security_opt:
+            - no-new-privileges:true
+        cap_drop:
+            - ALL
+        logging: *logging
 
 volumes:
-  postgres-data:
-  backups:
+    postgres-data:
+    backups:

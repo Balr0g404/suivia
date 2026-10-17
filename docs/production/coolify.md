@@ -126,3 +126,7 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 ## Ce qui a été vérifié localement
 
 `bash scripts/check-production.sh all` (projet Docker jetable, secrets synthétiques) : Compose valide sans port public, image non root sans outil de build ni fichier privé, migrations et persistance après recréation de l'app, démarrage refusé sans `APP_KEY`, `/up` en 503 sans base puis reprise, sauvegarde/restauration en base neuve, création de comptes, dry-run, import ciblé idempotent et isolation entre comptes. `bash scripts/check-production.sh dryrun <classeur.xlsx>` rejoue la simulation sur un classeur réel en n'affichant que des compteurs.
+
+Contrôle navigateur (Chromium headless sur l'image de production, port loopback en HTTP) : la page `/login` se charge sous la CSP stricte, React s'initialise, polices et scripts viennent de l'application, **aucune requête externe, aucune erreur console ni violation CSP**. Limite : la simulation est en HTTP ; le cookie de session `Secure` et la reconnaissance HTTPS derrière le proxy ne sont couverts que par les tests PHP (`tests/Feature/Production`), pas par une connexion complète réelle.
+
+Suite de référence : `composer ci:check` (702 tests), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.
