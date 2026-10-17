@@ -49,7 +49,7 @@ export function WeightSummary({
                         : `${change > 0 ? '+' : ''}${formatNumber(change, 1)} kg`
                 }
                 hint={
-                    summary.first
+                    change !== null && summary.first
                         ? `depuis le ${longDay(summary.first.date)}`
                         : 'Pas assez de pesées'
                 }
