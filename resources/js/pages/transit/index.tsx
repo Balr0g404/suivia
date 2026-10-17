@@ -3,6 +3,8 @@ import { Droplets, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DateNav } from '@/components/journal/date-nav';
 import { DaySummary } from '@/components/transit/day-summary';
+import { NightSettingsDialog } from '@/components/transit/night-settings-dialog';
+import { TransitTabs } from '@/components/transit/transit-tabs';
 import { EventForm } from '@/components/transit/event-form';
 import { EventTimeline } from '@/components/transit/event-timeline';
 import { ListSkeleton } from '@/components/list-skeleton';
@@ -76,15 +78,19 @@ export default function TransitIndex({
                     title="Suivi transit"
                     description="Mictions et selles de la journée."
                     actions={
-                        <DateNav
-                            date={date}
-                            prevDate={prevDate}
-                            nextDate={nextDate}
-                            today={today}
-                            hrefFor={show}
-                        />
+                        <>
+                            <NightSettingsDialog night={night} />
+                            <DateNav
+                                date={date}
+                                prevDate={prevDate}
+                                nextDate={nextDate}
+                                today={today}
+                                hrefFor={show}
+                            />
+                        </>
                     }
                 />
+                <TransitTabs />
 
                 <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
                     <div className="lg:sticky lg:top-6">

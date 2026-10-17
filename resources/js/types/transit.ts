@@ -25,3 +25,21 @@ export type NightWindow = {
     starts_at: string;
     ends_at: string;
 };
+
+export type InterventionKind =
+    | 'probiotic'
+    | 'medication'
+    | 'neurostimulation'
+    | 'other';
+
+export type InterventionStatus = 'planned' | 'active' | 'ended';
+
+export type Intervention = {
+    id: number;
+    name: string;
+    kind: InterventionKind;
+    starts_on: string;
+    ends_on: string | null;
+    notes: string | null;
+    status: InterventionStatus;
+};

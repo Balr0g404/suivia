@@ -1,4 +1,4 @@
-import type { NightWindow } from '@/types/transit';
+import type { InterventionKind, NightWindow } from '@/types/transit';
 
 export const URGENCY_LABELS = [
     'Aucune',
@@ -43,3 +43,15 @@ export function advanceLocal(local: string, elapsedMs: number): string {
 
     return new Date(base + elapsedMs).toISOString().slice(0, 16);
 }
+
+export const KIND_LABELS: Record<InterventionKind, string> = {
+    probiotic: 'Probiotique',
+    medication: 'Traitement médical',
+    neurostimulation: 'Neurostimulation',
+    other: 'Autre',
+};
+
+export const KIND_OPTIONS = Object.entries(KIND_LABELS) as [
+    InterventionKind,
+    string,
+][];
