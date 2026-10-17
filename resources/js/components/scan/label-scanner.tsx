@@ -1,5 +1,5 @@
 import { Camera } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { RecropLabel } from '@/components/scan/recrop-label';
@@ -36,6 +36,8 @@ export function LabelScanner({
     const [progress, setProgress] = useState<Progress | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [photo, setPhoto] = useState<ScanPhoto | null>(null);
+
+    useEffect(() => () => controller.current?.abort(), []);
 
     const scan = async (file: File) => {
         setError(null);

@@ -28,6 +28,8 @@ export type ReadOptions = {
 };
 
 let shared: Worker | null = null;
+/** Readings waiting on the shared worker: terminating it must not leave them hanging. */
+const pending = new Set<() => void>();
 let counter = 0;
 
 const defaultWorker = () =>
@@ -35,6 +37,7 @@ const defaultWorker = () =>
 
 /** Frees the worker and everything it loaded. */
 export function disposeEngine(): void {
+    for (const abandon of pending) abandon();
     shared?.terminate();
     shared = null;
 }
@@ -52,7 +55,16 @@ export function readLabel(
     const id = ++counter;
 
     return new Promise((resolve, reject) => {
+        const abandon = () => {
+            worker.removeEventListener('message', onMessage);
+            worker.removeEventListener('error', onError);
+            options.signal?.removeEventListener('abort', onAbort);
+            pending.delete(abandon);
+            reject(new OcrError('cancelled', 'Lecture annulée'));
+        };
+        pending.add(abandon);
         const finish = (settle: () => void) => {
+            pending.delete(abandon);
             worker.removeEventListener('message', onMessage);
             worker.removeEventListener('error', onError);
             options.signal?.removeEventListener('abort', onAbort);

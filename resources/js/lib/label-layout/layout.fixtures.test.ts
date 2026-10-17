@@ -89,6 +89,7 @@ describe('layout analysis on recorded OCR of real labels', () => {
             );
 
             expect(score.wrong, id).toEqual([]);
+            expect(score.extra, id).toEqual([]);
         }
     });
 });

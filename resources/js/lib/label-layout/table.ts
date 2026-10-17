@@ -87,7 +87,25 @@ function clusterColumns(tokens: Token[]): Token[][] {
         else clusters.push([token]);
     }
 
-    return clusters;
+    // Linking by neighbours can chain a stray number into a column: keep members near the column's edges.
+    return clusters.map((members) => {
+        if (members.length < 4) return members;
+
+        const right = median(
+            members.map((member) => member.box.x1),
+            0,
+        );
+        const left = median(
+            members.map((member) => member.box.x0),
+            0,
+        );
+
+        return members.filter(
+            (member) =>
+                Math.abs(member.box.x1 - right) <= tolerance * 2 ||
+                Math.abs(member.box.x0 - left) <= tolerance * 2,
+        );
+    });
 }
 
 /** The longest vertical run of a column's tokens: a stray number far above or below is dropped. */
@@ -505,6 +523,17 @@ export function readTable(items: OcrItem[]): TableResult | null {
                           ? row.key
                           : null;
             });
+
+            // Without a fibre slot, a sugars row whose label cannot be read may be a fibre row whose sugars ("<0.5 g") were lost.
+            if (order.length === 6)
+                rows.forEach((row) => {
+                    if (
+                        row.key === 'sugars' &&
+                        !isStrong(row) &&
+                        hasUnreadableLabel(row)
+                    )
+                        row.key = null;
+                });
         }
     }
 

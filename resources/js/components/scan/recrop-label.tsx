@@ -27,6 +27,11 @@ export function RecropLabel({ photo, onResult }: Props) {
 
     useEffect(() => () => controller.current?.abort(), []);
 
+    const close = () => {
+        controller.current?.abort();
+        setOpen(false);
+    };
+
     const reread = async (region: Box) => {
         setBusy(true);
         setError(null);
@@ -48,7 +53,8 @@ export function RecropLabel({ photo, onResult }: Props) {
                 setOpen(false);
             }
         } catch {
-            setError('La lecture de cette zone a échoué.');
+            if (!controller.current?.signal.aborted)
+                setError('La lecture de cette zone a échoué.');
         } finally {
             setBusy(false);
         }
@@ -65,7 +71,10 @@ export function RecropLabel({ photo, onResult }: Props) {
             >
                 <Crop className="size-4" /> Mal lu ? Recadrer sur le tableau
             </Button>
-            <Dialog open={open} onOpenChange={(next) => !busy && setOpen(next)}>
+            <Dialog
+                open={open}
+                onOpenChange={(next) => (next ? setOpen(true) : close())}
+            >
                 <DialogContent className="max-h-[92dvh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Recadrer sur le tableau</DialogTitle>
@@ -80,7 +89,7 @@ export function RecropLabel({ photo, onResult }: Props) {
                             initial={photo.region}
                             busy={busy}
                             onConfirm={(region) => void reread(region)}
-                            onCancel={() => setOpen(false)}
+                            onCancel={close}
                         />
                     )}
                     {error && (

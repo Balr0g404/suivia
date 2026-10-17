@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
     existsSync,
     mkdirSync,
+    readdirSync,
     readFileSync,
     renameSync,
     rmSync,
@@ -49,6 +50,7 @@ export async function fetchModels(manifest, outDir) {
         renameSync(partial, target);
     }
 
-    for (const stale of [`${directory}/.partial`])
-        rmSync(stale, { force: true });
+    for (const name of readdirSync(directory))
+        if (name.endsWith('.partial'))
+            rmSync(`${directory}/${name}`, { force: true });
 }

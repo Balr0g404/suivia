@@ -190,12 +190,7 @@ export function CropLabel({
                 )}
             </div>
             <div className="grid grid-cols-2 gap-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={onCancel}
-                >
+                <Button type="button" variant="outline" onClick={onCancel}>
                     Annuler
                 </Button>
                 <Button
