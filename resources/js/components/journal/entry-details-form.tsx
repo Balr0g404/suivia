@@ -168,7 +168,7 @@ export function EntryDetailsForm({
 
             <Button
                 type="submit"
-                disabled={form.processing || !attached}
+                disabled={form.processing || (!entry && !attached)}
                 className="w-full"
             >
                 {entry ? 'Enregistrer' : 'Ajouter au journal'}

@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+    basisNote,
     checkNutritionConsistency,
     type LabelKey,
     type LabelValues,
@@ -31,6 +32,8 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     /** Starting values for a new food (for example a scanned barcode). */
     initial?: Partial<FoodItem>;
+    /** Warning shown when the scanned label is not clearly per 100 g. */
+    scanNote?: string | null;
     onSaved?: (food: FoodItem) => void;
 };
 
@@ -107,7 +110,14 @@ export function FoodForm(props: Props) {
     );
 }
 
-function FoodFields({ food, onOpenChange, initial, onSaved }: Props) {
+function FoodFields({
+    food,
+    onOpenChange,
+    initial,
+    scanNote: initialScanNote = null,
+    onSaved,
+}: Props) {
+    const [scanNote, setScanNote] = useState<string | null>(initialScanNote);
     const form = useForm<FormData>(initialData(food, initial));
     const [scanned, setScanned] = useState<Set<LabelKey>>(
         () =>
@@ -124,12 +134,15 @@ function FoodFields({ food, onOpenChange, initial, onSaved }: Props) {
     const columnOf = (key: LabelKey): NutrientColumn =>
         NUTRIENT_FIELDS.find((field) => field[1] === key)![0];
 
-    const applyLabel = ({ values, found }: ParsedLabel) => {
+    const applyLabel = (parsed: ParsedLabel) => {
+        const { values, found } = parsed;
+
         for (const key of found) {
             form.setData(columnOf(key), String(values[key]));
         }
         form.setData('source', 'scan');
         setScanned(new Set(found));
+        setScanNote(basisNote(parsed));
     };
 
     const edit = (column: NutrientColumn, value: string) => {
@@ -149,7 +162,10 @@ function FoodFields({ food, onOpenChange, initial, onSaved }: Props) {
             numbers[key] = Number(form.data[column]);
         }
     }
-    const warnings = checkNutritionConsistency(numbers);
+    const warnings = [
+        ...(scanNote ? [scanNote] : []),
+        ...checkNutritionConsistency(numbers),
+    ];
 
     const submit = (confirmDuplicate: boolean) => {
         form.transform((data) => ({

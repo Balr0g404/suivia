@@ -136,4 +136,4 @@ Contrôle navigateur (Chromium headless sur l'image de production, port loopback
 
 Caméra et lecture du tableau nutritionnel : `Permissions-Policy` autorise `camera=(self)` ; la CSP ajoute seulement `'wasm-unsafe-eval'` et `worker-src 'self'` pour Tesseract, dont le worker, les cœurs WebAssembly et les données de langue (français, anglais) sont servis par l'application sous `/ocr/` (copiés au build par `scripts/copy-ocr-assets.mjs`, aucun CDN). Les photos ne quittent jamais le navigateur.
 
-Suite de référence : `composer ci:check` (702 tests), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.
+Suite de référence : `composer ci:check` (782 tests Pest et 42 tests Vitest), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.

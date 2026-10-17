@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
+    basisNote,
     checkNutritionConsistency,
     parseNutritionLabel,
 } from './nutrition-label';
@@ -232,5 +233,25 @@ describe('checkNutritionConsistency', () => {
             expect.stringContaining('sel'),
         );
         expect(checkNutritionConsistency({ salt: 1.1 })).toEqual([]);
+    });
+});
+
+describe('basisNote', () => {
+    it('is silent for a per-100 g table', () => {
+        expect(basisNote(parseNutritionLabel(FRENCH))).toBeNull();
+    });
+
+    it('warns when the label only gives per-portion values', () => {
+        const parsed = parseNutritionLabel(
+            'Par portion (30 g)\nGlucides 18 g\nÉnergie 120 kcal',
+        );
+
+        expect(basisNote(parsed)).toContain('portion');
+    });
+
+    it('warns when the basis cannot be told', () => {
+        expect(basisNote(parseNutritionLabel('Glucides 18 g'))).toContain(
+            '100 g',
+        );
     });
 });

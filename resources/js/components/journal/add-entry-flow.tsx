@@ -13,6 +13,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { basisNote } from '@/lib/nutrition-label';
 import type { ParsedLabel } from '@/lib/nutrition-label';
 import { barcode as barcodeRoute } from '@/routes/foods';
 import type { Entry, FoodItem } from '@/types/journal';
@@ -68,6 +69,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
     const [initial, setInitial] = useState<Partial<FoodItem>>({});
     const [lookupError, setLookupError] = useState<string | null>(null);
     const [query, setQuery] = useState('');
+    const [scanNote, setScanNote] = useState<string | null>(null);
 
     const choose = (picked: FoodItem) => {
         setFood(picked);
@@ -75,6 +77,9 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
     };
 
     const create = (values: Partial<FoodItem> = {}) => {
+        if (values.source !== 'scan' || values.kcal_per_100g === undefined) {
+            setScanNote(null);
+        }
         setInitial(values);
         setStep('create');
     };
@@ -86,6 +91,10 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
             const response = await fetch(barcodeRoute.url(code), {
                 headers: { Accept: 'application/json' },
             });
+            if (!response.ok) {
+                throw new Error('lookup failed');
+            }
+
             const { food: found } = (await response.json()) as {
                 food: FoodItem | null;
             };
@@ -97,6 +106,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
             }
         } catch {
             setLookupError('La recherche du code-barres a échoué.');
+            setStep('choose');
         }
     };
 
@@ -143,9 +153,10 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                                 code-barres
                             </Button>
                             <LabelScanner
-                                onResult={(parsed) =>
-                                    create(initialFromLabel(parsed))
-                                }
+                                onResult={(parsed) => {
+                                    setScanNote(basisNote(parsed));
+                                    create(initialFromLabel(parsed));
+                                }}
                             />
                             <Button
                                 type="button"
@@ -214,6 +225,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                     }
                 }}
                 initial={initial}
+                scanNote={scanNote}
                 onSaved={choose}
             />
         </>

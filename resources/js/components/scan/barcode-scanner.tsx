@@ -38,6 +38,8 @@ async function createDetector(): Promise<Detector> {
 
 export function BarcodeScanner({ onDetected, onCancel }: Props) {
     const video = useRef<HTMLVideoElement>(null);
+    const detected = useRef(onDetected);
+    detected.current = onDetected;
     const [error, setError] = useState<string | null>(null);
     const [typed, setTyped] = useState('');
     const [typedError, setTypedError] = useState(false);
@@ -71,7 +73,7 @@ export function BarcodeScanner({ onDetected, onCancel }: Props) {
                         .find((value) => value !== null);
 
                     if (code) {
-                        onDetected(code);
+                        detected.current(code);
 
                         return;
                     }
@@ -92,7 +94,7 @@ export function BarcodeScanner({ onDetected, onCancel }: Props) {
             clearTimeout(timer);
             stream?.getTracks().forEach((track) => track.stop());
         };
-    }, [onDetected]);
+    }, []);
 
     const submitTyped = () => {
         const code = acceptCode(typed);

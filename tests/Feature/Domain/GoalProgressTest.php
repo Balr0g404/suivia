@@ -104,3 +104,16 @@ it('ignores other users goals', function () {
 
     expect(app(GoalProgress::class)->forDay($this->user, goalTotals([])))->toBe([]);
 });
+
+it('compares the exact total, not a rounded ratio', function () {
+    nutrientGoalFor($this->user, 'salt', 'max', 5);
+    nutrientGoalFor($this->user, 'protein', 'min', 50);
+
+    $result = goalProgressOf($this->user, goalTotals([
+        'salt' => ['total' => 5.02, 'counted' => 2, 'partial' => false],
+        'protein' => ['total' => 49.8, 'counted' => 1, 'partial' => true],
+    ]));
+
+    expect($result['salt']['state'])->toBe('over')
+        ->and($result['protein']['state'])->toBe('unknown');
+});

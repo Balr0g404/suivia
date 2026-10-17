@@ -31,7 +31,7 @@ class GoalProgress
             $total = $totals[$nutrient->value]['total'] ?? null;
             $partial = (bool) ($totals[$nutrient->value]['partial'] ?? false);
             $goalG = (float) $goal->amount_g;
-            $ratio = $total === null ? null : round($total / $goalG, 2);
+            $exact = $total === null ? null : $total / $goalG;
 
             $progress[] = [
                 'nutrient' => $nutrient->value,
@@ -40,8 +40,8 @@ class GoalProgress
                 'goal_g' => $goalG,
                 'total_g' => $total === null ? null : (float) $total,
                 'partial' => $partial,
-                'ratio' => $ratio,
-                'state' => $this->state($goal->type, $ratio, $partial),
+                'ratio' => $exact === null ? null : round($exact, 2),
+                'state' => $this->state($goal->type, $exact, $partial),
             ];
         }
 

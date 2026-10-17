@@ -177,3 +177,14 @@ export function checkNutritionConsistency(v: LabelValues): string[] {
 
     return warnings;
 }
+
+/** A warning when the label does not clearly give values per 100 g, or null when it does. */
+export function basisNote(parsed: ParsedLabel): string | null {
+    if (parsed.basis === '100g') {
+        return null;
+    }
+
+    return parsed.basis === 'portion'
+        ? 'Ce tableau semble donner des valeurs par portion : convertissez-les pour 100 g avant d’enregistrer.'
+        : 'Impossible de confirmer que ces valeurs sont pour 100 g : vérifiez-les avant d’enregistrer.';
+}
