@@ -1,8 +1,10 @@
 import { Form, Head, router } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Apple, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import FoodController from '@/actions/App/Http/Controllers/FoodController';
 import { FoodForm } from '@/components/journal/food-form';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatNumber } from '@/lib/nutrition';
@@ -23,18 +25,21 @@ export default function FoodsIndex({
         <>
             <Head title="Aliments" />
 
-            <div className="mx-auto w-full max-w-2xl space-y-6 p-4">
-                <div className="flex items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">Mes aliments</h1>
-                    <Button
-                        onClick={() => {
-                            setEditing(null);
-                            setOpen(true);
-                        }}
-                    >
-                        <Plus /> Ajouter
-                    </Button>
-                </div>
+            <div className="space-y-6 p-4 md:p-6">
+                <PageHeader
+                    title="Mes aliments"
+                    description="Votre carnet d’aliments, réutilisable dans le journal."
+                    actions={
+                        <Button
+                            onClick={() => {
+                                setEditing(null);
+                                setOpen(true);
+                            }}
+                        >
+                            <Plus /> Ajouter
+                        </Button>
+                    }
+                />
 
                 <Form
                     {...FoodController.index.form()}
@@ -54,17 +59,21 @@ export default function FoodsIndex({
                 </Form>
 
                 {foods.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                        {q
-                            ? 'Aucun aliment ne correspond.'
-                            : 'Votre carnet est vide. Ajoutez un aliment ici ou depuis le formulaire du journal.'}
-                    </p>
+                    <EmptyState
+                        icon={Apple}
+                        title={q ? 'Aucun résultat' : 'Votre carnet est vide'}
+                        description={
+                            q
+                                ? 'Aucun aliment ne correspond à cette recherche.'
+                                : 'Ajoutez un aliment ici ou depuis le formulaire du journal.'
+                        }
+                    />
                 ) : (
-                    <ul className="divide-y rounded-lg border">
+                    <ul className="divide-y rounded-xl border bg-card shadow-soft">
                         {foods.map((food) => (
                             <li
                                 key={food.id}
-                                className="flex items-center gap-3 p-3"
+                                className="flex items-center gap-3 p-4"
                             >
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate font-medium">

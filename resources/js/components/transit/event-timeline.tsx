@@ -1,6 +1,14 @@
 import { router } from '@inertiajs/react';
-import { Droplets, Moon, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import {
+    Droplets,
+    Moon,
+    MoreVertical,
+    Pencil,
+    Trash2,
+    Waves,
+} from 'lucide-react';
 import TransitEventController from '@/actions/App/Http/Controllers/TransitEventController';
+import { EmptyState } from '@/components/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,18 +56,19 @@ function Badges({ event }: { event: TransitEvent }) {
 export function EventTimeline({ events, onEdit }: Props) {
     if (events.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-                Rien de noté pour ce jour. Utilisez « + Miction » ou « + Selle
-                ».
-            </p>
+            <EmptyState
+                icon={Droplets}
+                title="Rien de noté pour ce jour"
+                description="Utilisez « Miction » ou « Selle » pour ajouter un événement."
+            />
         );
     }
 
     return (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-xl border bg-card shadow-soft">
             {events.map((event) => (
-                <li key={event.id} className="flex items-start gap-3 p-3">
-                    <p className="w-12 shrink-0 pt-1 font-medium tabular-nums">
+                <li key={event.id} className="flex items-start gap-3 p-4">
+                    <p className="w-12 shrink-0 pt-1 font-heading font-bold tabular-nums">
                         {event.time}
                     </p>
                     <div className="min-w-0 flex-1 space-y-1">
@@ -70,7 +79,7 @@ export function EventTimeline({ events, onEdit }: Props) {
                                 </>
                             ) : (
                                 <>
-                                    <span aria-hidden>💩</span> Selle
+                                    <Waves className="size-4" /> Selle
                                 </>
                             )}
                         </p>
