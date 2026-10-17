@@ -13,7 +13,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { basisNote } from '@/lib/nutrition-label';
 import type { ParsedLabel } from '@/lib/nutrition-label';
 import { barcode as barcodeRoute } from '@/routes/foods';
 import type { Entry, FoodItem } from '@/types/journal';
@@ -69,17 +68,18 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
     const [initial, setInitial] = useState<Partial<FoodItem>>({});
     const [lookupError, setLookupError] = useState<string | null>(null);
     const [query, setQuery] = useState('');
-    const [scanNote, setScanNote] = useState<string | null>(null);
+    const [scan, setScan] = useState<ParsedLabel | null>(null);
 
     const choose = (picked: FoodItem) => {
         setFood(picked);
         setStep('details');
     };
 
-    const create = (values: Partial<FoodItem> = {}) => {
-        if (values.source !== 'scan' || values.kcal_per_100g === undefined) {
-            setScanNote(null);
-        }
+    const create = (
+        values: Partial<FoodItem> = {},
+        parsed: ParsedLabel | null = null,
+    ) => {
+        setScan(parsed);
         setInitial(values);
         setStep('create');
     };
@@ -154,8 +154,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                             </Button>
                             <LabelScanner
                                 onResult={(parsed) => {
-                                    setScanNote(basisNote(parsed));
-                                    create(initialFromLabel(parsed));
+                                    create(initialFromLabel(parsed), parsed);
                                 }}
                             />
                             <Button
@@ -225,7 +224,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                     }
                 }}
                 initial={initial}
-                scanNote={scanNote}
+                scan={scan}
                 onSaved={choose}
             />
         </>

@@ -2,7 +2,7 @@ import { Camera } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { parseNutritionLabel } from '@/lib/nutrition-label';
+import { parseNutritionLabels } from '@/lib/nutrition-label';
 import type { ParsedLabel } from '@/lib/nutrition-label';
 
 type Props = {
@@ -24,8 +24,8 @@ export function LabelScanner({
 
         try {
             const { recognizeLabel } = await import('@/lib/ocr/recognize');
-            const text = await recognizeLabel(file, setProgress);
-            const parsed = parseNutritionLabel(text);
+            const texts = await recognizeLabel(file, setProgress);
+            const parsed = parseNutritionLabels(texts);
 
             if (parsed.found.length === 0) {
                 setError(

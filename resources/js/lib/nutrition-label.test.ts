@@ -175,6 +175,8 @@ Salt 1.1 g`;
         expect(parseNutritionLabel('Bonjour le monde')).toEqual({
             values: {},
             found: [],
+            repaired: [],
+            deduced: [],
             basis: 'unknown',
         });
     });

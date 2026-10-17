@@ -32,8 +32,8 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     /** Starting values for a new food (for example a scanned barcode). */
     initial?: Partial<FoodItem>;
-    /** Warning shown when the scanned label is not clearly per 100 g. */
-    scanNote?: string | null;
+    /** A label scanned before the form opened, to mark which values were read, repaired or deduced. */
+    scan?: ParsedLabel | null;
     onSaved?: (food: FoodItem) => void;
 };
 
@@ -57,6 +57,27 @@ type FormData = {
     source: 'manual' | 'scan';
     confirm_duplicate: boolean;
 } & Record<NutrientColumn, string>;
+
+type ScanMark = 'scanned' | 'repaired' | 'deduced';
+
+const SCAN_MARK: Record<ScanMark, string> = {
+    scanned: 'lu par scan, à vérifier',
+    repaired: 'corrigé automatiquement (virgule), à vérifier',
+    deduced: 'déduit des calories, à vérifier',
+};
+
+function marksOf(parsed: ParsedLabel): Map<LabelKey, ScanMark> {
+    return new Map(
+        parsed.found.map((key) => [
+            key,
+            parsed.deduced.includes(key)
+                ? 'deduced'
+                : parsed.repaired.includes(key)
+                  ? 'repaired'
+                  : 'scanned',
+        ]),
+    );
+}
 
 const text = (value: number | string | null | undefined) =>
     value === null || value === undefined ? '' : String(value);
@@ -114,20 +135,15 @@ function FoodFields({
     food,
     onOpenChange,
     initial,
-    scanNote: initialScanNote = null,
+    scan = null,
     onSaved,
 }: Props) {
-    const [scanNote, setScanNote] = useState<string | null>(initialScanNote);
+    const [scanNote, setScanNote] = useState<string | null>(
+        scan ? basisNote(scan) : null,
+    );
     const form = useForm<FormData>(initialData(food, initial));
-    const [scanned, setScanned] = useState<Set<LabelKey>>(
-        () =>
-            new Set(
-                food === null && initial?.source === 'scan'
-                    ? NUTRIENT_FIELDS.filter(
-                          ([column]) => initial[column] != null,
-                      ).map(([, key]) => key)
-                    : [],
-            ),
+    const [scanned, setScanned] = useState<Map<LabelKey, ScanMark>>(() =>
+        food === null && scan ? marksOf(scan) : new Map(),
     );
     const [scanningBarcode, setScanningBarcode] = useState(false);
 
@@ -141,7 +157,7 @@ function FoodFields({
             form.setData(columnOf(key), String(values[key]));
         }
         form.setData('source', 'scan');
-        setScanned(new Set(found));
+        setScanned(marksOf(parsed));
         setScanNote(basisNote(parsed));
     };
 
@@ -149,7 +165,7 @@ function FoodFields({
         form.setData(column, value);
         const key = NUTRIENT_FIELDS.find((field) => field[0] === column)![1];
         setScanned((current) => {
-            const next = new Set(current);
+            const next = new Map(current);
             next.delete(key);
 
             return next;
@@ -298,7 +314,7 @@ function FoodFields({
                         />
                         {scanned.has(key) && (
                             <p className="text-xs text-muted-foreground">
-                                lu par scan, à vérifier
+                                {SCAN_MARK[scanned.get(key) as ScanMark]}
                             </p>
                         )}
                         <InputError message={form.errors[column]} />
