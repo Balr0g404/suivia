@@ -1,6 +1,14 @@
-import { Apple, Droplets, NotebookPen, Sun, UserCog } from 'lucide-react';
+import {
+    Apple,
+    Droplets,
+    NotebookPen,
+    Sun,
+    Target,
+    UserCog,
+} from 'lucide-react';
 import { dashboard } from '@/routes';
 import { index as adminUsersIndex } from '@/routes/admin/users';
+import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
 import { show as transitShow } from '@/routes/transit';
@@ -17,6 +25,7 @@ export function navGroups(isAdmin: boolean): NavGroup[] {
             items: [
                 { title: 'Journal', href: journalShow(), icon: NotebookPen },
                 { title: 'Aliments', href: foodsIndex(), icon: Apple },
+                { title: 'Budget', href: budgetIndex(), icon: Target },
             ],
         },
         {

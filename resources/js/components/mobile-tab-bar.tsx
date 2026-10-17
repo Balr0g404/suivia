@@ -7,6 +7,7 @@ import {
     NotebookPen,
     Settings,
     Sun,
+    Target,
     UserCog,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -22,6 +23,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
 import { index as adminUsersIndex } from '@/routes/admin/users';
+import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
 import { edit as editProfile } from '@/routes/profile';
@@ -53,6 +55,7 @@ export function MobileTabBar() {
 
     const menuItems = [
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
+        { title: 'Budget', href: budgetIndex(), icon: Target },
         { title: 'Paramètres', href: editProfile(), icon: Settings },
         ...(auth.user.is_admin
             ? [

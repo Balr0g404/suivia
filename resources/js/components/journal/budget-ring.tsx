@@ -1,4 +1,6 @@
+import { Link } from '@inertiajs/react';
 import { formatNumber } from '@/lib/nutrition';
+import { index as budgetIndex } from '@/routes/budget';
 import type { BudgetSummary } from '@/types/journal';
 
 const STROKE = 14;
@@ -100,15 +102,19 @@ export function BudgetRing({
                     </span>
                 </div>
             </div>
-            <p
-                aria-hidden
-                className="text-center text-sm text-muted-foreground"
-            >
-                {budget.remaining === null
-                    ? 'Aucun budget défini'
-                    : budget.remaining >= 0
-                      ? `Reste ${formatNumber(budget.remaining)} kcal`
-                      : `Dépassement de ${formatNumber(-budget.remaining)} kcal`}
+            <p className="text-center text-sm text-muted-foreground">
+                {budget.remaining === null ? (
+                    <Link
+                        href={budgetIndex()}
+                        className="font-medium text-primary underline underline-offset-4"
+                    >
+                        Définir un budget
+                    </Link>
+                ) : budget.remaining >= 0 ? (
+                    `Reste ${formatNumber(budget.remaining)} kcal`
+                ) : (
+                    `Dépassement de ${formatNumber(-budget.remaining)} kcal`
+                )}
                 {percent !== null && ` · ${percent} %`}
             </p>
         </section>
