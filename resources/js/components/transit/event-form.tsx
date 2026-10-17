@@ -179,7 +179,7 @@ function EventFields({
                                     name="urgency_level"
                                     value={urgency}
                                 />
-                                <div className="grid grid-cols-5 gap-2">
+                                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                                     {URGENCY_LABELS.map((label, level) => (
                                         <Button
                                             key={label}
@@ -191,7 +191,7 @@ function EventFields({
                                                     : 'outline'
                                             }
                                             aria-pressed={urgency === level}
-                                            className="h-auto flex-col gap-0 py-2"
+                                            className="h-auto min-h-11 flex-col gap-0 py-2 whitespace-normal"
                                             onClick={() => setUrgency(level)}
                                         >
                                             <span className="text-base font-semibold">
@@ -225,7 +225,7 @@ function EventFields({
                                     name="bristol"
                                     value={bristol ?? ''}
                                 />
-                                <div className="grid grid-cols-7 gap-1">
+                                <div className="grid grid-cols-4 gap-1 sm:grid-cols-7">
                                     {[1, 2, 3, 4, 5, 6, 7].map((level) => (
                                         <Button
                                             key={level}

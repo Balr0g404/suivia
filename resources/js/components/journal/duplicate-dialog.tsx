@@ -53,7 +53,7 @@ export function DuplicateDialog({ entry, today, onOpenChange }: Props) {
                 </Button>
                 <div className="grid gap-2">
                     <Label htmlFor="duplicate-date">Ou vers le</Label>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row">
                         <Input
                             id="duplicate-date"
                             type="date"
