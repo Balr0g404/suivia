@@ -8,6 +8,7 @@ import {
     NotebookPen,
     Settings,
     Sun,
+    Scale,
     Target,
     UserCog,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ import { show as journalShow } from '@/routes/journal';
 import { index as statsIndex } from '@/routes/stats';
 import { edit as editProfile } from '@/routes/profile';
 import { show as transitShow } from '@/routes/transit';
+import { index as weightIndex } from '@/routes/weight';
 import type { Auth } from '@/types';
 
 type Tab = {
@@ -59,6 +61,7 @@ export function MobileTabBar() {
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
         { title: 'Budget', href: budgetIndex(), icon: Target },
         { title: 'Statistiques', href: statsIndex(), icon: ChartColumn },
+        { title: 'Poids', href: weightIndex(), icon: Scale },
         { title: 'Paramètres', href: editProfile(), icon: Settings },
         ...(auth.user.is_admin
             ? [

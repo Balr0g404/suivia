@@ -4,6 +4,7 @@ import {
     Droplets,
     NotebookPen,
     Sun,
+    Scale,
     Target,
     UserCog,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
 import { index as statsIndex } from '@/routes/stats';
 import { show as transitShow } from '@/routes/transit';
+import { index as weightIndex } from '@/routes/weight';
 import type { NavGroup } from '@/types';
 
 export function navGroups(isAdmin: boolean): NavGroup[] {
@@ -39,6 +41,7 @@ export function navGroups(isAdmin: boolean): NavGroup[] {
             label: 'Santé',
             items: [
                 { title: 'Suivi transit', href: transitShow(), icon: Droplets },
+                { title: 'Poids', href: weightIndex(), icon: Scale },
             ],
         },
     ];
