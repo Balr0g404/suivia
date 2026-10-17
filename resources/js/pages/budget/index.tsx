@@ -2,6 +2,8 @@ import { Form, Head, router } from '@inertiajs/react';
 import { Target, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import BudgetController from '@/actions/App/Http/Controllers/BudgetController';
+import { NutrientGoalsForm } from '@/components/budget/nutrient-goals-form';
+import type { NutrientGoalRow } from '@/components/budget/nutrient-goals-form';
 import { EmptyState } from '@/components/empty-state';
 import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
@@ -31,6 +33,7 @@ type Props = {
     today: string;
     current_kcal: number | null;
     budgets: BudgetRow[];
+    nutrient_goals: NutrientGoalRow[];
 };
 
 const longDate = (iso: string) =>
@@ -41,18 +44,23 @@ const longDate = (iso: string) =>
         timeZone: 'UTC',
     }).format(new Date(`${iso}T00:00:00Z`));
 
-export default function BudgetIndex({ today, current_kcal, budgets }: Props) {
+export default function BudgetIndex({
+    today,
+    current_kcal,
+    budgets,
+    nutrient_goals,
+}: Props) {
     const [open, setOpen] = useState(false);
     const current = budgets.find((budget) => budget.is_current);
 
     return (
         <>
-            <Head title="Budget" />
+            <Head title="Budget et objectifs" />
 
             <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
                 <PageHeader
-                    title="Budget"
-                    description="Votre objectif calorique quotidien, avec son historique."
+                    title="Budget et objectifs"
+                    description="Votre budget calorique quotidien, avec son historique, et vos objectifs nutritionnels."
                     actions={
                         <Button
                             className="min-h-11"
@@ -166,6 +174,8 @@ export default function BudgetIndex({ today, current_kcal, budgets }: Props) {
                         </ul>
                     )}
                 </section>
+
+                <NutrientGoalsForm rows={nutrient_goals} />
             </div>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent>
@@ -235,5 +245,5 @@ export default function BudgetIndex({ today, current_kcal, budgets }: Props) {
 }
 
 BudgetIndex.layout = {
-    breadcrumbs: [{ title: 'Budget', href: index() }],
+    breadcrumbs: [{ title: 'Budget et objectifs', href: index() }],
 };

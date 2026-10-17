@@ -29,7 +29,11 @@ export function navGroups(isAdmin: boolean): NavGroup[] {
             items: [
                 { title: 'Journal', href: journalShow(), icon: NotebookPen },
                 { title: 'Aliments', href: foodsIndex(), icon: Apple },
-                { title: 'Budget', href: budgetIndex(), icon: Target },
+                {
+                    title: 'Budget et objectifs',
+                    href: budgetIndex(),
+                    icon: Target,
+                },
                 {
                     title: 'Statistiques',
                     href: statsIndex(),

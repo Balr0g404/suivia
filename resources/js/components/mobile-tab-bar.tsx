@@ -5,6 +5,7 @@ import {
     Droplets,
     LogOut,
     Menu,
+    Moon,
     NotebookPen,
     Settings,
     Sun,
@@ -21,6 +22,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
@@ -58,6 +60,8 @@ export function MobileTabBar() {
     const { isCurrentUrl } = useCurrentUrl();
     const [open, setOpen] = useState(false);
     const isMobile = useIsMobile();
+    const { resolvedAppearance, updateAppearance } = useAppearance();
+    const dark = resolvedAppearance === 'dark';
 
     useEffect(() => {
         if (!isMobile) setOpen(false);
@@ -65,7 +69,7 @@ export function MobileTabBar() {
 
     const menuItems = [
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
-        { title: 'Budget', href: budgetIndex(), icon: Target },
+        { title: 'Budget et objectifs', href: budgetIndex(), icon: Target },
         { title: 'Statistiques', href: statsIndex(), icon: ChartColumn },
         { title: 'Poids', href: weightIndex(), icon: Scale },
         { title: 'Paramètres', href: editProfile(), icon: Settings },
@@ -139,6 +143,23 @@ export function MobileTabBar() {
                                 </Link>
                             </li>
                         ))}
+                        <li>
+                            <button
+                                type="button"
+                                data-test="theme-toggle"
+                                onClick={() =>
+                                    updateAppearance(dark ? 'light' : 'dark')
+                                }
+                                className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-base font-medium hover:bg-accent"
+                            >
+                                {dark ? (
+                                    <Sun className="size-5" />
+                                ) : (
+                                    <Moon className="size-5" />
+                                )}
+                                {dark ? 'Mode clair' : 'Mode sombre'}
+                            </button>
+                        </li>
                         <li>
                             <Link
                                 href={logout()}
