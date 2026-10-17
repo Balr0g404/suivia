@@ -8,11 +8,14 @@ import type { ParsedLabel } from '@/lib/nutrition-label';
 type Props = {
     onResult: (parsed: ParsedLabel) => void;
     label?: string;
+    /** Same look as the large choice buttons of the add-meal flow. */
+    prominent?: boolean;
 };
 
 export function LabelScanner({
     onResult,
     label = 'Photographier le tableau',
+    prominent = false,
 }: Props) {
     const input = useRef<HTMLInputElement>(null);
     const [progress, setProgress] = useState<number | null>(null);
@@ -66,11 +69,12 @@ export function LabelScanner({
             <Button
                 type="button"
                 variant="outline"
+                className={prominent ? 'h-14 justify-start gap-3' : undefined}
                 disabled={progress !== null}
                 onClick={() => input.current?.click()}
             >
                 {progress === null ? (
-                    <Camera className="size-4" />
+                    <Camera className={prominent ? 'size-5' : 'size-4'} />
                 ) : (
                     <Spinner />
                 )}

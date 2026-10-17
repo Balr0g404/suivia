@@ -61,9 +61,13 @@ export default function Dashboard({
                 </div>
                 <section
                     aria-label="Accès rapides"
-                    className="flex flex-wrap gap-3"
+                    className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3"
                 >
-                    <Button asChild size="lg" className="min-h-11">
+                    <Button
+                        asChild
+                        size="lg"
+                        className="min-h-12 w-full justify-start sm:w-auto"
+                    >
                         <Link href={journalShow()}>
                             <NotebookPen /> Ouvrir le journal
                         </Link>
@@ -71,7 +75,7 @@ export default function Dashboard({
                     <Button
                         asChild
                         size="lg"
-                        className="min-h-11"
+                        className="min-h-12 w-full justify-start sm:w-auto"
                         variant="secondary"
                     >
                         <Link href={transitShow()}>
@@ -81,7 +85,7 @@ export default function Dashboard({
                     <Button
                         asChild
                         size="lg"
-                        className="min-h-11"
+                        className="min-h-12 w-full justify-start sm:w-auto"
                         variant="outline"
                     >
                         <Link href={weightIndex()}>

@@ -16,12 +16,12 @@ export function StatCard({
     hintTone = 'warning',
 }: Props) {
     return (
-        <div className="min-w-0 rounded-xl border bg-card p-3 shadow-soft">
-            <dt className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Icon className="size-3.5 shrink-0" aria-hidden />
-                {label}
+        <div className="flex min-w-0 flex-col rounded-xl border bg-card p-3 shadow-soft">
+            <dt className="flex items-start gap-1.5 text-xs leading-tight font-medium text-muted-foreground">
+                <Icon className="mt-px size-3.5 shrink-0" aria-hidden />
+                <span className="min-w-0">{label}</span>
             </dt>
-            <dd className="mt-1 font-heading text-xl font-bold [overflow-wrap:anywhere] tabular-nums sm:text-2xl">
+            <dd className="mt-auto pt-1 font-heading text-xl font-bold [overflow-wrap:anywhere] tabular-nums sm:text-2xl">
                 {value}
             </dd>
             {hint && (

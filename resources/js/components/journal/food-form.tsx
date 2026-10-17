@@ -297,7 +297,7 @@ function FoodFields({
 
             <div className="grid grid-cols-2 gap-3">
                 {NUTRIENT_FIELDS.map(([column, key, label, max]) => (
-                    <div key={column} className="grid gap-2">
+                    <div key={column} className="grid content-start gap-2">
                         <Label htmlFor={column}>{label}</Label>
                         <Input
                             id={column}

@@ -153,6 +153,7 @@ function Flow({ open, onOpenChange, date, entry }: Props) {
                                 code-barres
                             </Button>
                             <LabelScanner
+                                prominent
                                 onResult={(parsed) => {
                                     create(initialFromLabel(parsed), parsed);
                                 }}
