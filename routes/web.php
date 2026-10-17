@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
@@ -40,6 +41,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.events.destroy');
     Route::patch('transit/events/{event}/asleep', [TransitEventController::class, 'toggleAsleep'])
         ->middleware('throttle:120,1')->name('transit.events.asleep');
+
+    Route::get('budget', [BudgetController::class, 'index'])->name('budget.index');
+    Route::post('budget', [BudgetController::class, 'store'])
+        ->middleware('throttle:60,1')->name('budget.store');
+    Route::delete('budget/{budget}', [BudgetController::class, 'destroy'])
+        ->middleware('throttle:60,1')->name('budget.destroy');
 
     Route::get('foods', [FoodController::class, 'index'])->name('foods.index');
     Route::get('foods/search', [FoodController::class, 'search'])

@@ -2,11 +2,13 @@
 
 return [
     'accepted' => 'Le champ :attribute doit être accepté.',
+    'after_or_equal' => 'Le champ :attribute doit être une date postérieure ou égale au :date.',
     'array' => 'Le champ :attribute doit être un tableau.',
     'between' => [
         'numeric' => 'Le champ :attribute doit être compris entre :min et :max.',
         'string' => 'Le champ :attribute doit contenir entre :min et :max caractères.',
     ],
+    'before_or_equal' => 'Le champ :attribute doit être une date antérieure ou égale au :date.',
     'boolean' => 'Le champ :attribute doit être vrai ou faux.',
     'confirmed' => 'La confirmation du champ :attribute ne correspond pas.',
     'current_password' => 'Le mot de passe est incorrect.',
@@ -43,6 +45,8 @@ return [
     ],
     'attributes' => [
         'name' => 'nom',
+        'daily_kcal' => 'budget calorique',
+        'effective_from' => 'date d’effet',
         'email' => 'adresse e-mail',
         'password' => 'mot de passe',
         'password_confirmation' => 'confirmation du mot de passe',
