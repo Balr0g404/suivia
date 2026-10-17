@@ -23,6 +23,7 @@ class DayJournal
             ->where('date', $date->toDateString())
             ->orderByRaw('eaten_at asc nulls last')
             ->orderBy('id')
+            ->with(['food' => fn ($query) => $query->withoutGlobalScopes()])
             ->get()
             ->map(fn (FoodEntry $entry) => $this->serialise($entry))
             ->all());
@@ -46,6 +47,7 @@ class DayJournal
         $row = [
             'id' => $entry->id,
             'name' => $entry->name,
+            'brand' => $entry->food?->brand,
             'meal' => $entry->meal->value,
             'eaten_at' => $entry->eaten_at === null ? null : substr($entry->eaten_at, 0, 5),
             'quantity_g' => (float) $entry->quantity_g,

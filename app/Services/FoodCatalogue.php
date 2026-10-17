@@ -2,26 +2,26 @@
 
 namespace App\Services;
 
+use App\Enums\Nutrient;
 use App\Models\Food;
 use App\Models\User;
 
 class FoodCatalogue
 {
     /**
-     * @param  array<string, mixed>  $data  Validated entry data.
+     * Values an entry copies from its food: name, kcal and every nutrient per 100 g.
+     *
+     * @return array<string, mixed>
      */
-    public function rememberFromEntry(User $user, array $data): Food
+    public function snapshot(Food $food): array
     {
-        return $user->foods()->updateOrCreate(
-            ['name' => $data['name']],
-            [
-                'kcal_per_100g' => $data['kcal_per_100g'],
-                'protein_per_100g' => $data['protein_per_100g'] ?? null,
-                'carbs_per_100g' => $data['carbs_per_100g'] ?? null,
-                'fat_per_100g' => $data['fat_per_100g'] ?? null,
-                'last_used_at' => now(),
-            ],
-        );
+        $values = ['name' => $food->name, 'kcal_per_100g' => $food->kcal_per_100g];
+
+        foreach (Nutrient::columns() as $column) {
+            $values[$column] = $food->{$column};
+        }
+
+        return $values;
     }
 
     public function recordUse(User $user, ?int $foodId): void

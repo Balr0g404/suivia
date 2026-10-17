@@ -69,12 +69,16 @@ class FoodEntryController extends Controller
      */
     private function entryData(SaveFoodEntryRequest $request, FoodCatalogue $catalogue): array
     {
-        $data = $request->safe()->except('save_to_catalog');
+        $data = $request->validated();
 
-        if ($request->boolean('save_to_catalog') && empty($data['food_id'])) {
-            $data['food_id'] = $catalogue->rememberFromEntry($request->user(), $data)->id;
+        if (empty($data['food_id'])) {
+            unset($data['food_id']);
+
+            return $data;
         }
 
-        return $data;
+        $food = $request->user()->foods()->whereKey($data['food_id'])->firstOrFail();
+
+        return [...$data, ...$catalogue->snapshot($food)];
     }
 }

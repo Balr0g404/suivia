@@ -90,11 +90,13 @@ class FoodController extends Controller
     private function matching(Request $request, string $q): Builder
     {
         return $request->user()->foods()->getQuery()
-            ->when($q !== '', fn (Builder $query) => $query->where(
-                'name',
-                'ilike',
-                '%'.addcslashes($q, '%_\\').'%',
-            ));
+            ->when($q !== '', fn (Builder $query) => $query->where(function (Builder $query) use ($q) {
+                $like = '%'.addcslashes($q, '%_\\').'%';
+
+                $query->where('name', 'ilike', $like)
+                    ->orWhere('brand', 'ilike', $like)
+                    ->orWhere('barcode', $q);
+            }));
     }
 
     /**

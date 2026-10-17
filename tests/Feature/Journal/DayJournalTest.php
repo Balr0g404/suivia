@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CalorieBudget;
+use App\Models\Food;
 use App\Models\FoodEntry;
 use App\Models\User;
 use App\Services\DayJournal;
@@ -118,4 +119,14 @@ it('totals the extended nutrients and flags partial totals', function () {
     expect($totals['salt'])->toBe(['total' => 1.2, 'counted' => 1, 'partial' => true])
         ->and($totals['fiber'])->toBe(['total' => null, 'counted' => 0, 'partial' => false])
         ->and(array_keys($totals))->toContain('sugars', 'saturated_fat');
+});
+
+it('exposes the brand of the linked food and null for entries without one', function () {
+    $food = Food::factory()->for($this->user)->create(['brand' => 'Ferrero']);
+    dayEntry($this->user, ['name' => 'Linked', 'food_id' => $food->id, 'eaten_at' => '08:00']);
+    dayEntry($this->user, ['name' => 'Loose', 'food_id' => null, 'eaten_at' => '09:00']);
+
+    $entries = $this->journal->forDate($this->user, $this->day)['groups'][0]['entries'];
+
+    expect(array_column($entries, 'brand'))->toBe(['Ferrero', null]);
 });
