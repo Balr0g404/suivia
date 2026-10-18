@@ -97,7 +97,7 @@ export default function Dashboard({
                         </Link>
                     </Button>
                 </section>
-                <div className="grid min-w-0 gap-6 md:grid-cols-2">
+                <div className="grid min-w-0 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
                     <section
                         aria-label="Transit du jour"
                         className="min-w-0 space-y-3"
@@ -116,7 +116,7 @@ export default function Dashboard({
                             <h2 className="font-heading text-lg font-bold">
                                 Traitements
                             </h2>
-                            <dl className="grid grid-cols-2 gap-3">
+                            <dl className="grid gap-3">
                                 <StatCard
                                     icon={Pill}
                                     label="Prises du jour"
