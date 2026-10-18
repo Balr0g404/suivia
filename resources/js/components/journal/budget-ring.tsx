@@ -38,9 +38,12 @@ export function budgetLabel(budget: BudgetSummary): string {
 export function BudgetRing({
     budget,
     size = 176,
+    bare = false,
 }: {
     budget: BudgetSummary;
     size?: number;
+    /** Without its own card, to sit inside another one. */
+    bare?: boolean;
 }) {
     const radius = (size - STROKE) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -50,7 +53,7 @@ export function BudgetRing({
     return (
         <section
             aria-label="Budget calorique"
-            className="flex min-w-0 items-center gap-4 rounded-xl border bg-card p-3 shadow-soft"
+            className={`flex min-w-0 items-center gap-4 ${bare ? '' : 'rounded-xl border bg-card p-3 shadow-soft'}`}
         >
             <div
                 role="img"

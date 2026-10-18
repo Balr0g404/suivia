@@ -56,13 +56,13 @@ export default function Dashboard({
 
                 <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className="min-w-0 space-y-6">
-                        <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center">
-                            <BudgetRing budget={budget} size={112} />
+                        <div className="grid min-w-0 gap-4 rounded-xl border bg-card p-4 shadow-soft lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-8">
+                            <BudgetRing budget={budget} size={112} bare />
                             <section
                                 aria-label="Macronutriments du jour"
                                 className="min-w-0"
                             >
-                                <DayTotals totals={totals} />
+                                <DayTotals totals={totals} compact />
                             </section>
                         </div>
                         <section
@@ -101,7 +101,7 @@ export default function Dashboard({
                         </section>
                         <section
                             aria-label="Transit du jour"
-                            className="min-w-0 space-y-3"
+                            className="min-w-0 space-y-3 xl:rounded-xl xl:border xl:bg-card xl:p-4 xl:shadow-soft"
                         >
                             <h2 className="font-heading text-lg font-bold">
                                 Transit
@@ -113,7 +113,7 @@ export default function Dashboard({
                         {treatments.expected > 0 && (
                             <section
                                 aria-label="Traitements du jour"
-                                className="min-w-0 space-y-3"
+                                className="min-w-0 space-y-3 xl:rounded-xl xl:border xl:bg-card xl:p-4 xl:shadow-soft"
                             >
                                 <h2 className="font-heading text-lg font-bold">
                                     Traitements
@@ -142,7 +142,7 @@ export default function Dashboard({
 
                         <section
                             aria-label="Poids"
-                            className="min-w-0 space-y-3"
+                            className="min-w-0 space-y-3 xl:rounded-xl xl:border xl:bg-card xl:p-4 xl:shadow-soft"
                         >
                             <h2 className="font-heading text-lg font-bold">
                                 Poids
