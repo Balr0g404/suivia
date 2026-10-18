@@ -24,7 +24,6 @@ class TreatmentDayController extends Controller
             'prevDate' => $day->subDay()->toDateString(),
             'nextDate' => $day->addDay()->toDateString(),
             'today' => $today->toDateString(),
-            'now' => now()->format('Y-m-d\TH:i'),
             ...$treatments->forDate($user, $day),
         ]);
     }

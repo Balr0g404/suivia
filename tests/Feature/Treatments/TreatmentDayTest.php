@@ -49,6 +49,7 @@ it('prefers the dose of the time slot over the dose of the treatment', function 
 });
 
 it('orders the doses by time and counts each status', function () {
+    Carbon::setTestNow(Carbon::parse('2026-10-20 07:00', 'Europe/Paris'));
     $evening = planned($this->user, 'Soir', '20:00');
     $morning = planned($this->user, 'Matin', '08:00');
     $this->get(route('treatments.show'));

@@ -42,7 +42,8 @@ export function treatmentSummary(treatment: Summarised): string {
     const at = ` à ${joinTimes(treatment.times)}`;
 
     if (treatment.schedule === 'weekdays') {
-        const days = [...(treatment.weekdays ?? [])]
+        const days = (treatment.weekdays ?? [])
+            .map(Number)
             .sort((a, b) => a - b)
             .map((day, index) => {
                 const name = WEEKDAY_NAMES.get(day) ?? '';

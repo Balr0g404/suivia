@@ -12,6 +12,13 @@ self.addEventListener('push', (event) => {
     );
 });
 
+self.addEventListener('install', () => self.skipWaiting());
+
+// Take control of the open pages at once, so a click on a notification can steer them.
+self.addEventListener('activate', (event) =>
+    event.waitUntil(self.clients.claim()),
+);
+
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
@@ -34,7 +41,8 @@ self.addEventListener('notificationclick', (event) => {
                     if ('focus' in client) {
                         return client
                             .navigate(target.href)
-                            .then(() => client.focus());
+                            .then(() => client.focus())
+                            .catch(() => self.clients.openWindow(target.href));
                     }
                 }
 

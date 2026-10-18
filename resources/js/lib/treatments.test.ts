@@ -28,6 +28,16 @@ describe('treatmentSummary', () => {
         ).toBe('Lun., mer., ven. à 08:00 et 20:00');
     });
 
+    it('reads weekdays that arrive as text', () => {
+        expect(
+            treatmentSummary({
+                ...base,
+                schedule: 'weekdays',
+                weekdays: ['1', '3'] as unknown as number[],
+            }),
+        ).toBe('Lun., mer. à 21:00');
+    });
+
     it('says every N days', () => {
         expect(
             treatmentSummary({

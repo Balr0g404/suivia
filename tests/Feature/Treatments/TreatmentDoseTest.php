@@ -79,9 +79,12 @@ it('refuses a free intake on a scheduled treatment or another user s treatment',
     $this->post(route('treatments.doses.store', $other), ['taken_at' => '2026-10-20T07:30'])->assertNotFound();
 });
 
-it('requires the time of a free intake and refuses the future', function () {
+it('notes a free intake at the moment of the request when no time is sent, and refuses the future', function () {
     $paracetamol = Treatment::factory()->for($this->user)->create(['schedule' => 'as_needed']);
 
-    $this->post(route('treatments.doses.store', $paracetamol), [])->assertSessionHasErrors('taken_at');
+    $this->post(route('treatments.doses.store', $paracetamol), [])->assertSessionHasNoErrors();
+
+    expect(TreatmentDose::query()->where('treatment_id', $paracetamol->id)->sole()->taken_at->format('H:i'))->toBe('21:10');
+
     $this->post(route('treatments.doses.store', $paracetamol), ['taken_at' => '2026-10-21T07:30'])->assertSessionHasErrors('taken_at');
 });

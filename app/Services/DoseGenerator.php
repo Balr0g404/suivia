@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 class DoseGenerator
 {
+    /** How many days after today are prepared (and shown) in advance. */
+    public const DAYS_AHEAD = 3;
+
     public function __construct(private readonly TreatmentSchedule $schedule) {}
 
     /**
@@ -58,7 +61,11 @@ class DoseGenerator
      */
     public function ensureFor(User $user, CarbonInterface $day): void
     {
-        if ($day->format('Y-m-d') < now()->format('Y-m-d')) {
+        $today = now()->format('Y-m-d');
+        $date = $day->format('Y-m-d');
+
+        // Only today and the next days: a past day is history, a far day is not planned yet.
+        if ($date < $today || $date > now()->addDays(self::DAYS_AHEAD)->format('Y-m-d')) {
             return;
         }
 
@@ -68,7 +75,7 @@ class DoseGenerator
             ->where('paused', false)
             ->where('schedule', '!=', 'as_needed')
             ->with('times')
-            ->each(fn (Treatment $treatment) => $this->generate($treatment, $day, 1));
+            ->each(fn (Treatment $treatment) => $this->generate($treatment, $day, 1, $date === $today ? now() : null));
     }
 
     /**

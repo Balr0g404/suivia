@@ -16,7 +16,6 @@ type Props = {
     prevDate: string;
     nextDate: string;
     today: string;
-    now: string;
     doses: Dose[];
     summary: DoseSummary;
     asNeeded: AsNeeded[];
@@ -27,7 +26,6 @@ export default function TreatmentsIndex({
     prevDate,
     nextDate,
     today,
-    now,
     doses,
     summary,
     asNeeded,
@@ -35,7 +33,7 @@ export default function TreatmentsIndex({
     const noteIntake = (treatment: AsNeeded) =>
         router.post(
             TreatmentDoseController.store.url(treatment.id),
-            { taken_at: now },
+            {},
             { preserveScroll: true },
         );
 

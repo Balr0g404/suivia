@@ -19,6 +19,7 @@ it('ships a service worker that only handles notifications', function () {
 
     expect($worker)->toContain("addEventListener('push'")
         ->and($worker)->toContain("addEventListener('notificationclick'")
+        ->and($worker)->toContain('clients.claim()')
         ->and($worker)->not->toContain('fetch')
         ->and($worker)->not->toContain('caches');
 });

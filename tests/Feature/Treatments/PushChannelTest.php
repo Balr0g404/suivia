@@ -23,12 +23,16 @@ function fakeWebPush(array $statuses = []): object
         /** @var list<array{endpoint: string, payload: ?string}> */
         public array $sent = [];
 
+        /** @var list<array<string, mixed>> */
+        public array $options = [];
+
         /** @param array<string, int> $statuses */
         public function __construct(private array $statuses) {}
 
         public function queueNotification(SubscriptionInterface $subscription, ?string $payload = null, array $options = [], array $auth = []): void
         {
             $this->sent[] = ['endpoint' => $subscription->getEndpoint(), 'payload' => $payload];
+            $this->options[] = $options;
         }
 
         public function flush(?int $batchSize = null): Generator
@@ -100,4 +104,14 @@ it('forgets an expired device and still reaches the others', function () {
     expect(count($fake->sent))->toBe(2)
         ->and($user->pushSubscriptions()->pluck('endpoint')->all())->toBe(['https://push.example/new'])
         ->and($user->notifications()->count())->toBe(1);
+});
+
+it('lets a reminder expire with the six hour window and sends it urgently', function () {
+    $user = User::factory()->create();
+    $user->updatePushSubscription('https://push.example/mine', 'k', 'a');
+    $fake = fakeWebPush();
+
+    $user->notify(new DoseReminderNotification(reminderDose($user)));
+
+    expect($fake->options[0])->toMatchArray(['TTL' => 6 * 3600, 'urgency' => 'high']);
 });

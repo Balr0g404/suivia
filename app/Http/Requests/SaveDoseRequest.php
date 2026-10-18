@@ -13,7 +13,7 @@ class SaveDoseRequest extends FormRequest
     private const TIME_FORMAT = 'Y-m-d\TH:i';
 
     /**
-     * The time is optional when marking a planned dose (now by default), required for a free intake.
+     * The time is optional (now by default), for a planned dose as for a free intake.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -21,7 +21,7 @@ class SaveDoseRequest extends FormRequest
     {
         return [
             'taken_at' => [
-                $this->route('treatment') !== null ? 'required' : 'nullable',
+                'nullable',
                 'bail',
                 'date_format:'.self::TIME_FORMAT,
                 function (string $attribute, mixed $value, Closure $fail): void {

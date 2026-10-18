@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\TreatmentDose;
 use App\Models\User;
+use App\Services\DoseReminders;
 use Illuminate\Notifications\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
@@ -31,6 +32,7 @@ class DoseReminderNotification extends Notification
             ->body((string) $data['message'])
             ->icon('/icon-192.png')
             ->tag('dose-'.$this->dose->id)
+            ->options(['TTL' => DoseReminders::STALE_AFTER_HOURS * 3600, 'urgency' => 'high'])
             ->data(['url' => $data['url']]);
     }
 

@@ -28,7 +28,7 @@ class TreatmentSchedule
         }
 
         return match ($treatment->schedule) {
-            'weekdays' => in_array((int) $day->format('N'), $treatment->weekdays ?? [], true),
+            'weekdays' => in_array((int) $day->format('N'), array_map('intval', $treatment->weekdays ?? []), true),
             'interval' => $this->daysSinceStart($treatment, $date) % max(1, (int) $treatment->interval_days) === 0,
             default => true,
         };

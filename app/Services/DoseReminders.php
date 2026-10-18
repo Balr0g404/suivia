@@ -27,6 +27,8 @@ class DoseReminders
         $ids = TreatmentDose::query()
             ->withoutGlobalScopes()
             ->join('treatments', 'treatments.id', '=', 'treatment_doses.treatment_id')
+            ->join('users', 'users.id', '=', 'treatment_doses.user_id')
+            ->whereNull('users.disabled_at')
             ->where('treatment_doses.status', TreatmentDose::STATUS_PENDING)
             ->whereNull('treatment_doses.notified_at')
             ->whereNotNull('treatment_doses.due_at')

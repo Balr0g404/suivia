@@ -146,3 +146,10 @@ it('judges the end date on the local day of the dose, not the UTC day', function
 
     expect(app(DoseReminders::class)->send(now()))->toBe(1);
 });
+
+it('does not remind the accounts that are disabled', function () {
+    $dose = due('2026-10-20 21:00');
+    $dose->user->forceFill(['disabled_at' => now()])->save();
+
+    expect(app(DoseReminders::class)->send(now()))->toBe(0);
+});

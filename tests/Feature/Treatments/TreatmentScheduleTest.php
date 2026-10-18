@@ -45,3 +45,9 @@ it('never occurs when paused or as needed', function () {
     expect($schedule->occursOn(Treatment::factory()->paused()->make(), on('2026-03-02')))->toBeFalse()
         ->and($schedule->occursOn(Treatment::factory()->make(['schedule' => 'as_needed']), on('2026-03-02')))->toBeFalse();
 });
+
+it('reads weekdays stored as text', function () {
+    $treatment = Treatment::factory()->make(['schedule' => 'weekdays', 'weekdays' => ['1', '3', '5']]);
+
+    expect((new TreatmentSchedule)->occursOn($treatment, on('2026-03-02')))->toBeTrue();
+});

@@ -159,3 +159,44 @@ it('sends guests to the login page', function () {
     $this->get(route('treatments.manage'))->assertRedirect(route('login'));
     $this->post(route('treatments.store'), treatmentPayload())->assertRedirect(route('login'));
 });
+
+it('accepts the weekdays as the form sends them, text, and plans the right days', function () {
+    // 2026-10-20 is a Tuesday: ask for Tuesday and Thursday.
+    $this->post(route('treatments.store'), treatmentPayload(['schedule' => 'weekdays', 'weekdays' => ['2', '4']]))->assertRedirect();
+
+    $treatment = Treatment::query()->sole();
+
+    expect($treatment->weekdays)->toBe([2, 4])
+        ->and(TreatmentDose::query()->count())->toBe(2);
+});
+
+it('saves a treatment without reminder when the delay field is not sent', function () {
+    $payload = treatmentPayload(['remind' => false]);
+    unset($payload['reminder_delay_minutes']);
+
+    $this->post(route('treatments.store'), $payload)->assertSessionHasNoErrors()->assertRedirect();
+
+    expect(Treatment::query()->sole())->remind->toBeFalse()->reminder_delay_minutes->toBe(0);
+});
+
+it('does not ask for a time that has already gone by when the day is shown', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['times' => [['time' => '21:00', 'dose' => null]]]));
+    TreatmentDose::query()->delete();
+    Carbon::setTestNow(Carbon::parse('2026-10-20 22:00', 'Europe/Paris'));
+
+    $this->put(route('treatments.update', Treatment::query()->sole()), treatmentPayload(['times' => [['time' => '08:00', 'dose' => null]]]));
+    $this->get(route('dashboard'));
+    $this->get(route('treatments.show'));
+
+    expect(TreatmentDose::query()->get()->map(fn ($d) => $d->due_at->format('Y-m-d H:i'))->all())
+        ->toBe(['2026-10-21 08:00', '2026-10-22 08:00']);
+});
+
+it('does not create doses for far future days when browsing', function () {
+    $this->post(route('treatments.store'), treatmentPayload());
+    TreatmentDose::query()->delete();
+
+    $this->get(route('treatments.show', '2030-01-01'))->assertOk();
+
+    expect(TreatmentDose::query()->count())->toBe(0);
+});

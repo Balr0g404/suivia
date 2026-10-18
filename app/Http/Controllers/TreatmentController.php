@@ -123,6 +123,14 @@ class TreatmentController extends Controller
     {
         unset($data['times']);
 
+        // A form posts the weekdays as text ("1"); store numbers.
+        if (isset($data['weekdays'])) {
+            $data['weekdays'] = array_map('intval', $data['weekdays']);
+        }
+
+        // The delay field is not sent when the reminder is off.
+        $data['reminder_delay_minutes'] = (int) ($data['reminder_delay_minutes'] ?? 0);
+
         return $data + ['weekdays' => null, 'interval_days' => null];
     }
 

@@ -29,7 +29,7 @@ class SaveTreatmentRequest extends FormRequest
             'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$limit],
             'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on', 'before_or_equal:'.$limit],
             'remind' => ['required', 'boolean'],
-            'reminder_delay_minutes' => ['required', 'integer', 'between:0,720'],
+            'reminder_delay_minutes' => ['nullable', 'integer', 'between:0,720'],
             'times' => $asNeeded ? ['array', 'max:0'] : ['required', 'array', 'min:1', 'max:12'],
             'times.*.time' => ['required', 'date_format:H:i', 'distinct'],
             'times.*.dose' => ['nullable', 'string', 'max:120'],
