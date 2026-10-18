@@ -1,0 +1,44 @@
+// Service worker limited to notifications: it keeps nothing offline and leaves the app's own requests alone.
+self.addEventListener('push', (event) => {
+    const payload = event.data ? event.data.json() : {};
+
+    event.waitUntil(
+        self.registration.showNotification(payload.title || 'MyDiet', {
+            body: payload.body || '',
+            icon: payload.icon || '/icon-192.png',
+            tag: payload.tag,
+            data: payload.data || {},
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const target = new URL(
+        (event.notification.data && event.notification.data.url) ||
+            '/traitements',
+        self.location.origin,
+    );
+
+    // Only ever open pages of this site.
+    if (target.origin !== self.location.origin) {
+        return;
+    }
+
+    event.waitUntil(
+        self.clients
+            .matchAll({ type: 'window', includeUncontrolled: true })
+            .then((windows) => {
+                for (const client of windows) {
+                    if ('focus' in client) {
+                        return client
+                            .navigate(target.href)
+                            .then(() => client.focus());
+                    }
+                }
+
+                return self.clients.openWindow(target.href);
+            }),
+    );
+});

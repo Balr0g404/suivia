@@ -5,17 +5,33 @@ namespace App\Notifications;
 use App\Models\TreatmentDose;
 use App\Models\User;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
+use NotificationChannels\WebPush\WebPushMessage;
 
 class DoseReminderNotification extends Notification
 {
     public function __construct(public readonly TreatmentDose $dose) {}
 
     /**
-     * @return list<string>
+     * @return list<class-string|string>
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return $notifiable instanceof User && $notifiable->pushSubscriptions()->exists()
+            ? ['database', WebPushChannel::class]
+            : ['database'];
+    }
+
+    public function toWebPush(object $notifiable, Notification $notification): WebPushMessage
+    {
+        $data = $this->toArray($notifiable);
+
+        return (new WebPushMessage)
+            ->title((string) $data['title'])
+            ->body((string) $data['message'])
+            ->icon('/icon-192.png')
+            ->tag('dose-'.$this->dose->id)
+            ->data(['url' => $data['url']]);
     }
 
     /**

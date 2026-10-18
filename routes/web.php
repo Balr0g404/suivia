@@ -8,6 +8,7 @@ use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordChangeController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
@@ -62,6 +63,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('transit/interventions/{intervention}/end', [TransitInterventionController::class, 'end'])
         ->middleware('throttle:60,1')->name('transit.interventions.end');
 
+    Route::post('notifications/abonnement', [PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:30,1')->name('push.subscribe');
+    Route::delete('notifications/abonnement', [PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:30,1')->name('push.unsubscribe');
+    Route::post('notifications/essai', [PushSubscriptionController::class, 'test'])
+        ->middleware('throttle:6,1')->name('push.test');
     Route::post('notifications/lues', [NotificationController::class, 'markAllRead'])
         ->middleware('throttle:60,1')->name('notifications.read-all');
     Route::post('notifications/{notification}/lue', [NotificationController::class, 'markRead'])

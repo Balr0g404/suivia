@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
  * @property int $id
@@ -30,6 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $night_ends_at
  * @property bool $is_admin
  * @property bool $must_change_password
+ * @property bool $hide_medication_names
  * @property Carbon|null $disabled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -39,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasPushSubscriptions, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
      * In-memory defaults mirroring the column defaults, so a freshly created
@@ -68,6 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'height_cm' => 'integer',
             'is_admin' => 'boolean',
             'must_change_password' => 'boolean',
+            'hide_medication_names' => 'boolean',
             'disabled_at' => 'datetime',
         ];
     }
