@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/react';
-import { Check, RotateCcw, SkipForward } from 'lucide-react';
+import { Check, Clock, RotateCcw, SkipForward } from 'lucide-react';
+import { useState } from 'react';
 import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { Dose } from '@/types/treatments';
 
 const post = (url: string) => router.post(url, {}, { preserveScroll: true });
@@ -24,6 +26,54 @@ function Status({ dose }: { dose: Dose }) {
         <Badge variant="destructive">En retard</Badge>
     ) : (
         <Badge variant="outline">À prendre</Badge>
+    );
+}
+
+/** Changes the time a dose was taken at (taken a bit earlier or later than the button press). */
+function TakenTime({ dose }: { dose: Dose }) {
+    const [editing, setEditing] = useState(false);
+    const [time, setTime] = useState(dose.taken_time ?? '');
+
+    if (!editing) {
+        return (
+            <Button
+                variant="ghost"
+                className="min-h-11"
+                onClick={() => setEditing(true)}
+            >
+                <Clock /> Modifier l’heure
+            </Button>
+        );
+    }
+
+    return (
+        <div className="flex items-center gap-2">
+            <Input
+                type="time"
+                value={time}
+                aria-label={`Heure de prise de ${dose.name}`}
+                className="w-32 tabular-nums"
+                onChange={(event) => setTime(event.target.value)}
+            />
+            <Button
+                className="min-h-11"
+                disabled={time === ''}
+                onClick={() =>
+                    router.post(
+                        TreatmentDoseController.take.url(dose.id),
+                        {
+                            taken_at: `${(dose.taken_at ?? '').slice(0, 10)}T${time}`,
+                        },
+                        {
+                            preserveScroll: true,
+                            onSuccess: () => setEditing(false),
+                        },
+                    )
+                }
+            >
+                OK
+            </Button>
+        </div>
     );
 }
 
@@ -80,19 +130,24 @@ export function DoseList({ doses }: { doses: Dose[] }) {
                                 </Button>
                             </>
                         ) : (
-                            <Button
-                                variant="ghost"
-                                className="min-h-11"
-                                onClick={() =>
-                                    post(
-                                        TreatmentDoseController.reset.url(
-                                            dose.id,
-                                        ),
-                                    )
-                                }
-                            >
-                                <RotateCcw /> Remettre en attente
-                            </Button>
+                            <>
+                                {dose.status === 'taken' && (
+                                    <TakenTime dose={dose} />
+                                )}
+                                <Button
+                                    variant="ghost"
+                                    className="min-h-11"
+                                    onClick={() =>
+                                        post(
+                                            TreatmentDoseController.reset.url(
+                                                dose.id,
+                                            ),
+                                        )
+                                    }
+                                >
+                                    <RotateCcw /> Remettre en attente
+                                </Button>
+                            </>
                         )}
                     </div>
                 </li>

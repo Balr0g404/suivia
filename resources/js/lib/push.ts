@@ -130,3 +130,18 @@ export async function isSubscribed(): Promise<boolean> {
 export async function sendTestPush(): Promise<void> {
     await send(test.url(), 'POST', {});
 }
+
+/** Leaves this device out of the notifications of the person who signs out (a shared phone must not keep showing them). */
+export async function forgetThisDevice(): Promise<void> {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+        return;
+    }
+
+    const timeout = new Promise<void>((resolve) => setTimeout(resolve, 2000));
+
+    try {
+        await Promise.race([disablePush(), timeout]);
+    } catch {
+        // The sign-out must go on whatever happens here.
+    }
+}

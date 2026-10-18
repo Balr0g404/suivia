@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { pushSupport, urlBase64ToUint8Array, type PushEnv } from './push';
+import {
+    forgetThisDevice,
+    pushSupport,
+    urlBase64ToUint8Array,
+    type PushEnv,
+} from './push';
 
 const env = (overrides: Partial<PushEnv> = {}): PushEnv => ({
     hasServiceWorker: true,
@@ -42,5 +47,11 @@ describe('urlBase64ToUint8Array', () => {
         expect([...urlBase64ToUint8Array('AQID-_8')]).toEqual([
             1, 2, 3, 251, 255,
         ]);
+    });
+});
+
+describe('forgetThisDevice', () => {
+    it('never fails nor blocks the sign-out when the browser cannot do push', async () => {
+        await expect(forgetThisDevice()).resolves.toBeUndefined();
     });
 });

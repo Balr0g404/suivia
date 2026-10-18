@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveTreatmentRequest;
 use App\Models\Treatment;
+use App\Models\TreatmentDose;
 use App\Models\TreatmentTime;
 use App\Services\DoseGenerator;
 use App\Support\CalendarDay;
@@ -109,6 +110,13 @@ class TreatmentController extends Controller
 
         $treatment->update(['ends_on' => max(CalendarDay::today()->toDateString(), $treatment->starts_on->toDateString())]);
         $generator->resync($treatment->load('times'));
+
+        // Ending means "no more from now on": the slots still to come today go too (the day itself stays in the history).
+        TreatmentDose::query()
+            ->where('treatment_id', $treatment->id)
+            ->where('status', TreatmentDose::STATUS_PENDING)
+            ->where('due_at', '>=', now()->utc())
+            ->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement terminé.')]);
 

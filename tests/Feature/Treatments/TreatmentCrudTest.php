@@ -4,6 +4,7 @@ use App\Models\Treatment;
 use App\Models\TreatmentDose;
 use App\Models\TreatmentTime;
 use App\Models\User;
+use App\Services\DoseGenerator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -121,14 +122,14 @@ it('pauses and resumes a treatment, dropping then restoring future doses', funct
         ->and(TreatmentDose::query()->count())->toBe(3);
 });
 
-it('ends a treatment today and drops the doses to come', function () {
+it('ends a treatment now: the slots still to come today are dropped, what was taken stays', function () {
     $this->post(route('treatments.store'), treatmentPayload());
     $treatment = Treatment::query()->sole();
 
     $this->post(route('treatments.end', $treatment))->assertRedirect();
 
     expect($treatment->fresh()->ends_on->toDateString())->toBe('2026-10-20')
-        ->and(TreatmentDose::query()->count())->toBe(1);
+        ->and(TreatmentDose::query()->count())->toBe(0);
 });
 
 it('deletes a treatment with its times and doses', function () {
@@ -199,4 +200,16 @@ it('does not create doses for far future days when browsing', function () {
     $this->get(route('treatments.show', '2030-01-01'))->assertOk();
 
     expect(TreatmentDose::query()->count())->toBe(0);
+});
+
+it('keeps what was already taken today when a treatment is ended', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['times' => [['time' => '08:00', 'dose' => null], ['time' => '21:00', 'dose' => null]]]));
+    TreatmentDose::query()->delete();
+    $treatment = Treatment::query()->sole();
+    app(DoseGenerator::class)->generate($treatment->load('times'), now(), 1);
+    TreatmentDose::query()->whereTime('due_at', '<', '12:00')->update(['status' => 'taken', 'taken_at' => now()]);
+
+    $this->post(route('treatments.end', $treatment))->assertRedirect();
+
+    expect(TreatmentDose::query()->pluck('status')->all())->toBe(['taken']);
 });

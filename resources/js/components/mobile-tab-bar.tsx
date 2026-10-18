@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     Apple,
     ChartColumn,
@@ -27,7 +27,8 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
-import { dashboard, logout } from '@/routes';
+import { signOut } from '@/lib/sign-out';
+import { dashboard } from '@/routes';
 import { index as adminUsersIndex } from '@/routes/admin/users';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
@@ -164,18 +165,17 @@ export function MobileTabBar() {
                             </button>
                         </li>
                         <li>
-                            <Link
-                                href={logout()}
-                                as="button"
+                            <button
+                                type="button"
                                 onClick={() => {
                                     setOpen(false);
-                                    router.flushAll();
+                                    signOut();
                                 }}
                                 className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-base font-medium hover:bg-accent"
                             >
                                 <LogOut className="size-5" />
                                 Se déconnecter
-                            </Link>
+                            </button>
                         </li>
                     </ul>
                 </SheetContent>
