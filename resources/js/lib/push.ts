@@ -75,6 +75,21 @@ async function send(url: string, method: string, body: unknown): Promise<void> {
     }
 }
 
+/** Registers the service worker as soon as the app loads, so the browser can offer the installation. */
+export async function registerServiceWorker(
+    nav: Navigator = navigator,
+): Promise<void> {
+    if (!('serviceWorker' in nav)) {
+        return;
+    }
+
+    try {
+        await nav.serviceWorker.register('/sw.js');
+    } catch {
+        // The app works without it.
+    }
+}
+
 /** Registers the service worker, asks for the permission and gives the subscription to the server. */
 export async function enablePush(publicKey: string): Promise<void> {
     const registration = await navigator.serviceWorker.register('/sw.js');

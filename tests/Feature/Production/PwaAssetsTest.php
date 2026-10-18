@@ -14,13 +14,15 @@ it('ships a manifest that makes the app installable on the treatments page', fun
     }
 });
 
-it('ships a service worker that only handles notifications', function () {
+it('ships a service worker that handles notifications and leaves requests alone', function () {
     $worker = file_get_contents(public_path('sw.js'));
 
     expect($worker)->toContain("addEventListener('push'")
         ->and($worker)->toContain("addEventListener('notificationclick'")
         ->and($worker)->toContain('clients.claim()')
-        ->and($worker)->not->toContain('fetch')
+        // Chrome only offers the installation to a site whose worker listens to fetch; it must stay a pass-through.
+        ->and($worker)->toContain("addEventListener('fetch'")
+        ->and($worker)->not->toContain('respondWith')
         ->and($worker)->not->toContain('caches');
 });
 

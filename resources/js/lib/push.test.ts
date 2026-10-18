@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
     forgetThisDevice,
+    registerServiceWorker,
     pushSupport,
     urlBase64ToUint8Array,
     type PushEnv,
@@ -53,5 +54,36 @@ describe('urlBase64ToUint8Array', () => {
 describe('forgetThisDevice', () => {
     it('never fails nor blocks the sign-out when the browser cannot do push', async () => {
         await expect(forgetThisDevice()).resolves.toBeUndefined();
+    });
+});
+
+describe('registerServiceWorker', () => {
+    it('registers the worker so the browser can offer the installation', async () => {
+        const calls: string[] = [];
+        const nav = {
+            serviceWorker: {
+                register: (url: string) => {
+                    calls.push(url);
+
+                    return Promise.resolve({});
+                },
+            },
+        } as unknown as Navigator;
+
+        await registerServiceWorker(nav);
+
+        expect(calls).toEqual(['/sw.js']);
+    });
+
+    it('does nothing without service worker support and never throws', async () => {
+        await expect(
+            registerServiceWorker({} as Navigator),
+        ).resolves.toBeUndefined();
+
+        const failing = {
+            serviceWorker: { register: () => Promise.reject(new Error('no')) },
+        } as unknown as Navigator;
+
+        await expect(registerServiceWorker(failing)).resolves.toBeUndefined();
     });
 });

@@ -12,6 +12,10 @@ self.addEventListener('push', (event) => {
     );
 });
 
+// Chrome only offers "Install the app" to a site whose worker listens to fetch. This listener answers nothing:
+// every request goes to the network as if there were no worker.
+self.addEventListener('fetch', () => {});
+
 self.addEventListener('install', () => self.skipWaiting());
 
 // Take control of the open pages at once, so a click on a notification can steer them.
