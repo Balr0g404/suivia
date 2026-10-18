@@ -30,6 +30,8 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 | `MAIL_MAILER` | imposée par défaut | `smtp` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | défauts prévus pour mailcow | `mail.example.com`, `587`, `suivia@example.com`, `suivia@example.com` |
 | `MAIL_PASSWORD` | **à fournir** | mot de passe de la boîte `suivia@example.com` (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | **à générer une seule fois** | clés des notifications du téléphone, voir section 8 ter |
+| `VAPID_SUBJECT` | à saisir | `mailto:suivia@example.com` |
 | `MAIL_SCHEME` | optionnelle | vide pour le port 587 (STARTTLS) ; `smtps` si vous passez au port 465 |
 
 **`APP_KEY`** : générez-la une fois, hors du serveur (`echo "base64:$(openssl rand -base64 32)"`), collez-la dans Coolify et **conservez-la ailleurs que sur le VPS**. Elle ne doit jamais être régénérée au build ni au démarrage : la changer invalide les sessions et les données chiffrées.
@@ -122,6 +124,18 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 
 Elle ajoute trois migrations (repas fixes, nutriments élargis et marque/code-barres, objectifs) exécutées automatiquement au démarrage. Aucune donnée n'est supprimée (testé sur 2 400 entrées synthétiques) et le libellé d'origine des entrées est conservé, mais **il n'y a pas de sauvegarde automatique** : faites un `pg_dump` manuel (section 8) avant ce déploiement. Les entrées existantes sont rangées dans les cinq repas d'après leur libellé (« Déjeuner », « Goûter »… ; tout le reste dans « Autre »).
 
+## 8 ter. Traitements, rappels et notifications
+
+Le module « Traitements » ajoute un service **`scheduler`** au Compose (même image que `app`, commande `php artisan schedule:work`, sans port ni healthcheck). Il envoie les rappels de prise chaque minute et prépare les prises de la nuit ; **il doit tourner** (*Running* dans Coolify), sinon aucun rappel n'est envoyé. Il démarre après `app`, donc après les migrations (trois nouvelles : traitements, notifications, abonnements push).
+
+Notifications sur l'écran du téléphone (Web Push, sans service tiers) :
+
+1. Générez les clés une seule fois, hors du serveur : `php artisan webpush:vapid --show` (en local, Sail). Collez `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` dans Coolify et **conservez-les ailleurs que sur le VPS** : les changer désabonne tous les appareils.
+2. Déployez, puis sur le téléphone : ouvrez `https://suivia.example.com`, menu de Chrome → *Installer l'application*, ouvrez MyDiet depuis son icône, *Paramètres → Notifications → Activer sur cet appareil*, autorisez, puis *Envoyer une notification d'essai*.
+3. Sans installation ou si la permission est refusée, seule la cloche dans l'application fonctionne. Sur iPhone, l'installation sur l'écran d'accueil est obligatoire.
+
+Le texte du rappel contient le nom du médicament ; l'option *Masquer le nom des médicaments* (Paramètres → Notifications) le remplace par « Vous avez une prise à effectuer » sur l'écran verrouillé. Un rappel part une seule fois, jamais répété, et n'est plus envoyé s'il a plus de 6 heures de retard (planificateur arrêté).
+
 ## 9. Limites connues
 
 - Aucune sauvegarde automatique : la perte du volume `postgres-data` ou du VPS fait perdre les saisies postérieures à l'import du tableur.
@@ -136,4 +150,4 @@ Contrôle navigateur (Chromium headless sur l'image de production, port loopback
 
 Caméra et lecture du tableau nutritionnel : `Permissions-Policy` autorise `camera=(self)` ; la CSP ajoute seulement `'wasm-unsafe-eval'` et `worker-src 'self'`. La lecture utilise PaddleOCR (modèles ONNX, onnxruntime-web en un seul fil) dans un Web Worker : les modèles (≈ 10 Mo, révision Hugging Face épinglée et SHA-256 vérifié au build par `scripts/fetch-ocr-models.mjs`) et les fichiers WebAssembly (≈ 11 Mo) sont servis par l'application sous `/ocr/models/<empreinte>/` et `/ocr/ort-<version>/`, avec un cache de longue durée (les noms changent quand le contenu change). Au premier scan, le téléphone les télécharge une fois ; ensuite ils viennent du cache. Aucun CDN, et les photos ne quittent jamais le navigateur. Si WebAssembly est indisponible, un message invite à saisir à la main.
 
-Suite de référence : `composer ci:check` (782 tests Pest et 42 tests Vitest), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.
+Suite de référence : `composer ci:check` (plus de 870 tests Pest et 200 tests Vitest), `npm run build`, `npm run check:contrast`, `node scripts/check-date-only.mjs`, `composer audit` et `npm audit --audit-level=high` sans erreur.

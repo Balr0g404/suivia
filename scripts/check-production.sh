@@ -28,6 +28,9 @@ cat > "$TMP/env" <<ENV
 APP_KEY=base64:$(openssl rand -base64 32)
 APP_URL=https://diet.example.test
 DB_PASSWORD=$(openssl rand -hex 16)
+VAPID_SUBJECT=mailto:diet@example.test
+VAPID_PUBLIC_KEY=$(openssl rand -base64 65 | tr '+/' '-_' | tr -d '=\n')
+VAPID_PRIVATE_KEY=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')
 ENV
 cat > "$TMP/override.yml" <<YML
 services:
@@ -35,6 +38,8 @@ services:
     image: $IMAGE
     ports:
       - "127.0.0.1:$PORT:8080"
+  scheduler:
+    image: $IMAGE
 YML
 
 dc() { docker compose -p "$PROJECT" --env-file "$TMP/env" -f "$COMPOSE_FILE" -f "$TMP/override.yml" "$@"; }
@@ -58,8 +63,17 @@ assert app["environment"]["APP_ENV"] == "production"
 assert app["depends_on"]["postgres"]["condition"] == "service_healthy"
 assert "no-new-privileges:true" in app["security_opt"]
 assert app["cap_drop"] == ["ALL"]
+scheduler = cfg["services"]["scheduler"]
+assert scheduler["command"] == ["php", "artisan", "schedule:work"], "le planificateur doit lancer schedule:work"
+assert scheduler["entrypoint"] == [], "le planificateur ne passe pas par l entrypoint du serveur web"
+assert scheduler["depends_on"]["app"]["condition"] == "service_healthy", "le planificateur attend les migrations"
+assert scheduler["environment"]["DB_HOST"] == "postgres"
+for var in ("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"):
+    assert app["environment"][var], f"{var} absente de app"
+    assert scheduler["environment"][var], f"{var} absente du planificateur"
+assert "no-new-privileges:true" in scheduler["security_opt"] and scheduler["cap_drop"] == ["ALL"]
 ' || fail "assertions Compose"
-    for var in APP_KEY APP_URL DB_PASSWORD; do
+    for var in APP_KEY APP_URL DB_PASSWORD VAPID_SUBJECT VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
         grep -v "^$var=" "$TMP/env" > "$TMP/env.missing"
         if docker compose --env-file "$TMP/env.missing" -f "$COMPOSE_FILE" config --quiet >/dev/null 2>&1; then
             fail "Compose accepte l'absence de $var"
@@ -84,6 +98,10 @@ check_image() {
         in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
     done
     in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
+    for ext in curl openssl; do
+        in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
+    done
+    in_image 'ls /app/public/manifest.webmanifest /app/public/sw.js /app/public/icon-192.png /app/public/icon-512.png >/dev/null' || fail "fichiers de l'application installable absents"
     in_image 'ls /app/public/ocr/models/*/det.onnx /app/public/ocr/models/*/rec.onnx /app/public/ocr/models/*/dict.txt /app/public/ocr/ort-*/ort-wasm-simd-threaded.wasm >/dev/null' || fail "modèles ou moteur WebAssembly absents de l'image"
     in_image 'test ! -e /app/.env && test ! -e /app/docs && test ! -e /app/tests && test ! -e /app/node_modules' || fail "fichiers de développement dans l'image"
     in_image 'test -z "$(find / -xdev \( -name "*.xlsx" -o -name "*.dump" -o -name "*.sqlite*" \) -not -path "/proc/*" -not -path "/usr/*" 2>/dev/null)"' || fail "classeur ou dump dans l'image"
@@ -110,13 +128,20 @@ psql_db() { dc exec -T postgres psql -v ON_ERROR_STOP=1 -U "$DB_USER" -d mydiet 
 
 check_stack() {
     build_image
-    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
+    dc up -d --no-build --wait --wait-timeout 180 app scheduler >"$TMP/up.log" 2>&1 || { cat "$TMP/up.log" >&2; dc logs --no-color app scheduler >&2 || true; fail "démarrage de la stack"; }
     wait_code /up 200 30 || fail "/up ne répond pas 200"
     wait_code /login 200 10 || fail "/login ne répond pas 200"
     ocr_dir="$(python3 -c "import json; print(json.load(open('scripts/ocr-models.json'))['directory'])")"
     ort_version="$(python3 -c "import json; print(json.load(open('package.json'))['dependencies']['onnxruntime-web'])")"
     curl -sI "http://127.0.0.1:$PORT/ocr/models/$ocr_dir/det.onnx" | grep -qi '^cache-control: public, max-age=31536000, immutable' || fail "modèle OCR sans cache long"
     curl -sI "http://127.0.0.1:$PORT/ocr/ort-$ort_version/ort-wasm-simd-threaded.wasm" | grep -qi '^content-type: application/wasm' || fail "le .wasm n'est pas servi en application/wasm"
+    curl -sI "http://127.0.0.1:$PORT/manifest.webmanifest" | grep -qi '^content-type: application/manifest+json' || fail "manifeste non servi en application/manifest+json"
+    curl -sI "http://127.0.0.1:$PORT/sw.js" | grep -qiE '^content-type: (text|application)/javascript' || fail "sw.js non servi en JavaScript"
+    curl -sI "http://127.0.0.1:$PORT/sw.js" | grep -qi '^cache-control: no-cache' || fail "sw.js doit être revalidé à chaque visite"
+    schedule="$(dc exec -T scheduler php artisan schedule:list 2>&1)" || fail "schedule:list"
+    echo "$schedule" | grep -q 'treatments:remind' || fail "rappels non planifiés"
+    echo "$schedule" | grep -q 'treatments:generate' || fail "génération des prises non planifiée"
+    [ "$(dc ps --status running --services | grep -c '^scheduler$')" = 1 ] || fail "le planificateur ne tourne pas"
     psql_db "select count(*) from migrations" | grep -qE '^[1-9]' || fail "migrations non appliquées"
     psql_db "create table check_marker (v text); insert into check_marker values ('synthetique')" >/dev/null
     dc down >/dev/null 2>&1 || fail "arrêt de la stack"
@@ -161,7 +186,7 @@ artisan() { dc exec -T app php artisan "$@"; }
 
 check_accounts() {
     build_image
-    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { dc logs --no-color app >&2 || true; fail "démarrage de la stack"; }
+    dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || { cat "$TMP/up.log" >&2; dc logs --no-color app scheduler >&2 || true; fail "démarrage de la stack"; }
     local pass_a pass_b out
     pass_a="Aa1!$(openssl rand -hex 12)"; pass_b="Bb2?$(openssl rand -hex 12)"
     artisan app:create-admin a@example.test --name=Alice --password="$pass_a" >/dev/null || fail "création du compte A"
