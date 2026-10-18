@@ -71,8 +71,8 @@ services:
             context: .
             target: app
         restart: unless-stopped
-        entrypoint: []
-        command: ['php', 'artisan', 'schedule:work']
+        # Replaces the web entrypoint (which would run migrations and start the server) with the scheduler itself.
+        entrypoint: ['php', 'artisan', 'schedule:work']
         environment: *app-environment
         # The base image checks the web server's admin endpoint, which this container does not run.
         healthcheck:

@@ -64,8 +64,8 @@ assert app["depends_on"]["postgres"]["condition"] == "service_healthy"
 assert "no-new-privileges:true" in app["security_opt"]
 assert app["cap_drop"] == ["ALL"]
 scheduler = cfg["services"]["scheduler"]
-assert scheduler["command"] == ["php", "artisan", "schedule:work"], "le planificateur doit lancer schedule:work"
-assert scheduler["entrypoint"] == [], "le planificateur ne passe pas par l entrypoint du serveur web"
+assert scheduler["entrypoint"] == ["php", "artisan", "schedule:work"], "le planificateur doit lancer schedule:work à la place de l entrypoint du serveur web"
+assert not scheduler.get("command"), "pas de command : le planificateur est lancé par l entrypoint (un entrypoint vide n est pas accepté par toutes les versions de Compose)"
 assert scheduler["depends_on"]["app"]["condition"] == "service_healthy", "le planificateur attend les migrations"
 assert scheduler["environment"]["DB_HOST"] == "postgres"
 for var in ("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"):
