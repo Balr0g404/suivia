@@ -21,7 +21,7 @@ class TreatmentController extends Controller
     {
         $today = CalendarDay::today()->toDateString();
 
-        $treatments = $request->user()->treatments()->with('times')->orderBy('name')->orderBy('id')->get()
+        $treatments = $request->user()->treatments()->whereNull('archived_at')->with('times')->orderBy('name')->orderBy('id')->get()
             ->map(fn (Treatment $treatment): array => [
                 'id' => $treatment->id,
                 'name' => $treatment->name,
@@ -68,6 +68,7 @@ class TreatmentController extends Controller
     public function update(SaveTreatmentRequest $request, Treatment $treatment, DoseGenerator $generator): RedirectResponse
     {
         Gate::authorize('update', $treatment);
+        abort_if($treatment->archived_at !== null, 404);
 
         DB::transaction(function () use ($request, $treatment) {
             $treatment->update($this->attributes($request->validated()));
@@ -84,8 +85,11 @@ class TreatmentController extends Controller
     public function destroy(Treatment $treatment): RedirectResponse
     {
         Gate::authorize('delete', $treatment);
+        abort_if($treatment->archived_at !== null, 404);
 
-        $treatment->delete();
+        // Archived, not erased: what was taken or skipped stays in the history, the rest of the plan goes.
+        $treatment->forceFill(['archived_at' => now()])->save();
+        $treatment->doses()->where('status', TreatmentDose::STATUS_PENDING)->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement supprimé.')]);
 
@@ -95,6 +99,7 @@ class TreatmentController extends Controller
     public function pause(Treatment $treatment, DoseGenerator $generator): RedirectResponse
     {
         Gate::authorize('update', $treatment);
+        abort_if($treatment->archived_at !== null, 404);
 
         $treatment->update(['paused' => ! $treatment->paused]);
         $generator->resync($treatment->load('times'));
@@ -107,6 +112,7 @@ class TreatmentController extends Controller
     public function end(Treatment $treatment, DoseGenerator $generator): RedirectResponse
     {
         Gate::authorize('update', $treatment);
+        abort_if($treatment->archived_at !== null, 404);
 
         $treatment->update(['ends_on' => max(CalendarDay::today()->toDateString(), $treatment->starts_on->toDateString())]);
         $generator->resync($treatment->load('times'));

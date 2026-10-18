@@ -13,7 +13,7 @@ class TreatmentSchedule
      */
     public function occursOn(Treatment $treatment, CarbonInterface $day): bool
     {
-        if ($treatment->paused || $treatment->schedule === 'as_needed') {
+        if ($treatment->paused || $treatment->archived_at !== null || $treatment->schedule === 'as_needed') {
             return false;
         }
 

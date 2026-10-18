@@ -19,6 +19,7 @@ class GenerateDoses extends Command
         Treatment::query()
             ->withoutGlobalScopes()
             ->where('paused', false)
+            ->whereNull('archived_at')
             ->where('schedule', '!=', 'as_needed')
             ->with('times')
             ->each(function (Treatment $treatment) use ($generator, &$created): void {

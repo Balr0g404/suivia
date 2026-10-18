@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\UtcDateTime;
 use App\Models\Concerns\OwnedByUser;
 use Database\Factories\TreatmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property bool $paused
  * @property bool $remind
  * @property int $reminder_delay_minutes
+ * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -51,6 +53,7 @@ class Treatment extends Model
             'paused' => 'boolean',
             'remind' => 'boolean',
             'reminder_delay_minutes' => 'integer',
+            'archived_at' => UtcDateTime::class,
         ];
     }
 

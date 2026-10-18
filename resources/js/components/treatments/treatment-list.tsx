@@ -122,7 +122,7 @@ export function TreatmentList({ treatments, onEdit }: Props) {
                             onClick={() => {
                                 if (
                                     window.confirm(
-                                        `Supprimer « ${item.name} » et tout son historique de prises ?`,
+                                        `Supprimer « ${item.name} » ? Il disparaît de la liste et n’y aura plus de rappel ; les prises déjà notées restent dans l’historique.`,
                                     )
                                 ) {
                                     router.delete(

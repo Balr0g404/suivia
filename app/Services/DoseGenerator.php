@@ -73,6 +73,7 @@ class DoseGenerator
             ->withoutGlobalScopes()
             ->where('user_id', $user->id)
             ->where('paused', false)
+            ->whereNull('archived_at')
             ->where('schedule', '!=', 'as_needed')
             ->with('times')
             ->each(fn (Treatment $treatment) => $this->generate($treatment, $day, 1, $date === $today ? now() : null));

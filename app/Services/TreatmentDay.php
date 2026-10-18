@@ -40,6 +40,7 @@ class TreatmentDay
             ->where('user_id', $user->id)
             ->where('schedule', 'as_needed')
             ->where('paused', false)
+            ->whereNull('archived_at')
             ->orderBy('name')
             ->get()
             ->map(fn (Treatment $treatment): array => [

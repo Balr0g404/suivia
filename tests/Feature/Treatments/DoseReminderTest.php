@@ -153,3 +153,10 @@ it('does not remind the accounts that are disabled', function () {
 
     expect(app(DoseReminders::class)->send(now()))->toBe(0);
 });
+
+it('does not remind the doses of an archived treatment', function () {
+    $dose = due('2026-10-20 21:00');
+    $dose->treatment->forceFill(['archived_at' => now()])->save();
+
+    expect(app(DoseReminders::class)->send(now()))->toBe(0);
+});

@@ -34,6 +34,7 @@ class DoseReminders
             ->whereNotNull('treatment_doses.due_at')
             ->where('treatments.remind', true)
             ->where('treatments.paused', false)
+            ->whereNull('treatments.archived_at')
             ->whereRaw('(treatments.ends_on IS NULL OR treatments.ends_on >= (treatment_doses.due_at AT TIME ZONE ?)::date)', [(string) config('app.timezone')])
             ->whereRaw("treatment_doses.due_at + (treatments.reminder_delay_minutes * interval '1 minute') <= ?", [$instant])
             ->whereRaw("treatment_doses.due_at + (treatments.reminder_delay_minutes * interval '1 minute') > ?", [$oldest])

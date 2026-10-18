@@ -49,6 +49,7 @@ class TreatmentDoseController extends Controller
     {
         Gate::authorize('update', $treatment);
 
+        abort_if($treatment->archived_at !== null, 404);
         abort_unless($treatment->schedule === 'as_needed', 422);
 
         TreatmentDose::create([

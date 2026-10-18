@@ -132,14 +132,43 @@ it('ends a treatment now: the slots still to come today are dropped, what was ta
         ->and(TreatmentDose::query()->count())->toBe(0);
 });
 
-it('deletes a treatment with its times and doses', function () {
+it('deleting a treatment archives it: it disappears but its taken doses stay in the history', function () {
     $this->post(route('treatments.store'), treatmentPayload());
+    $treatment = Treatment::query()->sole();
+    TreatmentDose::query()->orderBy('due_at')->first()->update(['status' => 'taken', 'taken_at' => now()]);
 
-    $this->delete(route('treatments.destroy', Treatment::query()->sole()))->assertRedirect(route('treatments.manage'));
+    $this->delete(route('treatments.destroy', $treatment))->assertRedirect(route('treatments.manage'));
 
-    expect(DB::table('treatments')->count())->toBe(0)
-        ->and(DB::table('treatment_times')->count())->toBe(0)
-        ->and(DB::table('treatment_doses')->count())->toBe(0);
+    expect($treatment->fresh()->archived_at)->not->toBeNull()
+        ->and(TreatmentDose::query()->pluck('status')->all())->toBe(['taken']);
+
+    $this->get(route('treatments.manage'))->assertInertia(fn (Assert $page) => $page->has('treatments', 0));
+    $this->get(route('treatments.show'))->assertInertia(fn (Assert $page) => $page->where('doses.0.name', 'Bilastine')->where('doses.0.status', 'taken'));
+});
+
+it('does not touch an archived treatment any more', function () {
+    $this->post(route('treatments.store'), treatmentPayload());
+    $treatment = Treatment::query()->sole();
+    $this->delete(route('treatments.destroy', $treatment));
+
+    $this->put(route('treatments.update', $treatment), treatmentPayload())->assertNotFound();
+    $this->post(route('treatments.pause', $treatment))->assertNotFound();
+    $this->post(route('treatments.end', $treatment))->assertNotFound();
+    $this->delete(route('treatments.destroy', $treatment))->assertNotFound();
+
+    app(DoseGenerator::class)->resync($treatment->fresh()->load('times'));
+    $this->artisan('treatments:generate');
+    $this->get(route('dashboard'));
+
+    expect(TreatmentDose::query()->count())->toBe(0);
+});
+
+it('does not list an archived as needed treatment', function () {
+    $treatment = Treatment::factory()->for($this->user)->create(['schedule' => 'as_needed']);
+    $this->delete(route('treatments.destroy', $treatment));
+
+    $this->get(route('treatments.show'))->assertInertia(fn (Assert $page) => $page->where('asNeeded', []));
+    $this->post(route('treatments.doses.store', $treatment))->assertNotFound();
 });
 
 it('does not let one user touch another one s treatment', function () {
