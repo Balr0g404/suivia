@@ -3,6 +3,7 @@ import {
     ChartColumn,
     Droplets,
     NotebookPen,
+    Pill,
     Sun,
     Scale,
     Target,
@@ -14,6 +15,7 @@ import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
 import { index as statsIndex } from '@/routes/stats';
+import { manage as treatmentsManage } from '@/routes/treatments';
 import { show as transitShow } from '@/routes/transit';
 import { index as weightIndex } from '@/routes/weight';
 import type { NavGroup } from '@/types';
@@ -45,6 +47,11 @@ export function navGroups(isAdmin: boolean): NavGroup[] {
             label: 'Santé',
             items: [
                 { title: 'Suivi transit', href: transitShow(), icon: Droplets },
+                {
+                    title: 'Traitements',
+                    href: treatmentsManage(),
+                    icon: Pill,
+                },
                 { title: 'Poids', href: weightIndex(), icon: Scale },
             ],
         },

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vite-plus/test';
+import { treatmentSummary } from './treatments';
+
+const base = {
+    weekdays: null,
+    interval_days: null,
+    times: [{ time: '21:00', dose: null }],
+};
+
+describe('treatmentSummary', () => {
+    it('says every day', () => {
+        expect(treatmentSummary({ ...base, schedule: 'daily' })).toBe(
+            'Tous les jours à 21:00',
+        );
+    });
+
+    it('lists the weekdays and several times', () => {
+        expect(
+            treatmentSummary({
+                ...base,
+                schedule: 'weekdays',
+                weekdays: [1, 3, 5],
+                times: [
+                    { time: '08:00', dose: null },
+                    { time: '20:00', dose: null },
+                ],
+            }),
+        ).toBe('Lun., mer., ven. à 08:00 et 20:00');
+    });
+
+    it('says every N days', () => {
+        expect(
+            treatmentSummary({
+                ...base,
+                schedule: 'interval',
+                interval_days: 3,
+                times: [{ time: '09:00', dose: null }],
+            }),
+        ).toBe('Tous les 3 jours à 09:00');
+    });
+
+    it('says as needed', () => {
+        expect(
+            treatmentSummary({ ...base, schedule: 'as_needed', times: [] }),
+        ).toBe('À la demande');
+    });
+});

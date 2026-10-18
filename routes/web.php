@@ -13,6 +13,7 @@ use App\Http\Controllers\TransitEventController;
 use App\Http\Controllers\TransitInterventionController;
 use App\Http\Controllers\TransitSettingsController;
 use App\Http\Controllers\TransitStatsController;
+use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.interventions.destroy');
     Route::post('transit/interventions/{intervention}/end', [TransitInterventionController::class, 'end'])
         ->middleware('throttle:60,1')->name('transit.interventions.end');
+
+    Route::get('traitements/gestion', [TreatmentController::class, 'manage'])->name('treatments.manage');
+    Route::post('traitements', [TreatmentController::class, 'store'])
+        ->middleware('throttle:60,1')->name('treatments.store');
+    Route::put('traitements/{treatment}', [TreatmentController::class, 'update'])
+        ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.update');
+    Route::delete('traitements/{treatment}', [TreatmentController::class, 'destroy'])
+        ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.destroy');
+    Route::post('traitements/{treatment}/pause', [TreatmentController::class, 'pause'])
+        ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.pause');
+    Route::post('traitements/{treatment}/fin', [TreatmentController::class, 'end'])
+        ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.end');
 
     Route::put('transit/settings/night', [TransitSettingsController::class, 'updateNight'])
         ->middleware('throttle:60,1')->name('transit.settings.night');

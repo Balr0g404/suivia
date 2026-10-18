@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\SaveTreatmentRequest;
+use App\Models\Treatment;
+use App\Models\TreatmentTime;
+use App\Services\DoseGenerator;
+use App\Support\CalendarDay;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class TreatmentController extends Controller
+{
+    public function manage(Request $request): Response
+    {
+        $today = CalendarDay::today()->toDateString();
+
+        $treatments = $request->user()->treatments()->with('times')->orderBy('name')->orderBy('id')->get()
+            ->map(fn (Treatment $treatment): array => [
+                'id' => $treatment->id,
+                'name' => $treatment->name,
+                'dose' => $treatment->dose,
+                'notes' => $treatment->notes,
+                'schedule' => $treatment->schedule,
+                'weekdays' => $treatment->weekdays,
+                'interval_days' => $treatment->interval_days,
+                'starts_on' => $treatment->starts_on->toDateString(),
+                'ends_on' => $treatment->ends_on?->toDateString(),
+                'paused' => $treatment->paused,
+                'remind' => $treatment->remind,
+                'reminder_delay_minutes' => $treatment->reminder_delay_minutes,
+                'times' => $treatment->times->map(fn (TreatmentTime $time): array => ['time' => $time->time, 'dose' => $time->dose])->values()->all(),
+                'status' => self::status($treatment, $today),
+            ]);
+
+        $rank = ['active' => 0, 'paused' => 1, 'planned' => 2, 'ended' => 3];
+
+        return Inertia::render('treatments/manage', [
+            'today' => $today,
+            'treatments' => array_values($treatments->sortBy(fn (array $item) => $rank[$item['status']])->values()->all()),
+        ]);
+    }
+
+    public function store(SaveTreatmentRequest $request, DoseGenerator $generator): RedirectResponse
+    {
+        Gate::authorize('create', Treatment::class);
+
+        $treatment = DB::transaction(function () use ($request) {
+            $treatment = Treatment::create($this->attributes($request->validated()));
+            $this->syncTimes($treatment, $request->validated('times') ?? []);
+
+            return $treatment;
+        });
+
+        $generator->resync($treatment->load('times'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement enregistré.')]);
+
+        return to_route('treatments.manage');
+    }
+
+    public function update(SaveTreatmentRequest $request, Treatment $treatment, DoseGenerator $generator): RedirectResponse
+    {
+        Gate::authorize('update', $treatment);
+
+        DB::transaction(function () use ($request, $treatment) {
+            $treatment->update($this->attributes($request->validated()));
+            $this->syncTimes($treatment, $request->validated('times') ?? []);
+        });
+
+        $generator->resync($treatment->load('times'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement modifié.')]);
+
+        return to_route('treatments.manage');
+    }
+
+    public function destroy(Treatment $treatment): RedirectResponse
+    {
+        Gate::authorize('delete', $treatment);
+
+        $treatment->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement supprimé.')]);
+
+        return to_route('treatments.manage');
+    }
+
+    public function pause(Treatment $treatment, DoseGenerator $generator): RedirectResponse
+    {
+        Gate::authorize('update', $treatment);
+
+        $treatment->update(['paused' => ! $treatment->paused]);
+        $generator->resync($treatment->load('times'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $treatment->paused ? __('Traitement mis en pause.') : __('Traitement repris.')]);
+
+        return to_route('treatments.manage');
+    }
+
+    public function end(Treatment $treatment, DoseGenerator $generator): RedirectResponse
+    {
+        Gate::authorize('update', $treatment);
+
+        $treatment->update(['ends_on' => max(CalendarDay::today()->toDateString(), $treatment->starts_on->toDateString())]);
+        $generator->resync($treatment->load('times'));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Traitement terminé.')]);
+
+        return to_route('treatments.manage');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function attributes(array $data): array
+    {
+        unset($data['times']);
+
+        return $data + ['weekdays' => null, 'interval_days' => null];
+    }
+
+    /**
+     * Keeps the rows of times that stay (so their history stays attached), adds the new ones, drops the others.
+     *
+     * @param  list<array{time: string, dose?: string|null}>  $times
+     */
+    private function syncTimes(Treatment $treatment, array $times): void
+    {
+        $wanted = collect($times)->keyBy('time');
+
+        $treatment->times()->whereNotIn('time', $wanted->keys()->all())->delete();
+
+        foreach ($wanted as $time => $row) {
+            $treatment->times()->updateOrCreate(['time' => $time], ['dose' => $row['dose'] ?? null]);
+        }
+    }
+
+    private static function status(Treatment $treatment, string $today): string
+    {
+        return match (true) {
+            $treatment->paused => 'paused',
+            $treatment->ends_on !== null && $treatment->ends_on->toDateString() < $today => 'ended',
+            $treatment->starts_on->toDateString() > $today => 'planned',
+            default => 'active',
+        };
+    }
+}
