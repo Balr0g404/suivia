@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Treatment;
 use App\Models\TreatmentDose;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,25 @@ class DoseGenerator
         }
 
         return $created;
+    }
+
+    /**
+     * Makes sure the doses of today and the next days exist for every active treatment of a user
+     * (the nightly job normally did it; this covers a treatment created since).
+     */
+    public function ensureFor(User $user, CarbonInterface $day): void
+    {
+        if ($day->format('Y-m-d') < now()->format('Y-m-d')) {
+            return;
+        }
+
+        Treatment::query()
+            ->withoutGlobalScopes()
+            ->where('user_id', $user->id)
+            ->where('paused', false)
+            ->where('schedule', '!=', 'as_needed')
+            ->with('times')
+            ->each(fn (Treatment $treatment) => $this->generate($treatment, $day, 1));
     }
 
     /**

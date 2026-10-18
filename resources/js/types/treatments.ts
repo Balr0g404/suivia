@@ -18,3 +18,31 @@ export type Treatment = {
     times: TreatmentTimeSlot[];
     status: 'active' | 'paused' | 'planned' | 'ended';
 };
+
+export type DoseStatus = 'pending' | 'taken' | 'skipped';
+
+export type Dose = {
+    id: number;
+    treatment_id: number;
+    name: string;
+    dose: string | null;
+    time: string;
+    status: DoseStatus;
+    taken_at: string | null;
+    taken_time: string | null;
+    overdue: boolean;
+};
+
+export type DoseSummary = {
+    expected: number;
+    taken: number;
+    skipped: number;
+    pending: number;
+};
+
+export type AsNeeded = {
+    id: number;
+    name: string;
+    dose: string | null;
+    intakes: { id: number; time: string }[];
+};

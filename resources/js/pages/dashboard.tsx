@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Droplets, NotebookPen, Plus, Scale } from 'lucide-react';
+import { Droplets, NotebookPen, Pill, Plus, Scale } from 'lucide-react';
 import { BudgetRing } from '@/components/journal/budget-ring';
 import { DayTotals } from '@/components/journal/day-totals';
 import { PageHeader } from '@/components/page-header';
@@ -10,12 +10,14 @@ import { formatNumber } from '@/lib/nutrition';
 import { dashboard } from '@/routes';
 import { show as journalShow } from '@/routes/journal';
 import { show as transitShow } from '@/routes/transit';
+import { show as treatmentsShow } from '@/routes/treatments';
 import { index as weightIndex } from '@/routes/weight';
 import type {
     BudgetSummary,
     DayTotals as DayTotalsType,
 } from '@/types/journal';
 import type { TransitSummary } from '@/types/transit';
+import type { DoseSummary } from '@/types/treatments';
 import type { BmiProps, WeightLatest } from '@/types/weight';
 
 type Props = {
@@ -23,6 +25,7 @@ type Props = {
     budget: BudgetSummary;
     totals: DayTotalsType;
     transit: TransitSummary;
+    treatments: DoseSummary;
     weight: (WeightLatest & { delta_kg: number | null }) | null;
     bmi: BmiProps | null;
 };
@@ -40,6 +43,7 @@ export default function Dashboard({
     budget,
     totals,
     transit,
+    treatments,
     weight,
     bmi,
 }: Props) {
@@ -103,6 +107,36 @@ export default function Dashboard({
                         </h2>
                         <DaySummary summary={transit} />
                     </section>
+
+                    {treatments.expected > 0 && (
+                        <section
+                            aria-label="Traitements du jour"
+                            className="min-w-0 space-y-3"
+                        >
+                            <h2 className="font-heading text-lg font-bold">
+                                Traitements
+                            </h2>
+                            <dl className="grid grid-cols-2 gap-3">
+                                <StatCard
+                                    icon={Pill}
+                                    label="Prises du jour"
+                                    value={`${treatments.taken} / ${treatments.expected}`}
+                                    hint={
+                                        treatments.pending > 0
+                                            ? `${treatments.pending} à prendre`
+                                            : undefined
+                                    }
+                                    hintTone="muted"
+                                />
+                            </dl>
+                            <Link
+                                href={treatmentsShow()}
+                                className="text-sm font-medium text-primary underline underline-offset-4"
+                            >
+                                Voir les prises du jour
+                            </Link>
+                        </section>
+                    )}
 
                     <section aria-label="Poids" className="min-w-0 space-y-3">
                         <h2 className="font-heading text-lg font-bold">

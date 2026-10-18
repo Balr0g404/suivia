@@ -14,6 +14,8 @@ use App\Http\Controllers\TransitInterventionController;
 use App\Http\Controllers\TransitSettingsController;
 use App\Http\Controllers\TransitStatsController;
 use App\Http\Controllers\TreatmentController;
+use App\Http\Controllers\TreatmentDayController;
+use App\Http\Controllers\TreatmentDoseController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +62,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.interventions.end');
 
     Route::get('traitements/gestion', [TreatmentController::class, 'manage'])->name('treatments.manage');
+    Route::get('traitements/{date?}', [TreatmentDayController::class, 'show'])
+        ->where('date', '\d{4}-\d{2}-\d{2}')->name('treatments.show');
+    Route::post('traitements/prises/{dose}/prise', [TreatmentDoseController::class, 'take'])
+        ->whereNumber('dose')->middleware('throttle:120,1')->name('treatments.doses.take');
+    Route::post('traitements/prises/{dose}/saut', [TreatmentDoseController::class, 'skip'])
+        ->whereNumber('dose')->middleware('throttle:120,1')->name('treatments.doses.skip');
+    Route::post('traitements/prises/{dose}/attente', [TreatmentDoseController::class, 'reset'])
+        ->whereNumber('dose')->middleware('throttle:120,1')->name('treatments.doses.reset');
+    Route::post('traitements/{treatment}/prises', [TreatmentDoseController::class, 'store'])
+        ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.doses.store');
     Route::post('traitements', [TreatmentController::class, 'store'])
         ->middleware('throttle:60,1')->name('treatments.store');
     Route::put('traitements/{treatment}', [TreatmentController::class, 'update'])

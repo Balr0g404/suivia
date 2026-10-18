@@ -35,7 +35,7 @@ import { show as journalShow } from '@/routes/journal';
 import { index as statsIndex } from '@/routes/stats';
 import { edit as editProfile } from '@/routes/profile';
 import { show as transitShow } from '@/routes/transit';
-import { manage as treatmentsManage } from '@/routes/treatments';
+import { show as treatmentsShow } from '@/routes/treatments';
 import { index as weightIndex } from '@/routes/weight';
 import type { Auth } from '@/types';
 
@@ -73,7 +73,7 @@ export function MobileTabBar() {
         { title: 'Aliments', href: foodsIndex(), icon: Apple },
         { title: 'Budget et objectifs', href: budgetIndex(), icon: Target },
         { title: 'Statistiques', href: statsIndex(), icon: ChartColumn },
-        { title: 'Traitements', href: treatmentsManage(), icon: Pill },
+        { title: 'Traitements', href: treatmentsShow(), icon: Pill },
         { title: 'Poids', href: weightIndex(), icon: Scale },
         { title: 'Paramètres', href: editProfile(), icon: Settings },
         ...(auth.user.is_admin
