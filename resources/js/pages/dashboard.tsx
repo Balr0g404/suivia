@@ -54,135 +54,141 @@ export default function Dashboard({
             <div className="space-y-6 p-4 md:p-6">
                 <PageHeader title="Aujourd’hui" description={longDate(today)} />
 
-                <div className="grid min-w-0 gap-3 md:grid-cols-2 md:items-center">
-                    <BudgetRing budget={budget} size={112} />
-                    <section
-                        aria-label="Macronutriments du jour"
-                        className="min-w-0"
-                    >
-                        <DayTotals totals={totals} />
-                    </section>
-                </div>
-                <section
-                    aria-label="Accès rapides"
-                    className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3"
-                >
-                    <Button
-                        asChild
-                        size="lg"
-                        className="min-h-12 w-full justify-start sm:w-auto"
-                    >
-                        <Link href={journalShow()}>
-                            <NotebookPen /> Ouvrir le journal
-                        </Link>
-                    </Button>
-                    <Button
-                        asChild
-                        size="lg"
-                        className="min-h-12 w-full justify-start sm:w-auto"
-                        variant="secondary"
-                    >
-                        <Link href={transitShow()}>
-                            <Plus /> <Droplets /> Noter un événement
-                        </Link>
-                    </Button>
-                    <Button
-                        asChild
-                        size="lg"
-                        className="min-h-12 w-full justify-start sm:w-auto"
-                        variant="outline"
-                    >
-                        <Link href={weightIndex()}>
-                            <Scale /> Noter mon poids
-                        </Link>
-                    </Button>
-                </section>
-                <div className="grid min-w-0 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
-                    <section
-                        aria-label="Transit du jour"
-                        className="min-w-0 space-y-3"
-                    >
-                        <h2 className="font-heading text-lg font-bold">
-                            Transit
-                        </h2>
-                        <DaySummary summary={transit} />
-                    </section>
-
-                    {treatments.expected > 0 && (
+                <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <div className="min-w-0 space-y-6">
+                        <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center">
+                            <BudgetRing budget={budget} size={112} />
+                            <section
+                                aria-label="Macronutriments du jour"
+                                className="min-w-0"
+                            >
+                                <DayTotals totals={totals} />
+                            </section>
+                        </div>
                         <section
-                            aria-label="Traitements du jour"
+                            aria-label="Accès rapides"
+                            className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3"
+                        >
+                            <Button
+                                asChild
+                                size="lg"
+                                className="min-h-12 w-full justify-start sm:w-auto"
+                            >
+                                <Link href={journalShow()}>
+                                    <NotebookPen /> Ouvrir le journal
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                size="lg"
+                                className="min-h-12 w-full justify-start sm:w-auto"
+                                variant="secondary"
+                            >
+                                <Link href={transitShow()}>
+                                    <Plus /> <Droplets /> Noter un événement
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                size="lg"
+                                className="min-h-12 w-full justify-start sm:w-auto"
+                                variant="outline"
+                            >
+                                <Link href={weightIndex()}>
+                                    <Scale /> Noter mon poids
+                                </Link>
+                            </Button>
+                        </section>
+                        <section
+                            aria-label="Transit du jour"
                             className="min-w-0 space-y-3"
                         >
                             <h2 className="font-heading text-lg font-bold">
-                                Traitements
+                                Transit
                             </h2>
-                            <dl className="grid gap-3">
-                                <StatCard
-                                    icon={Pill}
-                                    label="Prises du jour"
-                                    value={`${treatments.taken} / ${treatments.expected}`}
-                                    hint={
-                                        treatments.pending > 0
-                                            ? `${treatments.pending} à prendre`
-                                            : undefined
-                                    }
-                                    hintTone="muted"
-                                />
-                            </dl>
-                            <Link
-                                href={treatmentsShow()}
-                                className="text-sm font-medium text-primary underline underline-offset-4"
-                            >
-                                Voir les prises du jour
-                            </Link>
+                            <DaySummary summary={transit} />
                         </section>
-                    )}
-
-                    <section aria-label="Poids" className="min-w-0 space-y-3">
-                        <h2 className="font-heading text-lg font-bold">
-                            Poids
-                        </h2>
-                        {weight === null ? (
-                            <p className="text-sm text-muted-foreground">
-                                Aucune pesée.{' '}
+                    </div>
+                    <div className="min-w-0 space-y-6">
+                        {treatments.expected > 0 && (
+                            <section
+                                aria-label="Traitements du jour"
+                                className="min-w-0 space-y-3"
+                            >
+                                <h2 className="font-heading text-lg font-bold">
+                                    Traitements
+                                </h2>
+                                <dl className="grid gap-3">
+                                    <StatCard
+                                        icon={Pill}
+                                        label="Prises du jour"
+                                        value={`${treatments.taken} / ${treatments.expected}`}
+                                        hint={
+                                            treatments.pending > 0
+                                                ? `${treatments.pending} à prendre`
+                                                : undefined
+                                        }
+                                        hintTone="muted"
+                                    />
+                                </dl>
                                 <Link
-                                    href={weightIndex()}
-                                    className="font-medium text-primary underline underline-offset-4"
+                                    href={treatmentsShow()}
+                                    className="text-sm font-medium text-primary underline underline-offset-4"
                                 >
-                                    Ajouter votre poids
+                                    Voir les prises du jour
                                 </Link>
-                            </p>
-                        ) : (
-                            <dl className="grid grid-cols-2 gap-3">
-                                <StatCard
-                                    icon={Scale}
-                                    label="Dernier poids"
-                                    value={`${formatNumber(weight.weight_kg, 1)} kg`}
-                                    hint={
-                                        weight.days_ago === 0
-                                            ? 'aujourd’hui'
-                                            : `il y a ${weight.days_ago} jour${weight.days_ago > 1 ? 's' : ''}${weight.delta_kg === null ? '' : ` · ${weight.delta_kg > 0 ? '+' : ''}${formatNumber(weight.delta_kg, 1)} kg`}`
-                                    }
-                                    hintTone="muted"
-                                />
-                                <StatCard
-                                    icon={Scale}
-                                    label="IMC"
-                                    value={
-                                        bmi === null
-                                            ? '—'
-                                            : formatNumber(bmi.value, 1)
-                                    }
-                                    hint={
-                                        bmi === null
-                                            ? 'Taille non renseignée'
-                                            : bmi.label
-                                    }
-                                    hintTone="muted"
-                                />
-                            </dl>
+                            </section>
                         )}
-                    </section>
+
+                        <section
+                            aria-label="Poids"
+                            className="min-w-0 space-y-3"
+                        >
+                            <h2 className="font-heading text-lg font-bold">
+                                Poids
+                            </h2>
+                            {weight === null ? (
+                                <p className="text-sm text-muted-foreground">
+                                    Aucune pesée.{' '}
+                                    <Link
+                                        href={weightIndex()}
+                                        className="font-medium text-primary underline underline-offset-4"
+                                    >
+                                        Ajouter votre poids
+                                    </Link>
+                                </p>
+                            ) : (
+                                <dl className="grid grid-cols-2 gap-3">
+                                    <StatCard
+                                        icon={Scale}
+                                        label="Dernier poids"
+                                        value={`${formatNumber(weight.weight_kg, 1)} kg`}
+                                        hint={
+                                            weight.days_ago === 0
+                                                ? 'aujourd’hui'
+                                                : `il y a ${weight.days_ago} jour${weight.days_ago > 1 ? 's' : ''}${weight.delta_kg === null ? '' : ` · ${weight.delta_kg > 0 ? '+' : ''}${formatNumber(weight.delta_kg, 1)} kg`}`
+                                        }
+                                        hintTone="muted"
+                                    />
+                                    <StatCard
+                                        icon={Scale}
+                                        label="IMC"
+                                        value={
+                                            bmi === null
+                                                ? '—'
+                                                : formatNumber(bmi.value, 1)
+                                        }
+                                        hint={
+                                            bmi === null
+                                                ? 'Taille non renseignée'
+                                                : bmi.label
+                                        }
+                                        hintTone="muted"
+                                    />
+                                </dl>
+                            )}
+                        </section>
+                    </div>
                 </div>
             </div>
         </>
