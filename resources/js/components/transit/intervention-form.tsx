@@ -58,13 +58,17 @@ function Fields({
                     variant="outline"
                     value={kind}
                     aria-label="Type d’intervention"
-                    className="flex-wrap justify-start"
+                    className="grid grid-cols-2 gap-2"
                     onValueChange={(value) =>
                         value && setKind(value as InterventionKind)
                     }
                 >
                     {KIND_OPTIONS.map(([value, label]) => (
-                        <ToggleGroupItem key={value} value={value}>
+                        <ToggleGroupItem
+                            key={value}
+                            value={value}
+                            className="rounded-md border first:rounded-md last:rounded-md data-[variant=outline]:border-l"
+                        >
                             {label}
                         </ToggleGroupItem>
                     ))}
