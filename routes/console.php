@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('treatments:generate')->dailyAt('00:05')->onOneServer();
+Schedule::command('treatments:remind')->everyMinute()->withoutOverlapping(5)->onOneServer();
