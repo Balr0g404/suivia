@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class NotificationController extends Controller
+{
+    public function markRead(Request $request, string $notification): RedirectResponse
+    {
+        $item = $request->user()->notifications()->findOrFail($notification);
+        $item->markAsRead();
+
+        $url = data_get($item->data, 'url');
+
+        return is_string($url) ? redirect($url) : back();
+    }
+
+    public function markAllRead(Request $request): RedirectResponse
+    {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return back();
+    }
+}

@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\JournalController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordChangeController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
@@ -60,6 +61,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:60,1')->name('transit.interventions.destroy');
     Route::post('transit/interventions/{intervention}/end', [TransitInterventionController::class, 'end'])
         ->middleware('throttle:60,1')->name('transit.interventions.end');
+
+    Route::post('notifications/lues', [NotificationController::class, 'markAllRead'])
+        ->middleware('throttle:60,1')->name('notifications.read-all');
+    Route::post('notifications/{notification}/lue', [NotificationController::class, 'markRead'])
+        ->middleware('throttle:120,1')->name('notifications.read');
 
     Route::get('traitements/gestion', [TreatmentController::class, 'manage'])->name('treatments.manage');
     Route::get('traitements/{date?}', [TreatmentDayController::class, 'show'])

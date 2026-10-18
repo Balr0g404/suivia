@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -41,7 +43,35 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'notifications' => fn () => $this->notifications($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * @return array{unreadCount: int, items: list<array<string, mixed>>}|null
+     */
+    private function notifications(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return [
+            'unreadCount' => $user->unreadNotifications()->count(),
+            'items' => array_values($user->notifications()->latest()->limit(10)->get()->map(
+                fn (DatabaseNotification $notification): array => [
+                    'id' => $notification->id,
+                    'kind' => data_get($notification->data, 'kind'),
+                    'title' => data_get($notification->data, 'title', 'Notification'),
+                    'message' => data_get($notification->data, 'message'),
+                    'url' => data_get($notification->data, 'url'),
+                    'readAt' => $notification->read_at?->toDateTimeString(),
+                    'createdAt' => $notification->created_at?->toIso8601String(),
+                ],
+            )->all()),
         ];
     }
 }

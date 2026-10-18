@@ -1,4 +1,5 @@
 import AppLogoIcon from '@/components/app-logo-icon';
+import { NavNotifications } from '@/components/nav-notifications';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({
@@ -15,6 +16,9 @@ export function AppSidebarHeader({
                 <span className="font-heading font-bold tracking-tight">
                     MyDiet
                 </span>
+                <div className="ml-auto">
+                    <NavNotifications />
+                </div>
             </header>
         </>
     );
