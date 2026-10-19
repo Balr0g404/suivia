@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Notifications\PushTestNotification;
 use Illuminate\Support\Facades\Notification;
+use Minishlink\WebPush\WebPush;
 
 function subscription(array $overrides = []): array
 {
@@ -90,4 +91,16 @@ it('shows the notification settings and saves the lock screen option', function 
     $this->patch(route('settings.notifications.update'), ['hide_medication_names' => true])->assertRedirect();
 
     expect($this->user->fresh()->hide_medication_names)->toBeTrue();
+});
+
+it('explains a test failure caused by invalid VAPID keys', function () {
+    config(['webpush.vapid.public_key' => 'abc', 'webpush.vapid.private_key' => 'def']);
+    app()->forgetInstance(WebPush::class);
+
+    $user = User::factory()->create();
+    $user->updatePushSubscription('https://push.example/abc', 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'tBHItJI5svbpez7KI4CCXg');
+
+    $this->actingAs($user)->postJson(route('push.test'))
+        ->assertStatus(500)
+        ->assertJsonPath('message', fn ($m) => str_contains($m, 'VAPID'));
 });

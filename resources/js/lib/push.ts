@@ -71,7 +71,13 @@ async function send(url: string, method: string, body: unknown): Promise<void> {
     });
 
     if (!response.ok) {
-        throw new Error(`push request failed (${response.status})`);
+        const detail = (await response.json().catch(() => null)) as {
+            message?: string;
+        } | null;
+
+        throw new Error(
+            detail?.message ?? `push request failed (${response.status})`,
+        );
     }
 }
 

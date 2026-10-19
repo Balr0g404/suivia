@@ -51,8 +51,13 @@ export default function Notifications({
             setSubscribed(await isSubscribed());
             setSupport(pushSupport());
             router.reload({ only: ['devices'] });
-        } catch {
-            setMessage('L’opération a échoué. Réessayez dans un instant.');
+        } catch (error) {
+            setMessage(
+                error instanceof Error &&
+                    !error.message.startsWith('push request')
+                    ? error.message
+                    : 'L’opération a échoué. Réessayez dans un instant.',
+            );
         } finally {
             setBusy(false);
         }
