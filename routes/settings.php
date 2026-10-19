@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\ModuleSettingsController;
 use App\Http\Controllers\Settings\NotificationSettingsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -11,6 +12,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('settings/modules', [ModuleSettingsController::class, 'edit'])->name('settings.modules.edit');
+    Route::put('settings/modules', [ModuleSettingsController::class, 'update'])
+        ->middleware('throttle:60,1')->name('settings.modules.update');
 
     Route::get('settings/notifications', [NotificationSettingsController::class, 'edit'])->name('settings.notifications.edit');
     Route::patch('settings/notifications', [NotificationSettingsController::class, 'update'])

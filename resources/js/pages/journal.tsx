@@ -11,6 +11,7 @@ import { EntryList } from '@/components/journal/entry-list';
 import { ListSkeleton } from '@/components/list-skeleton';
 import { Button } from '@/components/ui/button';
 import { useNavigating } from '@/hooks/use-navigating';
+import { useQuickAdd } from '@/lib/quick-add';
 import { show } from '@/routes/journal';
 import type {
     BudgetSummary as BudgetSummaryType,
@@ -48,6 +49,8 @@ export default function Journal({
         setEditing(null);
         setFormOpen(true);
     };
+    useQuickAdd(['meal'], openCreate);
+
     const openEdit = (entry: Entry) => {
         setEditing(entry);
         setFormOpen(true);

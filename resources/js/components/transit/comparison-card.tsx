@@ -1,3 +1,4 @@
+import { useShowBristol } from '@/hooks/use-show-bristol';
 import { router } from '@inertiajs/react';
 import { TriangleAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -115,6 +116,8 @@ export function ComparisonCard({
     comparison,
     period,
 }: Props) {
+    const [showBristol] = useShowBristol();
+
     const go = (query: Record<string, string>) => {
         const base: Record<string, string> = {
             period: period.key,
@@ -302,7 +305,11 @@ export function ComparisonCard({
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {ROWS.map((row) => {
+                                        {ROWS.filter(
+                                            (row) =>
+                                                showBristol ||
+                                                row.key !== 'bristol_avg',
+                                        ).map((row) => {
                                             const read = SUMMARY_VALUE[row.key];
                                             const { before, during, after } =
                                                 comparison.windows;

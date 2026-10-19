@@ -11,6 +11,7 @@ import { ListSkeleton } from '@/components/list-skeleton';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { useNavigating } from '@/hooks/use-navigating';
+import { useQuickAdd } from '@/lib/quick-add';
 import { advanceLocal } from '@/lib/transit';
 import { show } from '@/routes/transit';
 import type {
@@ -63,6 +64,8 @@ export default function TransitIndex({
         setFormType(type);
         setFormOpen(true);
     };
+    useQuickAdd(['void', 'stool'], (kind) => onAdd(kind));
+
     const onEdit = (event: TransitEvent) => {
         setEditing(event);
         setFormType(event.type);

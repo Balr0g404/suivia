@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Emotion;
 use App\Enums\Meal;
 use App\Models\Concerns\OwnedByUser;
 use Database\Factories\FoodEntryFactory;
@@ -18,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $eaten_at
  * @property string|null $label Archived free-text label (import/history), no longer displayed.
  * @property Meal $meal
+ * @property Emotion|null $emotion
+ * @property string|null $emotion_comment
  * @property string $name
  * @property string $quantity_g
  * @property string $kcal_per_100g
@@ -35,7 +38,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'date', 'eaten_at', 'meal', 'name', 'quantity_g', 'kcal_per_100g',
     'protein_per_100g', 'carbs_per_100g', 'fat_per_100g', 'sugars_per_100g', 'saturated_fat_per_100g',
-    'fiber_per_100g', 'salt_per_100g', 'food_id',
+    'fiber_per_100g', 'salt_per_100g', 'food_id', 'emotion', 'emotion_comment',
 ])]
 class FoodEntry extends Model
 {
@@ -50,6 +53,7 @@ class FoodEntry extends Model
         return [
             'date' => 'date',
             'meal' => Meal::class,
+            'emotion' => Emotion::class,
             'quantity_g' => 'decimal:2',
             'kcal_per_100g' => 'decimal:2',
             'protein_per_100g' => 'decimal:2',

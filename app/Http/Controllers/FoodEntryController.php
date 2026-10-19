@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Module;
 use App\Http\Requests\DuplicateFoodEntryRequest;
 use App\Http\Requests\SaveFoodEntryRequest;
 use App\Models\FoodEntry;
@@ -70,6 +71,16 @@ class FoodEntryController extends Controller
     private function entryData(SaveFoodEntryRequest $request, FoodCatalogue $catalogue): array
     {
         $data = $request->validated();
+
+        if (! $request->user()->hasModule(Module::Emotions)) {
+            unset($data['emotion'], $data['emotion_comment']);
+        } elseif (empty($data['emotion'])) {
+            // A comment belongs to an emotion: no emotion, no comment.
+            $data['emotion'] = null;
+            $data['emotion_comment'] = null;
+        } elseif (($data['emotion_comment'] ?? '') === '') {
+            $data['emotion_comment'] = null;
+        }
 
         if (empty($data['food_id'])) {
             unset($data['food_id']);

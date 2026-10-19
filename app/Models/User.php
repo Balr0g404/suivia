@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Module;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,6 +33,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property bool $is_admin
  * @property bool $must_change_password
  * @property bool $hide_medication_names
+ * @property list<string>|null $enabled_modules Null means every module is enabled.
  * @property Carbon|null $disabled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -71,8 +73,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'is_admin' => 'boolean',
             'must_change_password' => 'boolean',
             'hide_medication_names' => 'boolean',
+            'enabled_modules' => 'array',
             'disabled_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Modules this user switched on; every module until they choose otherwise.
+     *
+     * @return list<string>
+     */
+    public function enabledModules(): array
+    {
+        if ($this->enabled_modules === null) {
+            return Module::values();
+        }
+
+        return array_values(array_intersect(Module::values(), $this->enabled_modules));
+    }
+
+    public function hasModule(Module $module): bool
+    {
+        return in_array($module->value, $this->enabledModules(), true);
     }
 
     public function isDisabled(): bool

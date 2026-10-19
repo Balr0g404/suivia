@@ -9,6 +9,8 @@ import {
     Zap,
 } from 'lucide-react';
 import { StatCard } from '@/components/stat-card';
+import { Button } from '@/components/ui/button';
+import { useShowBristol } from '@/hooks/use-show-bristol';
 import { formatNumber } from '@/lib/nutrition';
 import type { TransitStatsSummary } from '@/types/transit';
 
@@ -19,6 +21,8 @@ const spread = (mean: { avg: number | null; sd: number | null }) =>
     mean.sd === null ? undefined : `écart-type ${formatNumber(mean.sd, 1)}`;
 
 export function StatsCards({ summary }: { summary: TransitStatsSummary }) {
+    const [showBristol, setShowBristol] = useShowBristol();
+
     return (
         <div className="space-y-6">
             <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -88,20 +92,6 @@ export function StatsCards({ summary }: { summary: TransitStatsSummary }) {
                 />
                 <StatCard
                     icon={Waves}
-                    label="Bristol moyen"
-                    value={num(summary.bristol_avg)}
-                    hint="de 1 à 7"
-                    hintTone="muted"
-                />
-                <StatCard
-                    icon={Waves}
-                    label="Selles normales"
-                    value={num(summary.normal_share, ' %')}
-                    hint="types 3 et 4"
-                    hintTone="muted"
-                />
-                <StatCard
-                    icon={Waves}
                     label="Avec urgence"
                     value={num(summary.urgent_share, ' %')}
                     hintTone="muted"
@@ -118,7 +108,37 @@ export function StatsCards({ summary }: { summary: TransitStatsSummary }) {
                     value={num(summary.blood_share, ' %')}
                     hintTone="muted"
                 />
+                {showBristol && (
+                    <>
+                        <StatCard
+                            icon={Waves}
+                            label="Bristol moyen"
+                            value={num(summary.bristol_avg)}
+                            hint="de 1 à 7"
+                            hintTone="muted"
+                        />
+                        <StatCard
+                            icon={Waves}
+                            label="Selles normales"
+                            value={num(summary.normal_share, ' %')}
+                            hint="types 3 et 4"
+                            hintTone="muted"
+                        />
+                    </>
+                )}
             </dl>
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="min-h-11"
+                aria-pressed={showBristol}
+                onClick={() => setShowBristol(!showBristol)}
+            >
+                {showBristol
+                    ? 'Masquer l’échelle de Bristol'
+                    : 'Afficher l’échelle de Bristol'}
+            </Button>
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import type { Emotion } from '@/lib/emotions';
 import type { Meal } from '@/lib/meals';
 
 export type Nutrients = {
@@ -15,6 +16,8 @@ export type Entry = {
     name: string;
     brand: string | null;
     meal: Meal;
+    emotion: Emotion | null;
+    emotion_comment: string | null;
     eaten_at: string | null;
     quantity_g: number;
     kcal_per_100g: number;

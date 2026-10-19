@@ -14,12 +14,14 @@ import {
     SidebarMenuItem,
     SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { useModules } from '@/lib/modules';
 import { navGroups } from '@/lib/navigation';
 import { dashboard } from '@/routes';
 import type { Auth } from '@/types';
 
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
+    const { modules } = useModules();
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
@@ -37,7 +39,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain groups={navGroups(auth.user.is_admin)} />
+                <NavMain groups={navGroups(auth.user.is_admin, modules)} />
             </SidebarContent>
 
             <SidebarFooter>

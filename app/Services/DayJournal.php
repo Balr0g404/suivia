@@ -53,6 +53,8 @@ class DayJournal
             'name' => $entry->name,
             'brand' => $entry->food?->brand,
             'meal' => $entry->meal->value,
+            'emotion' => $entry->emotion?->value,
+            'emotion_comment' => $entry->emotion_comment,
             'eaten_at' => $entry->eaten_at === null ? null : substr($entry->eaten_at, 0, 5),
             'quantity_g' => (float) $entry->quantity_g,
             'kcal_per_100g' => (float) $entry->kcal_per_100g,

@@ -1,10 +1,15 @@
 import { useForm } from '@inertiajs/react';
 import FoodEntryController from '@/actions/App/Http/Controllers/FoodEntryController';
 import InputError from '@/components/input-error';
+import { EmotionPicker } from '@/components/journal/emotion-picker';
 import { MealPicker } from '@/components/journal/meal-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { EMOTION_COMMENT_MAX } from '@/lib/emotions';
+import type { Emotion } from '@/lib/emotions';
+import { useModules } from '@/lib/modules';
 import { suggestMeal, parisTime } from '@/lib/meals';
 import type { Meal } from '@/lib/meals';
 import { amount, formatNumber } from '@/lib/nutrition';
@@ -23,6 +28,8 @@ type FormData = {
     food_id: number | null;
     quantity_g: string;
     meal: Meal;
+    emotion: Emotion | null;
+    emotion_comment: string;
     eaten_at: string;
     date: string;
 };
@@ -34,6 +41,7 @@ export function EntryDetailsForm({
     onChangeFood,
     onDone,
 }: Props) {
+    const { has } = useModules();
     const form = useForm<FormData>(() => {
         // New entries start at the moment the form opens (Europe/Paris clock).
         const now = parisTime();
@@ -43,6 +51,8 @@ export function EntryDetailsForm({
             food_id: food?.id ?? null,
             quantity_g: entry ? String(entry.quantity_g) : '',
             meal: entry ? entry.meal : suggestMeal(now),
+            emotion: entry?.emotion ?? null,
+            emotion_comment: entry?.emotion_comment ?? '',
             eaten_at: time,
             date,
         };
@@ -137,6 +147,42 @@ export function EntryDetailsForm({
                 />
                 <InputError message={form.errors.meal} />
             </div>
+
+            {has('emotions') && (
+                <div className="grid gap-2">
+                    <Label>Émotion (facultatif)</Label>
+                    <EmotionPicker
+                        value={form.data.emotion}
+                        onChange={(emotion) => form.setData('emotion', emotion)}
+                    />
+                    <InputError message={form.errors.emotion} />
+                    {form.data.emotion && (
+                        <div className="grid gap-1">
+                            <Label htmlFor="emotion_comment" className="sr-only">
+                                Commentaire sur l’émotion
+                            </Label>
+                            <Textarea
+                                id="emotion_comment"
+                                rows={2}
+                                maxLength={EMOTION_COMMENT_MAX}
+                                placeholder="Un commentaire sur cette émotion (facultatif)"
+                                value={form.data.emotion_comment}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'emotion_comment',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                            <p className="text-right text-xs text-muted-foreground tabular-nums">
+                                {form.data.emotion_comment.length} /{' '}
+                                {EMOTION_COMMENT_MAX}
+                            </p>
+                            <InputError message={form.errors.emotion_comment} />
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-2">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Module;
 use App\Services\BmiCalculator;
 use App\Services\DayJournal;
 use App\Services\DoseGenerator;
@@ -19,18 +20,25 @@ class DashboardController extends Controller
     {
         $today = CalendarDay::today();
         $user = $request->user();
-        $generator->ensureFor($user, $today);
-        $day = $journal->forDate($user, $today);
-        $history = $weights->history($user);
+        $showTreatments = $user->hasModule(Module::Treatments);
+        $showWeight = $user->hasModule(Module::Weight);
+
+        if ($showTreatments) {
+            $generator->ensureFor($user, $today);
+        }
+
+        $history = $showWeight ? $weights->history($user) : [];
         $latest = $weights->latest($history);
         $last = $history === [] ? null : $history[array_key_last($history)];
 
+        $day = $user->hasModule(Module::Journal) ? $journal->forDate($user, $today) : null;
+
         return Inertia::render('dashboard', [
             'today' => $today->toDateString(),
-            'budget' => $day['budget'],
-            'totals' => $day['totals'],
-            'transit' => $transit->forDate($user, $today)['summary'],
-            'treatments' => $treatments->forDate($user, $today)['summary'],
+            'budget' => $day['budget'] ?? null,
+            'totals' => $day['totals'] ?? null,
+            'transit' => $user->hasModule(Module::Transit) ? $transit->forDate($user, $today)['summary'] : null,
+            'treatments' => $showTreatments ? $treatments->forDate($user, $today)['summary'] : null,
             'weight' => $latest === null ? null : [...$latest, 'delta_kg' => $last['delta_kg'] ?? null],
             'bmi' => $latest === null ? null : BmiCalculator::describe($latest['weight_kg'], $user->height_cm),
         ]);

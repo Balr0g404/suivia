@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Emotion;
 use App\Enums\Meal;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,6 +22,8 @@ class SaveFoodEntryRequest extends FormRequest
             'date' => ['required', 'date_format:Y-m-d'],
             'eaten_at' => ['nullable', 'date_format:H:i'],
             'meal' => ['required', Rule::enum(Meal::class)],
+            'emotion' => ['nullable', Rule::enum(Emotion::class)],
+            'emotion_comment' => ['nullable', 'string', 'max:300'],
             'quantity_g' => ['required', 'numeric', 'gt:0', 'max:99999', 'decimal:0,2'],
             'food_id' => [
                 $this->isMethod('POST') ? 'required' : 'nullable',

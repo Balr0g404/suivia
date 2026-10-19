@@ -16,6 +16,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { emotionOf } from '@/lib/emotions';
 import { formatNumber } from '@/lib/nutrition';
 import type { Entry, EntryGroup } from '@/types/journal';
 
@@ -125,7 +126,21 @@ export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
                                             g
                                             {entry.eaten_at &&
                                                 ` · ${entry.eaten_at}`}
+                                            {emotionOf(entry.emotion) && (
+                                                <>
+                                                    {' · '}
+                                                    <span aria-hidden>
+                                                        {emotionOf(entry.emotion)?.emoji}
+                                                    </span>{' '}
+                                                    {emotionOf(entry.emotion)?.label}
+                                                </>
+                                            )}
                                         </p>
+                                        {entry.emotion_comment && (
+                                            <p className="mt-0.5 text-xs text-muted-foreground italic [overflow-wrap:anywhere]">
+                                                {entry.emotion_comment}
+                                            </p>
+                                        )}
                                     </div>
                                     <p className="shrink-0 font-heading font-bold tabular-nums">
                                         {formatNumber(entry.kcal, 1)} kcal
