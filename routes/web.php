@@ -126,6 +126,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('module:bilan')->group(function () {
         Route::get('bilan', [AssessmentController::class, 'show'])->name('bilan.show');
+        Route::get('bilan/export', [AssessmentController::class, 'export'])
+            ->middleware('throttle:20,1')->name('bilan.export');
         Route::put('bilan', [AssessmentController::class, 'update'])
             ->middleware('throttle:60,1')->name('bilan.update');
     });

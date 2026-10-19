@@ -61,3 +61,21 @@ it('rejects overlong or malformed cells', function () {
     $this->put(route('bilan.update'), ['cells' => ['viandes' => 'poulet']])
         ->assertSessionHasErrors('cells.viandes');
 });
+
+it('exports the answers as a PDF report', function () {
+    $this->put(route('bilan.update'), ['cells' => ['viandes' => ['gouts' => 'poulet', 'peurs' => 'porc cru']]]);
+
+    $response = $this->get(route('bilan.export'));
+
+    $response->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect($response->getContent())->toStartWith('%PDF');
+    expect($response->headers->get('Content-Disposition'))->toContain('bilan-alimentaire-');
+});
+
+it('exports an empty report and refuses it when the module is off', function () {
+    $this->get(route('bilan.export'))->assertOk();
+
+    $this->user->forceFill(['enabled_modules' => ['journal']])->save();
+
+    $this->get(route('bilan.export'))->assertRedirect(route('dashboard'));
+});
