@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\Module;
 use App\Models\Treatment;
+use App\Models\User;
 use App\Services\DoseGenerator;
 use Illuminate\Console\Command;
 
@@ -18,6 +20,7 @@ class GenerateDoses extends Command
 
         Treatment::query()
             ->withoutGlobalScopes()
+            ->whereIn('user_id', User::query()->withModule(Module::Treatments)->select('id'))
             ->where('paused', false)
             ->whereNull('archived_at')
             ->where('schedule', '!=', 'as_needed')

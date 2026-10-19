@@ -75,7 +75,10 @@ export default function Bilan({ groups, kinds, cells }: Props) {
                                     const id = `${group.value}-${kind.value}`;
 
                                     return (
-                                        <div key={kind.value} className="grid gap-1.5">
+                                        <div
+                                            key={kind.value}
+                                            className="grid gap-1.5"
+                                        >
                                             <Label htmlFor={id}>
                                                 {kind.label}
                                             </Label>
@@ -84,9 +87,9 @@ export default function Bilan({ groups, kinds, cells }: Props) {
                                                 rows={3}
                                                 maxLength={2000}
                                                 value={
-                                                    form.data.cells[group.value][
-                                                        kind.value
-                                                    ]
+                                                    form.data.cells[
+                                                        group.value
+                                                    ][kind.value]
                                                 }
                                                 onChange={(event) =>
                                                     setCell(

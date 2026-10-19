@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Module;
 use App\Models\TreatmentDose;
 use App\Models\User;
 use App\Notifications\DoseReminderNotification;
@@ -29,6 +30,9 @@ class DoseReminders
             ->join('treatments', 'treatments.id', '=', 'treatment_doses.treatment_id')
             ->join('users', 'users.id', '=', 'treatment_doses.user_id')
             ->whereNull('users.disabled_at')
+            ->where(fn ($users) => $users
+                ->whereNull('users.enabled_modules')
+                ->orWhereRaw('users.enabled_modules::jsonb @> ?::jsonb', [json_encode([Module::Treatments->value])]))
             ->where('treatment_doses.status', TreatmentDose::STATUS_PENDING)
             ->whereNull('treatment_doses.notified_at')
             ->whereNotNull('treatment_doses.due_at')

@@ -24,10 +24,19 @@ export function ShortcutGrid({ onNavigate, className }: Props) {
             {shortcuts.map((shortcut) => (
                 <li key={shortcut.id} className="min-w-0">
                     <Link
-                        href={shortcut.href()}
+                        href={shortcut.href().url}
                         data-test={`shortcut-${shortcut.id}`}
-                        onClick={() => {
-                            if (shortcut.quickAdd) {
+                        onClick={(event) => {
+                            const plain =
+                                event.button === 0 &&
+                                !(
+                                    event.metaKey ||
+                                    event.ctrlKey ||
+                                    event.shiftKey ||
+                                    event.altKey
+                                );
+
+                            if (shortcut.quickAdd && plain) {
                                 requestQuickAdd(shortcut.quickAdd);
                             }
 

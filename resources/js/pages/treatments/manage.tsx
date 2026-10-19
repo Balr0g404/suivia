@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { TreatmentForm } from '@/components/treatments/treatment-form';
 import { TreatmentList } from '@/components/treatments/treatment-list';
+import { TreatmentTabs } from '@/components/treatments/treatment-tabs';
 import { Button } from '@/components/ui/button';
 import { manage } from '@/routes/treatments';
 import type { Treatment } from '@/types/treatments';
@@ -35,6 +36,7 @@ export default function TreatmentsManage({ today, treatments }: Props) {
                         </Button>
                     }
                 />
+                <TreatmentTabs />
 
                 {treatments.length === 0 ? (
                     <EmptyState

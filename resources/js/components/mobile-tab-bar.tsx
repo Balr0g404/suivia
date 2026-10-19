@@ -1,13 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    LogOut,
-    Menu,
-    Moon,
-    Plus,
-    Settings,
-    Sun,
-    UserCog,
-} from 'lucide-react';
+import { LogOut, Menu, Moon, Plus, Settings, Sun, UserCog } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ShortcutGrid } from '@/components/shortcut-grid';
 import {
@@ -60,7 +52,13 @@ export function MobileTabBar() {
         ...more,
         { title: 'Paramètres', href: editProfile(), icon: Settings },
         ...(auth.user.is_admin
-            ? [{ title: 'Utilisateurs', href: adminUsersIndex(), icon: UserCog }]
+            ? [
+                  {
+                      title: 'Utilisateurs',
+                      href: adminUsersIndex(),
+                      icon: UserCog,
+                  },
+              ]
             : []),
     ];
     const menuActive = menuItems.some((item) => isCurrentUrl(item.href));
@@ -157,7 +155,9 @@ export function MobileTabBar() {
                                     onClick={() => setMenuOpen(false)}
                                     className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-base font-medium hover:bg-accent"
                                 >
-                                    {item.icon && <item.icon className="size-5" />}
+                                    {item.icon && (
+                                        <item.icon className="size-5" />
+                                    )}
                                     {item.title}
                                 </Link>
                             </li>

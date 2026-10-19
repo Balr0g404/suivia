@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\FoodGroup;
 use App\Enums\PreferenceKind;
 use App\Http\Requests\SaveFoodPreferencesRequest;
-use App\Models\FoodPreference;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

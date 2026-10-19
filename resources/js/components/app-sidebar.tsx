@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
-import { NavNotifications } from '@/components/nav-notifications';
 import { NavUser } from '@/components/nav-user';
 import { ThemeToggle } from '@/components/theme-toggle';
 import {
@@ -43,7 +42,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavNotifications />
                 <ThemeToggle />
                 <NavUser />
             </SidebarFooter>

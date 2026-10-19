@@ -56,3 +56,29 @@ it('lets the dashboard render with every module off', function () {
             ->where('treatments', null)
             ->where('weight', null));
 });
+
+it('redirects away from the journal pages when the module is off', function () {
+    $this->user->forceFill(['enabled_modules' => ['weight']])->save();
+
+    $this->get(route('journal.show'))->assertRedirect(route('dashboard'));
+    $this->get(route('budget.index'))->assertRedirect(route('dashboard'));
+    $this->get(route('stats.index'))->assertRedirect(route('dashboard'));
+});
+
+it('blocks writes to a disabled module and answers JSON with a 404', function () {
+    $this->user->forceFill(['enabled_modules' => ['journal']])->save();
+
+    $this->post(route('transit.events.store'), [])->assertRedirect(route('dashboard'));
+    $this->postJson(route('transit.events.store'), [])->assertNotFound();
+});
+
+it('selects the users who have a module on', function () {
+    $default = User::factory()->create(['enabled_modules' => null]);
+    $on = User::factory()->create(['enabled_modules' => ['treatments', 'weight']]);
+    User::factory()->create(['enabled_modules' => ['weight']]);
+    User::factory()->create(['enabled_modules' => []]);
+
+    expect(User::query()->withModule(Module::Treatments)->pluck('id')->all())
+        ->toContain($default->id, $on->id)
+        ->toHaveCount(User::query()->whereNull('enabled_modules')->count() + 1);
+});

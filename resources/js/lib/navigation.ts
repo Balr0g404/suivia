@@ -133,7 +133,9 @@ export function mobileNav(
 
         return index === -1 ? TAB_ORDER.length : index;
     };
-    const tabs = [...items].sort((a, b) => rank(a) - rank(b)).slice(0, tabCount);
+    const tabs = [...items]
+        .sort((a, b) => rank(a) - rank(b))
+        .slice(0, tabCount);
 
     return {
         tabs: items.filter((item) => tabs.includes(item)),

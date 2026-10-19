@@ -34,7 +34,7 @@ it('rejects unknown groups and columns', function () {
 });
 
 it('keeps each user’s answers private', function () {
-    FoodPreference::query()->withoutGlobalScopes()->create([
+    FoodPreference::query()->withoutGlobalScopes()->forceCreate([
         'user_id' => User::factory()->create()->id, 'food_group' => 'fruits', 'kind' => 'gouts', 'content' => 'secret',
     ]);
 
@@ -45,4 +45,19 @@ it('is hidden when the module is off', function () {
     $this->user->forceFill(['enabled_modules' => ['journal']])->save();
 
     $this->get(route('bilan.show'))->assertRedirect(route('dashboard'));
+});
+
+it('refuses to save while the module is off', function () {
+    $this->user->forceFill(['enabled_modules' => ['journal']])->save();
+
+    $this->put(route('bilan.update'), ['cells' => ['viandes' => ['gouts' => 'poulet']]])->assertRedirect(route('dashboard'));
+
+    expect(FoodPreference::query()->count())->toBe(0);
+});
+
+it('rejects overlong or malformed cells', function () {
+    $this->put(route('bilan.update'), ['cells' => ['viandes' => ['gouts' => str_repeat('a', 2001)]]])
+        ->assertSessionHasErrors('cells.viandes.gouts');
+    $this->put(route('bilan.update'), ['cells' => ['viandes' => 'poulet']])
+        ->assertSessionHasErrors('cells.viandes');
 });

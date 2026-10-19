@@ -158,7 +158,10 @@ export function EntryDetailsForm({
                     <InputError message={form.errors.emotion} />
                     {form.data.emotion && (
                         <div className="grid gap-1">
-                            <Label htmlFor="emotion_comment" className="sr-only">
+                            <Label
+                                htmlFor="emotion_comment"
+                                className="sr-only"
+                            >
                                 Commentaire sur l’émotion
                             </Label>
                             <Textarea

@@ -130,14 +130,21 @@ export function EntryList({ groups, onCreate, onEdit, onDuplicate }: Props) {
                                                 <>
                                                     {' · '}
                                                     <span aria-hidden>
-                                                        {emotionOf(entry.emotion)?.emoji}
+                                                        {
+                                                            emotionOf(
+                                                                entry.emotion,
+                                                            )?.emoji
+                                                        }
                                                     </span>{' '}
-                                                    {emotionOf(entry.emotion)?.label}
+                                                    {
+                                                        emotionOf(entry.emotion)
+                                                            ?.label
+                                                    }
                                                 </>
                                             )}
                                         </p>
                                         {entry.emotion_comment && (
-                                            <p className="mt-0.5 text-xs text-muted-foreground italic [overflow-wrap:anywhere]">
+                                            <p className="mt-0.5 text-xs [overflow-wrap:anywhere] text-muted-foreground italic">
                                                 {entry.emotion_comment}
                                             </p>
                                         )}

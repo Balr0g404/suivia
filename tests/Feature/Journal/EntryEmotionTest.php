@@ -81,3 +81,20 @@ it('drops the comment when there is no emotion', function () {
 
     expect(FoodEntry::query()->sole()->emotion_comment)->toBeNull();
 });
+
+it('rejects an emotion comment over 300 characters', function () {
+    $this->post(route('entries.store'), [...$this->payload, 'emotion' => 'stress', 'emotion_comment' => str_repeat('a', 301)])
+        ->assertSessionHasErrors('emotion_comment');
+});
+
+it('does not copy the emotion onto a duplicated entry', function () {
+    $entry = FoodEntry::factory()->for($this->user)->for($this->food)->create([
+        'date' => '2026-03-01', 'emotion' => Emotion::Stress, 'emotion_comment' => 'dispute',
+    ]);
+
+    $this->post(route('entries.duplicate', $entry), ['date' => '2026-03-02'])->assertRedirect();
+
+    $copy = FoodEntry::query()->whereKeyNot($entry->id)->sole();
+
+    expect($copy->emotion)->toBeNull()->and($copy->emotion_comment)->toBeNull();
+});

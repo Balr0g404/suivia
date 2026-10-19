@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -90,6 +92,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         }
 
         return array_values(array_intersect(Module::values(), $this->enabled_modules));
+    }
+
+    /**
+     * Users who have this module on (every user until they choose otherwise).
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function withModule(Builder $query, Module $module): void
+    {
+        $query->where(fn (Builder $users) => $users
+            ->whereNull('users.enabled_modules')
+            ->orWhereRaw('users.enabled_modules::jsonb @> ?::jsonb', [json_encode([$module->value])]));
     }
 
     public function hasModule(Module $module): bool

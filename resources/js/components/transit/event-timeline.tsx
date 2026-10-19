@@ -17,7 +17,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { BRISTOL_LABELS, URGENCY_LABELS } from '@/lib/transit';
+import { URGENCY_LABELS } from '@/lib/transit';
 import type { TransitEvent } from '@/types/transit';
 
 type Props = {
@@ -41,9 +41,7 @@ function Badges({ event }: { event: TransitEvent }) {
 
     return (
         <>
-            <Badge variant="outline">
-                Bristol {event.bristol} · {BRISTOL_LABELS[event.bristol ?? 4]}
-            </Badge>
+            <Badge variant="outline">Bristol {event.bristol}</Badge>
             {event.stool_urgent && <Badge variant="outline">Urgence</Badge>}
             {event.straining_or_pain && (
                 <Badge variant="outline">Douleur / effort</Badge>

@@ -2,6 +2,7 @@
 
 use App\Models\Treatment;
 use App\Models\TreatmentDose;
+use App\Models\TreatmentTime;
 use App\Models\User;
 use App\Notifications\DoseReminderNotification;
 use App\Services\DoseReminders;
@@ -159,4 +160,18 @@ it('does not remind the doses of an archived treatment', function () {
     $dose->treatment->forceFill(['archived_at' => now()])->save();
 
     expect(app(DoseReminders::class)->send(now()))->toBe(0);
+});
+
+it('does not remind or prepare doses for a user who turned treatments off', function () {
+    $user = User::factory()->create(['enabled_modules' => ['journal']]);
+    $dose = due('2026-10-20 21:00', user: $user);
+
+    expect(app(DoseReminders::class)->send(now()))->toBe(0);
+    Notification::assertNothingSent();
+
+    $treatment = Treatment::factory()->for($user)->create();
+    TreatmentTime::factory()->for($treatment)->create(['time' => '21:00']);
+    $this->artisan('treatments:generate')->assertSuccessful();
+
+    expect(TreatmentDose::query()->withoutGlobalScopes()->where('treatment_id', $treatment->id)->count())->toBe(0);
 });

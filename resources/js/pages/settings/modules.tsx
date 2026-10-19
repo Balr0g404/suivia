@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react';
+import { useState } from 'react';
 import { useModules } from '@/lib/modules';
 import type { ModuleKey } from '@/lib/modules';
 import { edit as editModules, update } from '@/routes/settings/modules';
@@ -9,6 +10,7 @@ type Props = {
 
 export default function Modules({ available }: Props) {
     const { modules } = useModules();
+    const [saving, setSaving] = useState(false);
 
     const toggle = (module: ModuleKey, enabled: boolean) =>
         router.put(
@@ -18,7 +20,11 @@ export default function Modules({ available }: Props) {
                     ? [...modules, module]
                     : modules.filter((current) => current !== module),
             },
-            { preserveScroll: true },
+            {
+                preserveScroll: true,
+                onStart: () => setSaving(true),
+                onFinish: () => setSaving(false),
+            },
         );
 
     return (
@@ -42,6 +48,7 @@ export default function Modules({ available }: Props) {
                                     <input
                                         type="checkbox"
                                         className="mt-0.5 size-5"
+                                        disabled={saving}
                                         checked={modules.includes(module.value)}
                                         onChange={(event) =>
                                             toggle(

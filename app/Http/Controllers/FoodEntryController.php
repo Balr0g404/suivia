@@ -54,7 +54,8 @@ class FoodEntryController extends Controller
         Gate::authorize('view', $entry);
         Gate::authorize('create', FoodEntry::class);
 
-        $copy = $entry->replicate();
+        // A feeling belongs to the meal it was noted on, not to its copy.
+        $copy = $entry->replicate(['emotion', 'emotion_comment']);
         $copy->date = $request->validated('date') ?? now()->toDateString();
         $copy->save();
 
