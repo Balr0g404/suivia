@@ -12,7 +12,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && apt-get update \
     && apt-get install -y --no-install-recommends unzip \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_pgsql intl zip opcache
+    && install-php-extensions pdo_pgsql intl zip opcache gmp bcmath
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer check-platform-reqs --no-dev
@@ -38,7 +38,7 @@ FROM dunglas/frankenphp:1-php8.4-bookworm AS app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libcap2-bin \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions pdo_pgsql intl zip opcache \
+    && install-php-extensions pdo_pgsql intl zip opcache gmp bcmath \
     && setcap -r /usr/local/bin/frankenphp \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && groupadd --gid 10001 app \
