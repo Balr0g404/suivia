@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FoodController;
@@ -121,6 +122,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.pause');
     Route::post('traitements/{treatment}/fin', [TreatmentController::class, 'end'])
         ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.end');
+    });
+
+    Route::middleware('module:bilan')->group(function () {
+        Route::get('bilan', [AssessmentController::class, 'show'])->name('bilan.show');
+        Route::put('bilan', [AssessmentController::class, 'update'])
+            ->middleware('throttle:60,1')->name('bilan.update');
     });
 
     Route::middleware('module:weight')->group(function () {

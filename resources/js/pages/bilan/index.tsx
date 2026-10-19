@@ -1,0 +1,121 @@
+import { Head, useForm } from '@inertiajs/react';
+import { Save } from 'lucide-react';
+import { PageHeader } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { show, update } from '@/routes/bilan';
+
+type Option = { value: string; label: string };
+
+type Props = {
+    groups: Option[];
+    kinds: Option[];
+    cells: Record<string, Record<string, string>>;
+};
+
+export default function Bilan({ groups, kinds, cells }: Props) {
+    const form = useForm<{ cells: Record<string, Record<string, string>> }>({
+        cells: Object.fromEntries(
+            groups.map((group) => [
+                group.value,
+                Object.fromEntries(
+                    kinds.map((kind) => [
+                        kind.value,
+                        cells[group.value]?.[kind.value] ?? '',
+                    ]),
+                ),
+            ]),
+        ),
+    });
+
+    const setCell = (group: string, kind: string, value: string) =>
+        form.setData('cells', {
+            ...form.data.cells,
+            [group]: { ...form.data.cells[group], [kind]: value },
+        });
+
+    return (
+        <>
+            <Head title="Bilan" />
+
+            <form
+                className="space-y-6 p-4 md:p-6"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    form.put(update.url(), { preserveScroll: true });
+                }}
+            >
+                <PageHeader
+                    title="Bilan : goûts et aversions"
+                    description="Pour chaque groupe d’aliments, notez ce que vous aimez, ce que vous évitez, ce qui vous gêne et ce qui vous fait peur."
+                    actions={
+                        <Button
+                            type="submit"
+                            className="min-h-11 w-full sm:w-auto"
+                            disabled={form.processing}
+                        >
+                            <Save /> Enregistrer
+                        </Button>
+                    }
+                />
+
+                <div className="space-y-4">
+                    {groups.map((group) => (
+                        <section
+                            key={group.value}
+                            aria-label={group.label}
+                            className="space-y-3 rounded-2xl border bg-card p-4 shadow-soft"
+                        >
+                            <h2 className="font-heading text-lg font-bold">
+                                {group.label}
+                            </h2>
+                            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                                {kinds.map((kind) => {
+                                    const id = `${group.value}-${kind.value}`;
+
+                                    return (
+                                        <div key={kind.value} className="grid gap-1.5">
+                                            <Label htmlFor={id}>
+                                                {kind.label}
+                                            </Label>
+                                            <Textarea
+                                                id={id}
+                                                rows={3}
+                                                maxLength={2000}
+                                                value={
+                                                    form.data.cells[group.value][
+                                                        kind.value
+                                                    ]
+                                                }
+                                                onChange={(event) =>
+                                                    setCell(
+                                                        group.value,
+                                                        kind.value,
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    ))}
+                </div>
+
+                <Button
+                    type="submit"
+                    className="min-h-12 w-full sm:w-auto"
+                    disabled={form.processing}
+                >
+                    <Save /> Enregistrer le bilan
+                </Button>
+            </form>
+        </>
+    );
+}
+
+Bilan.layout = {
+    breadcrumbs: [{ title: 'Bilan', href: show() }],
+};

@@ -5,7 +5,8 @@ export type ModuleKey =
     | 'emotions'
     | 'transit'
     | 'treatments'
-    | 'weight';
+    | 'weight'
+    | 'bilan';
 
 /** Modules the current user has switched on (shared by the server on every page). */
 export function useModules() {

@@ -9,6 +9,7 @@ enum Module: string
     case Transit = 'transit';
     case Treatments = 'treatments';
     case Weight = 'weight';
+    case Bilan = 'bilan';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum Module: string
             self::Transit => 'Transit',
             self::Treatments => 'Traitements',
             self::Weight => 'Poids',
+            self::Bilan => 'Bilan',
         };
     }
 
@@ -29,6 +31,7 @@ enum Module: string
             self::Transit => 'Mictions, selles, interventions et statistiques.',
             self::Treatments => 'Prises de médicaments et rappels.',
             self::Weight => 'Pesées, IMC et objectif de poids.',
+            self::Bilan => 'Goûts, aversions, inconforts et peurs par groupe d’aliments, à partager avec votre diététicien.',
         };
     }
 

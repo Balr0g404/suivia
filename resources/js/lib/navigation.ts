@@ -1,5 +1,6 @@
 import {
     Apple,
+    ClipboardList,
     ChartColumn,
     Droplets,
     NotebookPen,
@@ -12,6 +13,7 @@ import {
 import type { ModuleKey } from '@/lib/modules';
 import { dashboard } from '@/routes';
 import { index as adminUsersIndex } from '@/routes/admin/users';
+import { show as bilanShow } from '@/routes/bilan';
 import { index as budgetIndex } from '@/routes/budget';
 import { index as foodsIndex } from '@/routes/foods';
 import { show as journalShow } from '@/routes/journal';
@@ -78,6 +80,12 @@ const NAV: { label: string | null; items: ModuleNavItem[] }[] = [
                 href: weightIndex(),
                 icon: Scale,
                 module: 'weight',
+            },
+            {
+                title: 'Bilan',
+                href: bilanShow(),
+                icon: ClipboardList,
+                module: 'bilan',
             },
         ],
     },
