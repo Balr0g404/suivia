@@ -4,7 +4,7 @@
 FROM node:24-bookworm-slim AS node
 
 # Build: PHP + Composer + Node, because Wayfinder needs Artisan during the Vite build.
-FROM dunglas/frankenphp:1-php8.4-bookworm AS build
+FROM dunglas/frankenphp:1-php8.4.27-bookworm AS build
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -34,7 +34,7 @@ RUN npm ci && npm run build \
     && rm -rf node_modules
 
 # Runtime: no Node, no Composer, no dev files.
-FROM dunglas/frankenphp:1-php8.4-bookworm AS app
+FROM dunglas/frankenphp:1-php8.4.27-bookworm AS app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libcap2-bin \
     && rm -rf /var/lib/apt/lists/* \

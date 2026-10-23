@@ -97,7 +97,7 @@ check_image() {
     for ext in pdo_pgsql mbstring intl zip dom xmlreader Zend\ OPcache; do
         in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
     done
-    in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4 attendu"
+    in_image 'cd /app && php -r "exit(PHP_VERSION_ID >= 80427 && PHP_VERSION_ID < 80500 ? 0 : 1);"' || fail "PHP 8.4.27 minimum attendu"
     for ext in curl openssl; do
         in_image "php -m | grep -qix '$ext'" || fail "extension $ext absente"
     done
