@@ -110,6 +110,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->whereNumber('dose')->middleware('throttle:120,1')->name('treatments.doses.skip');
         Route::post('traitements/prises/{dose}/attente', [TreatmentDoseController::class, 'reset'])
             ->whereNumber('dose')->middleware('throttle:120,1')->name('treatments.doses.reset');
+        Route::post('traitements/prise-ponctuelle', [TreatmentDoseController::class, 'oneOff'])
+            ->middleware('throttle:60,1')->name('treatments.doses.one-off');
         Route::post('traitements/{treatment}/prises', [TreatmentDoseController::class, 'store'])
             ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.doses.store');
         Route::post('traitements', [TreatmentController::class, 'store'])

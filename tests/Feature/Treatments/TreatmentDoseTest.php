@@ -88,3 +88,30 @@ it('notes a free intake at the moment of the request when no time is sent, and r
 
     $this->post(route('treatments.doses.store', $paracetamol), ['taken_at' => '2026-10-21T07:30'])->assertSessionHasErrors('taken_at');
 });
+
+it('notes a one-off intake and creates its as needed treatment on the fly', function () {
+    $this->post(route('treatments.doses.one-off'), ['name' => 'Ibuprofène', 'dose' => '400 mg', 'taken_at' => '2026-10-20T08:15'])->assertRedirect();
+
+    $treatment = Treatment::query()->where('name', 'Ibuprofène')->sole();
+    $dose = TreatmentDose::query()->where('treatment_id', $treatment->id)->sole();
+
+    expect($treatment->schedule)->toBe('as_needed')
+        ->and($treatment->remind)->toBeFalse()
+        ->and($treatment->dose)->toBe('400 mg')
+        ->and($dose->due_at)->toBeNull()
+        ->and($dose->status)->toBe('taken')
+        ->and($dose->taken_at->format('Y-m-d H:i'))->toBe('2026-10-20 08:15');
+});
+
+it('reuses the as needed treatment of the same name', function () {
+    $this->post(route('treatments.doses.one-off'), ['name' => 'Doliprane'])->assertRedirect();
+    $this->post(route('treatments.doses.one-off'), ['name' => ' doliprane '])->assertRedirect();
+
+    expect(Treatment::query()->where('schedule', 'as_needed')->count())->toBe(1)
+        ->and(TreatmentDose::query()->whereNull('due_at')->count())->toBe(2);
+});
+
+it('validates a one-off intake', function () {
+    $this->post(route('treatments.doses.one-off'), ['name' => ''])->assertSessionHasErrors('name');
+    $this->post(route('treatments.doses.one-off'), ['name' => 'Xanax', 'taken_at' => '2026-10-20T23:30'])->assertSessionHasErrors('taken_at');
+});

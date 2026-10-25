@@ -4,6 +4,7 @@ import { DateNav } from '@/components/journal/date-nav';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
+import { OneOffIntake } from '@/components/treatments/one-off-intake';
 import { DoseList } from '@/components/treatments/dose-list';
 import { TreatmentTabs } from '@/components/treatments/treatment-tabs';
 import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
@@ -74,6 +75,8 @@ export default function TreatmentsIndex({
                         />
                     </dl>
                 )}
+
+                {date <= today && <OneOffIntake date={date} today={today} />}
 
                 {doses.length === 0 && asNeeded.length === 0 ? (
                     <EmptyState
