@@ -21,12 +21,13 @@ class SaveTreatmentSlotRequest extends FormRequest
                 'required', 'string', 'min:1', 'max:40',
                 // One name per person, whatever the case: "matin" is "Matin".
                 function (string $attribute, mixed $value, Closure $fail) use ($slot): void {
-                    $taken = TreatmentSlot::query()
-                        ->whereRaw('lower(name) = ?', [mb_strtolower((string) $value)])
-                        ->when($slot instanceof TreatmentSlot, fn ($query) => $query->whereKeyNot($slot->id))
-                        ->exists();
+                    $same = TreatmentSlot::query()->whereRaw('lower(name) = ?', [mb_strtolower((string) $value)]);
 
-                    if ($taken) {
+                    if ($slot instanceof TreatmentSlot) {
+                        $same->whereKeyNot($slot->getKey());
+                    }
+
+                    if ($same->exists()) {
                         $fail(__('validation.unique', ['attribute' => $attribute]));
                     }
                 },
