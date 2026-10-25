@@ -85,29 +85,29 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 3. Créez le dossier **en tant qu'utilisateur app** puis copiez le fichier :
 
    ```sh
-   docker exec <conteneur-app> mkdir -p /tmp/mydiet-import
-   docker cp ~/import/Suivi-repas.xlsx <conteneur-app>:/tmp/mydiet-import/
-   docker exec <conteneur-app> ls -l /tmp/mydiet-import
+   docker exec <conteneur-app> mkdir -p /tmp/suivia-import
+   docker cp ~/import/Suivi-repas.xlsx <conteneur-app>:/tmp/suivia-import/
+   docker exec <conteneur-app> ls -l /tmp/suivia-import
    ```
 
 4. Dans le terminal du service `app` :
 
    ```sh
-   php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com --dry-run
+   php artisan diet:import-spreadsheet /tmp/suivia-import/Suivi-repas.xlsx --user=admin@example.com --dry-run
    ```
 
    Lisez le rapport avant d'aller plus loin. Résultat de la simulation locale sur le vrai classeur (compte jetable, aucune écriture) : **10 000 lignes lues** dont 8 967 lignes de remplissage sans nom (écartées normalement), **1 031 importables**, 320 aliments créés, 2 lignes réellement écartées (une quantité absente, une densité hors 0–900 kcal/100 g) : soit les 1 033 lignes attendues. Un écart notable avec ces chiffres est à comprendre avant l'import réel, pas à forcer.
 5. Import réel, puis relance pour vérifier l'idempotence (« Importées : 0 », « Déjà présentes : 1031 ») :
 
    ```sh
-   php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com
-   php artisan diet:import-spreadsheet /tmp/mydiet-import/Suivi-repas.xlsx --user=admin@example.com
+   php artisan diet:import-spreadsheet /tmp/suivia-import/Suivi-repas.xlsx --user=admin@example.com
+   php artisan diet:import-spreadsheet /tmp/suivia-import/Suivi-repas.xlsx --user=admin@example.com
    ```
 
 6. Après succès, supprimez les copies :
 
    ```sh
-   docker exec -u root <conteneur-app> rm -rf /tmp/mydiet-import
+   docker exec -u root <conteneur-app> rm -rf /tmp/suivia-import
    rm -rf ~/import
    ```
 
@@ -117,7 +117,7 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
 
 - **Redéploiement** : *Deploy* dans Coolify. Au démarrage, l'entrypoint met en cache la config, lance `migrate --force`, puis sert. Une erreur (variable manquante, migration en échec) fait quitter le conteneur ; avec `restart: unless-stopped` il redémarre en boucle (la migration est rejouée à chaque essai) et l'erreur reste visible dans ses logs. Le déploiement échoue alors dans Coolify : surveillez-le. Une seule instance `app` : ne pas passer à plusieurs réplicas sans sortir les migrations du démarrage.
 - **Rollback du code** : redéployer un commit antérieur. **Aucune migration n'est annulée automatiquement** : si le commit visé précède une migration déjà appliquée, écrire une migration corrective (il n'y a pas de sauvegarde à restaurer).
-- **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer le volume `postgres-data` depuis Coolify : **il n'existe aucune sauvegarde** (choix assumé, VPS à stockage réduit). En cas de besoin ponctuel : `pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /tmp/mydiet.dump` dans le terminal du service `postgres`, puis copie hors du VPS. L'historique du tableur reste réimportable.
+- **Recréer le conteneur ou changer une variable** ne touche ni le volume `postgres-data` ni `APP_KEY` ; ne jamais supprimer le volume `postgres-data` depuis Coolify : **il n'existe aucune sauvegarde** (choix assumé, VPS à stockage réduit). En cas de besoin ponctuel : `pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > /tmp/suivia.dump` dans le terminal du service `postgres`, puis copie hors du VPS. L'historique du tableur reste réimportable.
 - **Secours** : logs du service (stderr JSON/Laravel), `/up` (503 si la base ne répond pas), terminal `app` pour `php artisan`, terminal `postgres` pour `psql`.
 
 ## 8 bis. Avant de déployer la fonction « scan et repas »

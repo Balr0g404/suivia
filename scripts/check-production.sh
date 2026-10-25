@@ -6,8 +6,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PROJECT="mydiet-check-$$"
-IMAGE="mydiet-check-app:$$"
+PROJECT="suivia-check-$$"
+IMAGE="suivia-check-app:$$"
 TMP="$(mktemp -d)"
 COMPOSE_FILE="docker-compose.prod.yml"
 DB_USER=mydiet
@@ -193,31 +193,31 @@ check_accounts() {
     artisan app:create-admin b@example.test --name=Bob --password="$pass_b" >/dev/null || fail "création du compte B"
     [ "$(psql_db "select count(*) from users where is_admin and email in ('a@example.test','b@example.test')")" = 2 ] || fail "comptes non administrateurs"
 
-    dc exec -T app mkdir -p /tmp/mydiet-import
-    make_workbook /tmp/mydiet-import/a.xlsx Pomme:100:52 Poire:150:85 Riz:200:260 || fail "classeur synthétique A"
-    make_workbook /tmp/mydiet-import/b.xlsx Banane:120:107 || fail "classeur synthétique B"
+    dc exec -T app mkdir -p /tmp/suivia-import
+    make_workbook /tmp/suivia-import/a.xlsx Pomme:100:52 Poire:150:85 Riz:200:260 || fail "classeur synthétique A"
+    make_workbook /tmp/suivia-import/b.xlsx Banane:120:107 || fail "classeur synthétique B"
 
     # Two accounts exist, so the target must be explicit.
-    if artisan diet:import-spreadsheet /tmp/mydiet-import/b.xlsx >/dev/null 2>&1; then fail "import sans --user accepté avec deux comptes"; fi
-    artisan diet:import-spreadsheet /tmp/mydiet-import/b.xlsx --user=b@example.test >/dev/null || fail "import du compte B"
+    if artisan diet:import-spreadsheet /tmp/suivia-import/b.xlsx >/dev/null 2>&1; then fail "import sans --user accepté avec deux comptes"; fi
+    artisan diet:import-spreadsheet /tmp/suivia-import/b.xlsx --user=b@example.test >/dev/null || fail "import du compte B"
 
     snapshot() { psql_db "select md5(coalesce(string_agg(t::text, '|' order by t::text), '')) from (select fe.* from food_entries fe join users u on u.id = fe.user_id where u.email = '$1') t"; }
     count_of() { psql_db "select count(*) from food_entries fe join users u on u.id = fe.user_id where u.email = '$1'"; }
     local b_before; b_before="$(snapshot b@example.test)"
     [ "$(count_of b@example.test)" = 1 ] || fail "B devrait avoir une entrée"
 
-    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test --dry-run)"
+    out="$(artisan diet:import-spreadsheet /tmp/suivia-import/a.xlsx --user=a@example.test --dry-run)"
     grep -q 'Simulation' <<<"$out" || fail "dry-run sans bandeau de simulation"
     [ "$(count_of a@example.test)" = 0 ] || fail "le dry-run a écrit des données"
 
-    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test)"
+    out="$(artisan diet:import-spreadsheet /tmp/suivia-import/a.xlsx --user=a@example.test)"
     grep -q 'Importées : 3' <<<"$out" || fail "import A : 3 lignes attendues"
     [ "$(count_of a@example.test)" = 3 ] || fail "A devrait avoir 3 entrées"
-    out="$(artisan diet:import-spreadsheet /tmp/mydiet-import/a.xlsx --user=a@example.test)"
+    out="$(artisan diet:import-spreadsheet /tmp/suivia-import/a.xlsx --user=a@example.test)"
     grep -q 'Déjà présentes : 3' <<<"$out" || fail "second import non idempotent"
     [ "$(count_of a@example.test)" = 3 ] || fail "le second import a ajouté des lignes"
     [ "$b_before" = "$(snapshot b@example.test)" ] || fail "les données de B ont changé"
-    dc exec -T app rm -rf /tmp/mydiet-import
+    dc exec -T app rm -rf /tmp/suivia-import
     ok "comptes : création, dry-run sans écriture, import ciblé idempotent, isolation entre comptes"
 }
 
@@ -229,10 +229,10 @@ check_dryrun() {
     build_image
     dc up -d --no-build --wait --wait-timeout 180 app >"$TMP/up.log" 2>&1 || fail "démarrage de la stack"
     artisan app:create-admin jetable@example.test --name=Jetable --password="Aa1!$(openssl rand -hex 12)" >/dev/null || fail "compte jetable"
-    dc exec -T app mkdir -p /tmp/mydiet-import
-    docker cp "$file" "$(dc ps -q app):/tmp/mydiet-import/classeur.xlsx"
-    dc exec -T -u root app chmod 644 /tmp/mydiet-import/classeur.xlsx
-    artisan diet:import-spreadsheet /tmp/mydiet-import/classeur.xlsx --user=jetable@example.test --dry-run >"$TMP/report.txt" || fail "dry-run en échec"
+    dc exec -T app mkdir -p /tmp/suivia-import
+    docker cp "$file" "$(dc ps -q app):/tmp/suivia-import/classeur.xlsx"
+    dc exec -T -u root app chmod 644 /tmp/suivia-import/classeur.xlsx
+    artisan diet:import-spreadsheet /tmp/suivia-import/classeur.xlsx --user=jetable@example.test --dry-run >"$TMP/report.txt" || fail "dry-run en échec"
     grep -E '^(Simulation|Lignes lues|Importées|Déjà présentes|Écartées|Aliments)' "$TMP/report.txt" | sed 's/^Simulation.*/Simulation : aucune donnée écrite./'
     echo "Motifs d'écart (sans détail) :"
     grep -E '^  ligne ' "$TMP/report.txt" | sed -E 's/^  ligne [0-9]+ : //; s/\(.*\)//' | sort | uniq -c | sort -rn

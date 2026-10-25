@@ -91,7 +91,7 @@ final class Workbook
 
     private static function directory(): string
     {
-        $directory = sys_get_temp_dir().'/mydiet-import-tests';
+        $directory = sys_get_temp_dir().'/suivia-import-tests';
 
         if (! is_dir($directory)) {
             mkdir($directory, 0777, true);

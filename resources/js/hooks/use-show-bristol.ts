@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const KEY = 'mydiet:show-bristol';
+const KEY = 'suivia:show-bristol';
 
 /** The Bristol scale stays out of the summaries until the user asks for it; the choice is remembered per device. */
 export function useShowBristol(): [boolean, (show: boolean) => void] {
