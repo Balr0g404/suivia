@@ -1,13 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "balr0g404/suivia",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Suivia: self-hostable tracking of food, weight, digestive transit and medication.",
     "keywords": [
         "laravel",
-        "framework"
+        "inertia",
+        "health",
+        "self-hosted"
     ],
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.5.12",
         "dompdf/dompdf": "^3.1",

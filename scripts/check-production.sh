@@ -26,9 +26,12 @@ PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); p
 
 cat > "$TMP/env" <<ENV
 APP_KEY=base64:$(openssl rand -base64 32)
-APP_URL=https://diet.example.test
+APP_URL=https://suivia.example.test
 DB_PASSWORD=$(openssl rand -hex 16)
-VAPID_SUBJECT=mailto:diet@example.test
+VAPID_SUBJECT=mailto:suivia@example.test
+MAIL_HOST=mail.example.test
+MAIL_USERNAME=suivia@example.test
+MAIL_FROM_ADDRESS=suivia@example.test
 VAPID_PUBLIC_KEY=$(openssl rand -base64 65 | tr '+/' '-_' | tr -d '=\n')
 VAPID_PRIVATE_KEY=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')
 ENV

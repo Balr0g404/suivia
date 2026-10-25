@@ -6,7 +6,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 
 - Un enregistrement DNS `A` (et `AAAA` si le VPS a une IPv6) `suivia.example.com` vers le VPS.
 - Le dépôt accessible par Coolify (clé de déploiement ou GitHub App).
-- Une boîte mailcow `suivia@example.com` sur `mail.example.com` pour la réinitialisation de mot de passe.
+- Un compte SMTP (boîte mail ou service transactionnel) pour la réinitialisation de mot de passe.
 
 ## 2. Créer l'application
 
@@ -28,17 +28,18 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 | `DB_DATABASE`, `DB_USERNAME` | optionnelles | `mydiet` par défaut |
 | `TRUSTED_PROXIES` | optionnelle | plages Docker privées par défaut, voir section 4 |
 | `MAIL_MAILER` | imposée par défaut | `smtp` |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | défauts prévus pour mailcow | `mail.example.com`, `587`, `suivia@example.com`, `suivia@example.com` |
-| `MAIL_PASSWORD` | **à fournir** | mot de passe de la boîte `suivia@example.com` (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
+| `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | **à saisir** | serveur SMTP, identifiant (souvent l'adresse complète) et adresse d'expéditeur |
+| `MAIL_PORT` | optionnelle | `587` par défaut |
+| `MAIL_PASSWORD` | **à fournir** | mot de passe SMTP (ne jamais utiliser le mailer `log` en production : les liens de réinitialisation y seraient lisibles) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | **à générer une seule fois** | clés des notifications du téléphone, voir section 8 ter |
-| `VAPID_SUBJECT` | à saisir | `mailto:suivia@example.com` |
+| `VAPID_SUBJECT` | à saisir | `mailto:` suivi d'une adresse de contact, ou l'URL de l'instance |
 | `MAIL_SCHEME` | optionnelle | vide pour le port 587 (STARTTLS) ; `smtps` si vous passez au port 465 |
 
 **`APP_KEY`** : générez-la une fois, hors du serveur (`echo "base64:$(openssl rand -base64 32)"`), collez-la dans Coolify et **conservez-la ailleurs que sur le VPS**. Elle ne doit jamais être régénérée au build ni au démarrage : la changer invalide les sessions et les données chiffrées.
 
 **`DB_PASSWORD`** : PostgreSQL ne lit ce mot de passe qu'à l'initialisation du volume. Modifier la variable plus tard **ne change pas** le mot de passe d'un volume existant (il faut alors `ALTER USER`, puis la nouvelle valeur dans Coolify).
 
-Mailcow : créez la boîte `suivia@example.com` (ou un alias avec identifiants SMTP dédiés) ; l'authentification SMTP se fait avec l'adresse complète. Après le premier déploiement, testez une réinitialisation de mot de passe réelle ; la fonction n'est considérée opérationnelle qu'après cet essai.
+Créez une boîte (ou un alias avec identifiants SMTP dédiés) chez votre fournisseur de messagerie ; l'authentification SMTP se fait en général avec l'adresse complète. Après le premier déploiement, testez une réinitialisation de mot de passe réelle ; la fonction n'est considérée opérationnelle qu'après cet essai.
 
 ## 4. `TRUSTED_PROXIES`
 

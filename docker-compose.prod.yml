@@ -40,11 +40,11 @@ services:
             TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
             MAIL_MAILER: ${MAIL_MAILER:-smtp}
             MAIL_SCHEME: ${MAIL_SCHEME:-}
-            MAIL_HOST: ${MAIL_HOST:-mail.example.com}
+            MAIL_HOST: ${MAIL_HOST:?MAIL_HOST est obligatoire}
             MAIL_PORT: ${MAIL_PORT:-587}
-            MAIL_USERNAME: ${MAIL_USERNAME:-suivia@example.com}
+            MAIL_USERNAME: ${MAIL_USERNAME:?MAIL_USERNAME est obligatoire}
             MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-            MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-suivia@example.com}
+            MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?MAIL_FROM_ADDRESS est obligatoire}
             MAIL_FROM_NAME: Suivia
             VAPID_SUBJECT: ${VAPID_SUBJECT:?VAPID_SUBJECT est obligatoire}
             VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?VAPID_PUBLIC_KEY est obligatoire}
