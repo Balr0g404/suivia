@@ -23,7 +23,7 @@ export default function AuthSplitLayout({
                     <span className="flex size-10 items-center justify-center rounded-xl bg-ocean-foreground/15">
                         <AppLogoIcon className="size-6" />
                     </span>
-                    MyDiet
+                    Suivia
                 </Link>
                 <div className="relative z-10 max-w-md space-y-3">
                     <p className="font-heading text-3xl leading-tight font-extrabold text-balance">
@@ -45,7 +45,7 @@ export default function AuthSplitLayout({
                         <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                             <AppLogoIcon className="size-5" />
                         </span>
-                        MyDiet
+                        Suivia
                     </Link>
                     <div className="space-y-2 text-center lg:text-left">
                         <h1 className="text-2xl font-extrabold tracking-tight">

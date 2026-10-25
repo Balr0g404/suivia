@@ -3,7 +3,7 @@ self.addEventListener('push', (event) => {
     const payload = event.data ? event.data.json() : {};
 
     event.waitUntil(
-        self.registration.showNotification(payload.title || 'MyDiet', {
+        self.registration.showNotification(payload.title || 'Suivia', {
             body: payload.body || '',
             icon: payload.icon || '/icon-192.png',
             tag: payload.tag,

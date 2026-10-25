@@ -20,7 +20,7 @@ class PushTestNotification extends Notification
     public function toWebPush(object $notifiable, Notification $notification): WebPushMessage
     {
         return (new WebPushMessage)
-            ->title('MyDiet')
+            ->title('Suivia')
             ->body('Les notifications fonctionnent sur cet appareil.')
             ->icon('/icon-192.png')
             ->tag('push-test')

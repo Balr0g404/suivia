@@ -1,6 +1,6 @@
 {
-    "name": "MyDiet",
-    "short_name": "MyDiet",
+    "name": "Suivia",
+    "short_name": "Suivia",
     "description": "Alimentation, transit, poids et traitements.",
     "lang": "fr",
     "start_url": "/traitements",

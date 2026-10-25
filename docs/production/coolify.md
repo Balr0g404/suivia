@@ -1,4 +1,4 @@
-# Déploiement de MyDiet sur Coolify (suivia.example.com)
+# Déploiement de Suivia sur Coolify (suivia.example.com)
 
 Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit n'a été exécuté sur le serveur** : seule la stack locale a été testée (voir « Ce qui a été vérifié »). Aucun secret ne doit entrer dans Git.
 
@@ -131,7 +131,7 @@ Le module « Traitements » ajoute un service **`scheduler`** au Compose (même 
 Notifications sur l'écran du téléphone (Web Push, sans service tiers) :
 
 1. Générez les clés une seule fois, hors du serveur : `php artisan webpush:vapid --show` (en local, Sail). Collez `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` dans Coolify et **conservez-les ailleurs que sur le VPS** : les changer désabonne tous les appareils.
-2. Déployez, puis sur le téléphone : ouvrez `https://suivia.example.com`, menu de Chrome → *Installer l'application*, ouvrez MyDiet depuis son icône, *Paramètres → Notifications → Activer sur cet appareil*, autorisez, puis *Envoyer une notification d'essai*.
+2. Déployez, puis sur le téléphone : ouvrez `https://suivia.example.com`, menu de Chrome → *Installer l'application*, ouvrez Suivia depuis son icône, *Paramètres → Notifications → Activer sur cet appareil*, autorisez, puis *Envoyer une notification d'essai*.
 3. Sans installation ou si la permission est refusée, seule la cloche dans l'application fonctionne. Sur iPhone, l'installation sur l'écran d'accueil est obligatoire.
 
 Le texte du rappel contient le nom du médicament ; l'option *Masquer le nom des médicaments* (Paramètres → Notifications) le remplace par « Vous avez une prise à effectuer » sur l'écran verrouillé. Un rappel part une seule fois, jamais répété, et n'est plus envoyé s'il a plus de 6 heures de retard (planificateur arrêté).

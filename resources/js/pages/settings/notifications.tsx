@@ -21,7 +21,7 @@ type Props = {
 const SUPPORT_MESSAGE: Record<PushSupport, string> = {
     ready: 'Ce navigateur peut recevoir des notifications.',
     'needs-install':
-        'Sur iPhone, ajoutez d’abord MyDiet à l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), puis rouvrez-le depuis l’icône.',
+        'Sur iPhone, ajoutez d’abord Suivia à l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), puis rouvrez-le depuis l’icône.',
     denied: 'Les notifications sont bloquées pour ce site : autorisez-les dans les réglages du navigateur.',
     unsupported: 'Ce navigateur ne sait pas recevoir de notifications.',
 };
@@ -84,7 +84,7 @@ export default function Notifications({
                             </p>
                             <p className="text-sm text-muted-foreground">
                                 Appareils enregistrés : {devices}. Pour des
-                                rappels fiables, installez MyDiet sur l’écran
+                                rappels fiables, installez Suivia sur l’écran
                                 d’accueil (menu du navigateur, « Installer
                                 l’application »).
                             </p>

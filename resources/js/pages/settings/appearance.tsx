@@ -14,7 +14,7 @@ export default function Appearance() {
                 <Heading
                     variant="small"
                     title="Apparence"
-                    description="Choisissez l’apparence de MyDiet"
+                    description="Choisissez l’apparence de Suivia"
                 />
                 <AppearanceTabs />
             </div>

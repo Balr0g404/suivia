@@ -3,7 +3,7 @@
 it('ships a manifest that makes the app installable on the treatments page', function () {
     $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
 
-    expect($manifest['name'])->toBe('MyDiet')
+    expect($manifest['name'])->toBe('Suivia')
         ->and($manifest['display'])->toBe('standalone')
         ->and($manifest['start_url'])->toBe('/traitements')
         ->and(collect($manifest['icons'])->pluck('sizes')->all())->toContain('192x192', '512x512');

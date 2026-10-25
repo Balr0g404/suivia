@@ -15,7 +15,7 @@ services:
         expose:
             - '8080'
         environment: &app-environment
-            APP_NAME: MyDiet
+            APP_NAME: Suivia
             APP_ENV: production
             APP_DEBUG: 'false'
             APP_KEY: ${APP_KEY:?APP_KEY est obligatoire}
@@ -45,7 +45,7 @@ services:
             MAIL_USERNAME: ${MAIL_USERNAME:-suivia@example.com}
             MAIL_PASSWORD: ${MAIL_PASSWORD:-}
             MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-suivia@example.com}
-            MAIL_FROM_NAME: MyDiet
+            MAIL_FROM_NAME: Suivia
             VAPID_SUBJECT: ${VAPID_SUBJECT:?VAPID_SUBJECT est obligatoire}
             VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?VAPID_PUBLIC_KEY est obligatoire}
             VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:?VAPID_PRIVATE_KEY est obligatoire}

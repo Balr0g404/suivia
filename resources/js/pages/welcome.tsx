@@ -16,7 +16,7 @@ export default function Welcome() {
                 </span>
                 <div className="max-w-md space-y-3">
                     <h1 className="text-4xl font-extrabold tracking-tight">
-                        MyDiet
+                        Suivia
                     </h1>
                     <p className="text-balance text-ocean-foreground/80">
                         Votre alimentation, votre poids et votre transit,
@@ -25,7 +25,7 @@ export default function Welcome() {
                 </div>
                 <Button asChild size="lg" variant="secondary">
                     <Link href={auth.user ? dashboard() : login()}>
-                        {auth.user ? 'Ouvrir MyDiet' : 'Se connecter'}
+                        {auth.user ? 'Ouvrir Suivia' : 'Se connecter'}
                     </Link>
                 </Button>
             </main>

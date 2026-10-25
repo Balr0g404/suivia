@@ -144,7 +144,7 @@ export function MobileTabBar() {
                     <SheetHeader>
                         <SheetTitle>Menu</SheetTitle>
                         <SheetDescription className="sr-only">
-                            Autres pages de MyDiet
+                            Autres pages de Suivia
                         </SheetDescription>
                     </SheetHeader>
                     <ul className="grid gap-1 px-4">

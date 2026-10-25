@@ -14,7 +14,7 @@ export function AppSidebarHeader({
                     <AppLogoIcon className="size-4" />
                 </span>
                 <span className="font-heading font-bold tracking-tight xl:hidden">
-                    MyDiet
+                    Suivia
                 </span>
                 <div className="ml-auto xl:ml-0">
                     <NavNotifications />
