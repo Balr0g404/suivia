@@ -11,9 +11,7 @@ export default function Welcome() {
         <>
             <Head title="Bienvenue" />
             <main className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-linear-to-br from-ocean-from to-ocean-to px-6 text-center text-ocean-foreground">
-                <span className="flex size-16 items-center justify-center rounded-2xl bg-ocean-foreground/15">
-                    <AppLogoIcon className="size-10" />
-                </span>
+                <AppLogoIcon className="size-16" />
                 <div className="max-w-md space-y-3">
                     <h1 className="text-4xl font-extrabold tracking-tight">
                         Suivia

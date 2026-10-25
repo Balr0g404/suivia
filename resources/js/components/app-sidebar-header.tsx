@@ -10,9 +10,7 @@ export function AppSidebarHeader({
     return (
         <>
             <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4 xl:h-14 xl:justify-end xl:border-b-0 xl:px-6">
-                <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground xl:hidden">
-                    <AppLogoIcon className="size-4" />
-                </span>
+                <AppLogoIcon className="size-7 xl:hidden" />
                 <span className="font-heading font-bold tracking-tight xl:hidden">
                     Suivia
                 </span>
