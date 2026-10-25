@@ -20,9 +20,7 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-10 flex items-center gap-3 font-heading text-xl font-extrabold tracking-tight"
                 >
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-ocean-foreground/15">
-                        <AppLogoIcon className="size-6" />
-                    </span>
+                    <AppLogoIcon className="size-10" />
                     Suivia
                 </Link>
                 <div className="relative z-10 max-w-md space-y-3">
@@ -42,9 +40,7 @@ export default function AuthSplitLayout({
                         href={home()}
                         className="flex items-center justify-center gap-2 font-heading text-lg font-extrabold tracking-tight lg:hidden"
                     >
-                        <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                            <AppLogoIcon className="size-5" />
-                        </span>
+                        <AppLogoIcon className="size-9" />
                         Suivia
                     </Link>
                     <div className="space-y-2 text-center lg:text-left">
