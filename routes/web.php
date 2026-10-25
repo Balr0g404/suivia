@@ -19,6 +19,7 @@ use App\Http\Controllers\TransitStatsController;
 use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\TreatmentDayController;
 use App\Http\Controllers\TreatmentDoseController;
+use App\Http\Controllers\TreatmentSlotController;
 use App\Http\Controllers\WeightController;
 use Illuminate\Support\Facades\Route;
 
@@ -114,6 +115,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:60,1')->name('treatments.doses.one-off');
         Route::post('traitements/{treatment}/prises', [TreatmentDoseController::class, 'store'])
             ->whereNumber('treatment')->middleware('throttle:60,1')->name('treatments.doses.store');
+        Route::post('traitements/creneaux', [TreatmentSlotController::class, 'store'])
+            ->middleware('throttle:60,1')->name('treatments.slots.store');
+        Route::put('traitements/creneaux/{slot}', [TreatmentSlotController::class, 'update'])
+            ->whereNumber('slot')->middleware('throttle:60,1')->name('treatments.slots.update');
+        Route::delete('traitements/creneaux/{slot}', [TreatmentSlotController::class, 'destroy'])
+            ->whereNumber('slot')->middleware('throttle:60,1')->name('treatments.slots.destroy');
         Route::post('traitements', [TreatmentController::class, 'store'])
             ->middleware('throttle:60,1')->name('treatments.store');
         Route::put('traitements/{treatment}', [TreatmentController::class, 'update'])
