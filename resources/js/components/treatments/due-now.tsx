@@ -1,10 +1,10 @@
-import { router } from "@inertiajs/react";
-import { BellRing, CheckCheck, CircleCheck } from "lucide-react";
-import TreatmentDoseController from "@/actions/App/Http/Controllers/TreatmentDoseController";
-import { DoseRow } from "@/components/treatments/dose-row";
-import { Button } from "@/components/ui/button";
-import { dueNow, nextPending } from "@/lib/pillbox";
-import type { Dose, Slot } from "@/types/treatments";
+import { router } from '@inertiajs/react';
+import { BellRing, CheckCheck, CircleCheck } from 'lucide-react';
+import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
+import { DoseRow } from '@/components/treatments/dose-row';
+import { Button } from '@/components/ui/button';
+import { dueNow, nextPending } from '@/lib/pillbox';
+import type { Dose, Slot } from '@/types/treatments';
 
 /** Takes the doses one after the other (each answer reloads the page), so none is lost to a race. */
 function takeAll(ids: number[]) {
@@ -38,8 +38,8 @@ export function DueNow({ doses, slots }: { doses: Dose[]; slots: Slot[] }) {
                     aria-hidden
                 />
                 {next
-                    ? `Rien à prendre pour le moment. Prochaine prise : ${where ? `${where} à ` : ""}${next.time}.`
-                    : "Tout est à jour."}
+                    ? `Rien à prendre pour le moment. Prochaine prise : ${where ? `${where} à ` : ''}${next.time}.`
+                    : 'Tout est à jour.'}
             </p>
         );
     }

@@ -1,19 +1,19 @@
-import { Head, router } from "@inertiajs/react";
-import { Pill, Plus } from "lucide-react";
-import { useState } from "react";
-import { DateNav } from "@/components/journal/date-nav";
-import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
-import { StatCard } from "@/components/stat-card";
-import { OneOffIntake } from "@/components/treatments/one-off-intake";
-import { DueNow } from "@/components/treatments/due-now";
-import { SlotGrid } from "@/components/treatments/slot-grid";
-import { TreatmentTabs } from "@/components/treatments/treatment-tabs";
-import TreatmentDoseController from "@/actions/App/Http/Controllers/TreatmentDoseController";
-import { Button } from "@/components/ui/button";
-import { manage, show } from "@/routes/treatments";
-import { defaultCompartment, groupBySlot } from "@/lib/pillbox";
-import type { AsNeeded, Dose, DoseSummary, Slot } from "@/types/treatments";
+import { Head, router } from '@inertiajs/react';
+import { Pill, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { DateNav } from '@/components/journal/date-nav';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
+import { OneOffIntake } from '@/components/treatments/one-off-intake';
+import { DueNow } from '@/components/treatments/due-now';
+import { SlotGrid } from '@/components/treatments/slot-grid';
+import { TreatmentTabs } from '@/components/treatments/treatment-tabs';
+import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
+import { Button } from '@/components/ui/button';
+import { manage, show } from '@/routes/treatments';
+import { defaultCompartment, groupBySlot } from '@/lib/pillbox';
+import type { AsNeeded, Dose, DoseSummary, Slot } from '@/types/treatments';
 
 type Props = {
     date: string;
@@ -132,15 +132,15 @@ export default function TreatmentsIndex({
                                                     {item.name}
                                                     {item.dose && (
                                                         <span className="font-normal text-muted-foreground">
-                                                            {" "}
+                                                            {' '}
                                                             · {item.dose}
                                                         </span>
                                                     )}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground">
                                                     {item.intakes.length === 0
-                                                        ? "Aucune prise notée"
-                                                        : `Prises : ${item.intakes.map((intake) => intake.time).join(", ")}`}
+                                                        ? 'Aucune prise notée'
+                                                        : `Prises : ${item.intakes.map((intake) => intake.time).join(', ')}`}
                                                 </p>
                                             </div>
                                             {date === today && (
@@ -167,5 +167,5 @@ export default function TreatmentsIndex({
 }
 
 TreatmentsIndex.layout = {
-    breadcrumbs: [{ title: "Traitements", href: show() }],
+    breadcrumbs: [{ title: 'Traitements', href: show() }],
 };

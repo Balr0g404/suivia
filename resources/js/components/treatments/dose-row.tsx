@@ -1,14 +1,14 @@
-import { router } from "@inertiajs/react";
+import { router } from '@inertiajs/react';
 import {
     Check,
     Clock,
     MoreHorizontal,
     RotateCcw,
     SkipForward,
-} from "lucide-react";
-import { useState } from "react";
-import TreatmentDoseController from "@/actions/App/Http/Controllers/TreatmentDoseController";
-import { Button } from "@/components/ui/button";
+} from 'lucide-react';
+import { useState } from 'react';
+import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -16,16 +16,16 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { lateLabel } from "@/lib/pillbox";
-import type { Dose } from "@/types/treatments";
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { lateLabel } from '@/lib/pillbox';
+import type { Dose } from '@/types/treatments';
 
 const post = (url: string) => router.post(url, {}, { preserveScroll: true });
 
@@ -39,7 +39,7 @@ function TakenTimeDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
-    const [time, setTime] = useState(dose.taken_time ?? "");
+    const [time, setTime] = useState(dose.taken_time ?? '');
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,12 +58,12 @@ function TakenTimeDialog({
                 <DialogFooter>
                     <Button
                         className="min-h-11"
-                        disabled={time === ""}
+                        disabled={time === ''}
                         onClick={() =>
                             router.post(
                                 TreatmentDoseController.take.url(dose.id),
                                 {
-                                    taken_at: `${(dose.taken_at ?? "").slice(0, 10)}T${time}`,
+                                    taken_at: `${(dose.taken_at ?? '').slice(0, 10)}T${time}`,
                                 },
                                 {
                                     preserveScroll: true,
@@ -90,9 +90,9 @@ export function DoseRow({
     slotName?: string;
 }) {
     const [editing, setEditing] = useState(false);
-    const taken = dose.status === "taken";
-    const skipped = dose.status === "skipped";
-    const late = dose.status === "pending" && dose.overdue;
+    const taken = dose.status === 'taken';
+    const skipped = dose.status === 'skipped';
+    const late = dose.status === 'pending' && dose.overdue;
 
     return (
         <li className="flex items-center gap-2 p-2 pl-1">
@@ -104,11 +104,11 @@ export function DoseRow({
                         ? `${dose.name} : pris`
                         : `Marquer ${dose.name} comme pris`
                 }
-                disabled={dose.status !== "pending"}
+                disabled={dose.status !== 'pending'}
                 onClick={() => post(TreatmentDoseController.take.url(dose.id))}
             >
                 <span
-                    className={`grid size-6 place-items-center rounded-full border-2 border-primary ${taken ? "bg-primary text-primary-foreground" : skipped ? "border-muted-foreground/40" : ""}`}
+                    className={`grid size-6 place-items-center rounded-full border-2 border-primary ${taken ? 'bg-primary text-primary-foreground' : skipped ? 'border-muted-foreground/40' : ''}`}
                 >
                     {taken && <Check className="size-4" aria-hidden />}
                     {skipped && (
@@ -121,22 +121,22 @@ export function DoseRow({
             </button>
             <div className="min-w-0 flex-1">
                 <p
-                    className={`font-medium [overflow-wrap:anywhere] ${skipped ? "text-muted-foreground line-through" : ""}`}
+                    className={`font-medium [overflow-wrap:anywhere] ${skipped ? 'text-muted-foreground line-through' : ''}`}
                 >
                     {dose.name}
                     {dose.dose && (
                         <span className="font-normal text-muted-foreground">
-                            {" "}
+                            {' '}
                             · {dose.dose}
                         </span>
                     )}
                 </p>
                 <p className="text-sm text-muted-foreground">
                     {taken
-                        ? `Pris${dose.taken_time ? ` à ${dose.taken_time}` : ""}`
+                        ? `Pris${dose.taken_time ? ` à ${dose.taken_time}` : ''}`
                         : skipped
-                          ? "Sautée"
-                          : `${slotName ? `${slotName} · ` : ""}prévu à ${dose.time}`}
+                          ? 'Sautée'
+                          : `${slotName ? `${slotName} · ` : ''}prévu à ${dose.time}`}
                 </p>
             </div>
             {late && dose.late_minutes !== null && (
@@ -157,7 +157,7 @@ export function DoseRow({
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    {dose.status === "pending" && (
+                    {dose.status === 'pending' && (
                         <DropdownMenuItem
                             className="min-h-11"
                             onSelect={() =>
@@ -175,7 +175,7 @@ export function DoseRow({
                             <Clock /> Modifier l’heure
                         </DropdownMenuItem>
                     )}
-                    {dose.status !== "pending" && (
+                    {dose.status !== 'pending' && (
                         <DropdownMenuItem
                             className="min-h-11"
                             onSelect={() =>

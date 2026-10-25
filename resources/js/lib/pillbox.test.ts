@@ -142,9 +142,7 @@ describe('defaultCompartment', () => {
 
     it('opens nothing when everything is done or nothing is planned', () => {
         expect(
-            defaultCompartment(
-                groupBySlot([dose({ status: 'taken' })], slots),
-            ),
+            defaultCompartment(groupBySlot([dose({ status: 'taken' })], slots)),
         ).toBeNull();
         expect(defaultCompartment(groupBySlot([], slots))).toBeNull();
     });

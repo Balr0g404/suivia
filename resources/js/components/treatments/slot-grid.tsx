@@ -1,6 +1,6 @@
-import { Clock } from "lucide-react";
-import { DoseRow } from "@/components/treatments/dose-row";
-import type { Compartment } from "@/lib/pillbox";
+import { Clock } from 'lucide-react';
+import { DoseRow } from '@/components/treatments/dose-row';
+import type { Compartment } from '@/lib/pillbox';
 
 function state(group: Compartment): string {
     if (group.late > 0) {
@@ -8,10 +8,10 @@ function state(group: Compartment): string {
     }
 
     if (group.expected === 0) {
-        return "rien de prévu";
+        return 'rien de prévu';
     }
 
-    return group.taken === group.expected ? "terminé" : "à prendre";
+    return group.taken === group.expected ? 'terminé' : 'à prendre';
 }
 
 /** The pillbox: one tile per slot of the day, and the doses of the open one underneath. */
@@ -41,7 +41,7 @@ export function SlotGrid({
                             onClick={() =>
                                 onOpen(group.key === openKey ? null : group.key)
                             }
-                            className={`min-h-16 rounded-xl border bg-card p-3 text-left shadow-soft outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${group.late > 0 ? "border-primary bg-accent" : ""} ${finished ? "opacity-60" : ""} ${group.key === openKey ? "ring-2 ring-primary" : ""}`}
+                            className={`min-h-16 rounded-xl border bg-card p-3 text-left shadow-soft outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${group.late > 0 ? 'border-primary bg-accent' : ''} ${finished ? 'opacity-60' : ''} ${group.key === openKey ? 'ring-2 ring-primary' : ''}`}
                         >
                             <span className="flex items-center justify-between gap-2">
                                 <span className="font-heading font-bold">
