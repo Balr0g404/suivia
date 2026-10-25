@@ -2,6 +2,7 @@
 
 use App\Models\Treatment;
 use App\Models\TreatmentDose;
+use App\Models\TreatmentSlot;
 use App\Models\TreatmentTime;
 use App\Models\User;
 use App\Services\DoseGenerator;
@@ -241,4 +242,85 @@ it('keeps what was already taken today when a treatment is ended', function () {
     $this->post(route('treatments.end', $treatment))->assertRedirect();
 
     expect(TreatmentDose::query()->pluck('status')->all())->toBe(['taken']);
+});
+
+function userSlot(User $user, string $name): int
+{
+    return (int) TreatmentSlot::withoutGlobalScopes()->where('user_id', $user->id)->where('name', $name)->value('id');
+}
+
+it('stores the slot of each dose time', function () {
+    $soir = userSlot($this->user, 'Soir');
+    $coucher = userSlot($this->user, 'Coucher');
+
+    $this->post(route('treatments.store'), treatmentPayload(['times' => [
+        ['time' => '20:00', 'slot_id' => $soir],
+        ['time' => '23:00', 'slot_id' => $coucher],
+        ['time' => '13:00', 'slot_id' => null],
+    ]]))->assertRedirect();
+
+    expect(Treatment::query()->sole()->times->pluck('slot_id', 'time')->all())
+        ->toBe(['13:00' => null, '20:00' => $soir, '23:00' => $coucher]);
+});
+
+it('refuses the slot of another user', function () {
+    $foreign = userSlot(User::factory()->create(), 'Matin');
+
+    $this->post(route('treatments.store'), treatmentPayload(['times' => [['time' => '08:00', 'slot_id' => $foreign]]]))
+        ->assertSessionHasErrors('times.0.slot_id');
+});
+
+it('changes only the slot of a time that stays: same row, same history', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['times' => [['time' => '20:00', 'slot_id' => userSlot($this->user, 'Soir')]]]));
+    $treatment = Treatment::query()->sole();
+    $before = $treatment->times->sole()->id;
+    $coucher = userSlot($this->user, 'Coucher');
+
+    $this->put(route('treatments.update', $treatment), treatmentPayload(['times' => [['time' => '20:00', 'slot_id' => $coucher]]]))->assertRedirect();
+
+    $time = $treatment->fresh()->times->sole();
+
+    expect($time->id)->toBe($before)
+        ->and($time->slot_id)->toBe($coucher);
+});
+
+it('stores a minimum interval on a one-off treatment', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['schedule' => 'as_needed', 'times' => [], 'min_interval_minutes' => 360]))->assertRedirect();
+
+    expect(Treatment::query()->sole()->min_interval_minutes)->toBe(360);
+});
+
+it('refuses a minimum interval below 5 minutes or above 7 days', function (int $minutes) {
+    $this->post(route('treatments.store'), treatmentPayload(['schedule' => 'as_needed', 'times' => [], 'min_interval_minutes' => $minutes]))
+        ->assertSessionHasErrors('min_interval_minutes');
+})->with([4, 10081]);
+
+it('ignores the minimum interval on a planned treatment', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['min_interval_minutes' => 360]))->assertRedirect();
+
+    expect(Treatment::query()->sole()->min_interval_minutes)->toBeNull();
+});
+
+it('clears the minimum interval when the field is left empty', function () {
+    $this->post(route('treatments.store'), treatmentPayload(['schedule' => 'as_needed', 'times' => [], 'min_interval_minutes' => 360]));
+    $treatment = Treatment::query()->sole();
+
+    $this->put(route('treatments.update', $treatment), treatmentPayload(['schedule' => 'as_needed', 'times' => [], 'min_interval_minutes' => null]))->assertRedirect();
+
+    expect($treatment->fresh()->min_interval_minutes)->toBeNull();
+});
+
+it('gives the management page the slots, the slot of each time and the interval', function () {
+    $soir = userSlot($this->user, 'Soir');
+    $treatment = Treatment::factory()->for($this->user)->create(['name' => 'Bilastine']);
+    TreatmentTime::factory()->for($treatment)->create(['time' => '20:00', 'slot_id' => $soir]);
+    Treatment::factory()->for($this->user)->asNeeded(180)->create(['name' => 'Kétoprofène']);
+
+    $this->get(route('treatments.manage'))->assertInertia(fn (Assert $page) => $page
+        ->has('slots', 4)
+        ->where('slots.0', ['id' => userSlot($this->user, 'Matin'), 'name' => 'Matin', 'time' => '08:00'])
+        ->where('slots.3.name', 'Coucher')
+        ->where('treatments.0.times.0.slot_id', $soir)
+        ->where('treatments.0.min_interval_minutes', null)
+        ->where('treatments.1.min_interval_minutes', 180));
 });

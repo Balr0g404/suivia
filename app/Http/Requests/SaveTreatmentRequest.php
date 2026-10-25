@@ -33,6 +33,8 @@ class SaveTreatmentRequest extends FormRequest
             'times' => $asNeeded ? ['array', 'max:0'] : ['required', 'array', 'min:1', 'max:12'],
             'times.*.time' => ['required', 'date_format:H:i', 'distinct'],
             'times.*.dose' => ['nullable', 'string', 'max:120'],
+            'times.*.slot_id' => ['nullable', 'integer', Rule::exists('treatment_slots', 'id')->where('user_id', $this->user()?->id)],
+            'min_interval_minutes' => ['exclude_unless:schedule,as_needed', 'nullable', 'integer', 'between:5,10080'],
         ];
     }
 }

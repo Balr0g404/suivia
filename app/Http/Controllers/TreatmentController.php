@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaveTreatmentRequest;
 use App\Models\Treatment;
 use App\Models\TreatmentDose;
+use App\Models\TreatmentSlot;
 use App\Models\TreatmentTime;
 use App\Services\DoseGenerator;
 use App\Support\CalendarDay;
@@ -35,7 +36,8 @@ class TreatmentController extends Controller
                 'paused' => $treatment->paused,
                 'remind' => $treatment->remind,
                 'reminder_delay_minutes' => $treatment->reminder_delay_minutes,
-                'times' => $treatment->times->map(fn (TreatmentTime $time): array => ['time' => $time->time, 'dose' => $time->dose])->values()->all(),
+                'min_interval_minutes' => $treatment->min_interval_minutes,
+                'times' => $treatment->times->map(fn (TreatmentTime $time): array => ['time' => $time->time, 'dose' => $time->dose, 'slot_id' => $time->slot_id])->values()->all(),
                 'status' => self::status($treatment, $today),
             ]);
 
@@ -43,6 +45,8 @@ class TreatmentController extends Controller
 
         return Inertia::render('treatments/manage', [
             'today' => $today,
+            'slots' => $request->user()->treatmentSlots()->orderBy('time')->orderBy('name')->get(['id', 'name', 'time'])
+                ->map(fn (TreatmentSlot $slot): array => ['id' => $slot->id, 'name' => $slot->name, 'time' => $slot->time])->values()->all(),
             'treatments' => array_values($treatments->sortBy(fn (array $item) => $rank[$item['status']])->values()->all()),
         ]);
     }
@@ -145,13 +149,13 @@ class TreatmentController extends Controller
         // The delay field is not sent when the reminder is off.
         $data['reminder_delay_minutes'] = (int) ($data['reminder_delay_minutes'] ?? 0);
 
-        return $data + ['weekdays' => null, 'interval_days' => null];
+        return $data + ['weekdays' => null, 'interval_days' => null, 'min_interval_minutes' => null];
     }
 
     /**
      * Keeps the rows of times that stay (so their history stays attached), adds the new ones, drops the others.
      *
-     * @param  list<array{time: string, dose?: string|null}>  $times
+     * @param  list<array{time: string, dose?: string|null, slot_id?: int|null}>  $times
      */
     private function syncTimes(Treatment $treatment, array $times): void
     {
@@ -160,7 +164,7 @@ class TreatmentController extends Controller
         $treatment->times()->whereNotIn('time', $wanted->keys()->all())->delete();
 
         foreach ($wanted as $time => $row) {
-            $treatment->times()->updateOrCreate(['time' => $time], ['dose' => $row['dose'] ?? null]);
+            $treatment->times()->updateOrCreate(['time' => $time], ['dose' => $row['dose'] ?? null, 'slot_id' => $row['slot_id'] ?? null]);
         }
     }
 
