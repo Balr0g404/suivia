@@ -1,23 +1,17 @@
-import { useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
-import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { useForm } from "@inertiajs/react";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import TreatmentDoseController from "@/actions/App/Http/Controllers/TreatmentDoseController";
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /** Notes a one-off intake (painkiller, anti-inflammatory, anxiolytic…) that belongs to no treatment plan. */
-export function OneOffIntake({
-    date,
-    today,
-}: {
-    date: string;
-    today: string;
-}) {
+export function OneOffIntake({ date, today }: { date: string; today: string }) {
     const isToday = date === today;
     const [open, setOpen] = useState(false);
-    const form = useForm({ name: '', dose: '', time: '' });
+    const form = useForm({ name: "", dose: "", time: "" });
 
     if (!open) {
         return (
@@ -59,7 +53,7 @@ export function OneOffIntake({
                     placeholder="Doliprane, ibuprofène, Xanax…"
                     required
                     onChange={(event) =>
-                        form.setData('name', event.target.value)
+                        form.setData("name", event.target.value)
                     }
                 />
                 <InputError message={form.errors.name} />
@@ -73,14 +67,14 @@ export function OneOffIntake({
                         maxLength={120}
                         placeholder="1 g"
                         onChange={(event) =>
-                            form.setData('dose', event.target.value)
+                            form.setData("dose", event.target.value)
                         }
                     />
                     <InputError message={form.errors.dose} />
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="one-off-time">
-                        {isToday ? 'Heure (par défaut : maintenant)' : 'Heure'}
+                        {isToday ? "Heure (par défaut : maintenant)" : "Heure"}
                     </Label>
                     <Input
                         id="one-off-time"
@@ -89,7 +83,7 @@ export function OneOffIntake({
                         value={form.data.time}
                         className="tabular-nums"
                         onChange={(event) =>
-                            form.setData('time', event.target.value)
+                            form.setData("time", event.target.value)
                         }
                     />
                     <InputError message={form.errors.taken_at} />

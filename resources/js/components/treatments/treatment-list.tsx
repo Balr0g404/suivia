@@ -1,17 +1,17 @@
-import { router } from '@inertiajs/react';
-import { Pause, Pencil, Play, Trash2 } from 'lucide-react';
-import TreatmentController from '@/actions/App/Http/Controllers/TreatmentController';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { longDay } from '@/lib/stats';
-import { treatmentSummary } from '@/lib/treatments';
-import type { Treatment } from '@/types/treatments';
+import { router } from "@inertiajs/react";
+import { Pause, Pencil, Play, Trash2 } from "lucide-react";
+import TreatmentController from "@/actions/App/Http/Controllers/TreatmentController";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { longDay } from "@/lib/stats";
+import { treatmentSummary } from "@/lib/treatments";
+import type { Treatment } from "@/types/treatments";
 
 const STATUS_LABEL = {
-    active: 'En cours',
-    paused: 'En pause',
-    planned: 'Planifié',
-    ended: 'Terminé',
+    active: "En cours",
+    paused: "En pause",
+    planned: "Planifié",
+    ended: "Terminé",
 } as const;
 
 type Props = {
@@ -29,14 +29,14 @@ export function TreatmentList({ treatments, onEdit }: Props) {
                             {item.name}
                             {item.dose && (
                                 <span className="font-normal text-muted-foreground">
-                                    {' '}
+                                    {" "}
                                     · {item.dose}
                                 </span>
                             )}
                         </p>
                         <Badge
                             variant={
-                                item.status === 'active' ? 'default' : 'outline'
+                                item.status === "active" ? "default" : "outline"
                             }
                         >
                             {STATUS_LABEL[item.status]}
@@ -46,15 +46,15 @@ export function TreatmentList({ treatments, onEdit }: Props) {
                         {treatmentSummary(item)}
                         {item.ends_on
                             ? ` · jusqu’au ${longDay(item.ends_on)}`
-                            : ''}
+                            : ""}
                     </p>
-                    {item.schedule !== 'as_needed' && (
+                    {item.schedule !== "as_needed" && (
                         <p className="text-sm text-muted-foreground">
                             {item.remind
                                 ? item.reminder_delay_minutes > 0
                                     ? `Rappel ${item.reminder_delay_minutes} min après l’heure prévue`
-                                    : 'Rappel à l’heure prévue'
-                                : 'Sans rappel'}
+                                    : "Rappel à l’heure prévue"
+                                : "Sans rappel"}
                         </p>
                     )}
                     {item.notes && (
@@ -91,8 +91,8 @@ export function TreatmentList({ treatments, onEdit }: Props) {
                                 </>
                             )}
                         </Button>
-                        {(item.status === 'active' ||
-                            item.status === 'paused') && (
+                        {(item.status === "active" ||
+                            item.status === "paused") && (
                             <Button
                                 variant="secondary"
                                 size="sm"

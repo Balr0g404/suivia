@@ -1,26 +1,26 @@
-import { Form } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import TreatmentController from '@/actions/App/Http/Controllers/TreatmentController';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Form } from "@inertiajs/react";
+import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import TreatmentController from "@/actions/App/Http/Controllers/TreatmentController";
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { SCHEDULE_OPTIONS, WEEKDAYS } from '@/lib/treatments';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SCHEDULE_OPTIONS, WEEKDAYS } from "@/lib/treatments";
 import type {
     Schedule,
     Treatment,
     TreatmentTimeSlot,
-} from '@/types/treatments';
+} from "@/types/treatments";
 
 type Props = {
     treatment: Treatment | null;
@@ -30,7 +30,7 @@ type Props = {
 };
 
 const optionClass =
-    'rounded-md border first:rounded-md last:rounded-md data-[variant=outline]:border-l';
+    "rounded-md border first:rounded-md last:rounded-md data-[variant=outline]:border-l";
 
 function Fields({
     treatment,
@@ -42,7 +42,7 @@ function Fields({
     errors: Record<string, string>;
 }) {
     const [schedule, setSchedule] = useState<Schedule>(
-        treatment?.schedule ?? 'daily',
+        treatment?.schedule ?? "daily",
     );
     const [weekdays, setWeekdays] = useState<string[]>(
         (treatment?.weekdays ?? [1, 2, 3, 4, 5, 6, 7]).map(String),
@@ -50,7 +50,7 @@ function Fields({
     const [times, setTimes] = useState<TreatmentTimeSlot[]>(
         treatment?.times.length
             ? treatment.times
-            : [{ time: '21:00', dose: null }],
+            : [{ time: "21:00", dose: null }],
     );
     const [remind, setRemind] = useState(treatment?.remind ?? true);
 
@@ -70,7 +70,7 @@ function Fields({
                     name="name"
                     required
                     maxLength={120}
-                    defaultValue={treatment?.name ?? ''}
+                    defaultValue={treatment?.name ?? ""}
                     placeholder="Bilastine"
                 />
                 <InputError message={errors.name} />
@@ -81,7 +81,7 @@ function Fields({
                     id="treatment-dose"
                     name="dose"
                     maxLength={120}
-                    defaultValue={treatment?.dose ?? ''}
+                    defaultValue={treatment?.dose ?? ""}
                     placeholder="20 mg, 1 comprimé…"
                 />
                 <InputError message={errors.dose} />
@@ -113,7 +113,7 @@ function Fields({
                 <InputError message={errors.schedule} />
             </div>
 
-            {schedule === 'weekdays' && (
+            {schedule === "weekdays" && (
                 <div className="grid gap-2">
                     <Label>Jours</Label>
                     <ToggleGroup
@@ -147,7 +147,7 @@ function Fields({
                 </div>
             )}
 
-            {schedule === 'interval' && (
+            {schedule === "interval" && (
                 <div className="grid gap-2">
                     <Label htmlFor="treatment-interval">
                         Tous les combien de jours
@@ -167,7 +167,7 @@ function Fields({
                 </div>
             )}
 
-            {schedule !== 'as_needed' && (
+            {schedule !== "as_needed" && (
                 <div className="grid gap-3">
                     <Label>Heures de prise</Label>
                     {times.map((slot, index) => (
@@ -189,7 +189,7 @@ function Fields({
                             <Input
                                 name={`times[${index}][dose]`}
                                 maxLength={120}
-                                value={slot.dose ?? ''}
+                                value={slot.dose ?? ""}
                                 placeholder="Dose"
                                 aria-label={`Dose de la prise ${index + 1}`}
                                 onChange={(event) =>
@@ -229,7 +229,7 @@ function Fields({
                         onClick={() =>
                             setTimes((current) => [
                                 ...current,
-                                { time: '12:00', dose: null },
+                                { time: "12:00", dose: null },
                             ])
                         }
                     >
@@ -257,14 +257,14 @@ function Fields({
                         id="treatment-end"
                         name="ends_on"
                         type="date"
-                        defaultValue={treatment?.ends_on ?? ''}
+                        defaultValue={treatment?.ends_on ?? ""}
                         className="tabular-nums"
                     />
                     <InputError message={errors.ends_on} />
                 </div>
             </div>
 
-            {schedule !== 'as_needed' && (
+            {schedule !== "as_needed" && (
                 <div className="grid gap-3 rounded-lg border p-3">
                     <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
                         <input
@@ -280,7 +280,7 @@ function Fields({
                     <input
                         type="hidden"
                         name="remind"
-                        value={remind ? '1' : '0'}
+                        value={remind ? "1" : "0"}
                     />
                     <div className="grid gap-2">
                         <Label htmlFor="treatment-delay">
@@ -303,7 +303,7 @@ function Fields({
                     </div>
                 </div>
             )}
-            {schedule === 'as_needed' && (
+            {schedule === "as_needed" && (
                 <>
                     <input type="hidden" name="remind" value="0" />
                     <input
@@ -320,7 +320,7 @@ function Fields({
                     id="treatment-notes"
                     name="notes"
                     maxLength={1000}
-                    defaultValue={treatment?.notes ?? ''}
+                    defaultValue={treatment?.notes ?? ""}
                     rows={3}
                 />
                 <InputError message={errors.notes} />
@@ -340,8 +340,8 @@ export function TreatmentForm({ treatment, open, onOpenChange, today }: Props) {
                 <DialogHeader>
                     <DialogTitle>
                         {treatment
-                            ? 'Modifier le traitement'
-                            : 'Nouveau traitement'}
+                            ? "Modifier le traitement"
+                            : "Nouveau traitement"}
                     </DialogTitle>
                     <DialogDescription>
                         Ce que vous prenez, en quelle quantité et à quels
@@ -350,7 +350,7 @@ export function TreatmentForm({ treatment, open, onOpenChange, today }: Props) {
                 </DialogHeader>
                 {open && (
                     <Form
-                        key={treatment?.id ?? 'new'}
+                        key={treatment?.id ?? "new"}
                         {...action}
                         onSuccess={() => onOpenChange(false)}
                         className="space-y-4"
