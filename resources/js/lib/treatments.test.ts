@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { treatmentSummary } from './treatments';
+import { formatInterval, splitInterval, treatmentSummary } from './treatments';
 
 const base = {
     weekdays: null,
@@ -53,5 +53,24 @@ describe('treatmentSummary', () => {
         expect(
             treatmentSummary({ ...base, schedule: 'as_needed', times: [] }),
         ).toBe('Prise ponctuelle');
+    });
+});
+
+describe('formatInterval', () => {
+    it.each([
+        [360, '6 h'],
+        [90, '1 h 30'],
+        [45, '45 min'],
+        [10080, '7 jours'],
+        [1440, '24 h'],
+    ])('writes %i minutes as %s', (minutes, label) => {
+        expect(formatInterval(minutes)).toBe(label);
+    });
+});
+
+describe('splitInterval', () => {
+    it('splits minutes into hours and minutes for the form', () => {
+        expect(splitInterval(150)).toEqual({ hours: 2, minutes: 30 });
+        expect(splitInterval(null)).toEqual({ hours: 0, minutes: 0 });
     });
 });

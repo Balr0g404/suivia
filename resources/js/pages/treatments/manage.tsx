@@ -3,16 +3,17 @@ import { Pill, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
+import { SlotManager } from '@/components/treatments/slot-manager';
 import { TreatmentForm } from '@/components/treatments/treatment-form';
 import { TreatmentList } from '@/components/treatments/treatment-list';
 import { TreatmentTabs } from '@/components/treatments/treatment-tabs';
 import { Button } from '@/components/ui/button';
 import { manage } from '@/routes/treatments';
-import type { Treatment } from '@/types/treatments';
+import type { Slot, Treatment } from '@/types/treatments';
 
-type Props = { today: string; treatments: Treatment[] };
+type Props = { today: string; slots: Slot[]; treatments: Treatment[] };
 
-export default function TreatmentsManage({ today, treatments }: Props) {
+export default function TreatmentsManage({ today, slots, treatments }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Treatment | null>(null);
 
@@ -53,10 +54,13 @@ export default function TreatmentsManage({ today, treatments }: Props) {
                         }}
                     />
                 )}
+
+                <SlotManager slots={slots} />
             </div>
 
             <TreatmentForm
                 treatment={editing}
+                slots={slots}
                 open={open}
                 onOpenChange={setOpen}
                 today={today}

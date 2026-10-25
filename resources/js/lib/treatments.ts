@@ -62,3 +62,31 @@ export function treatmentSummary(treatment: Summarised): string {
 
     return `Tous les jours${at}`;
 }
+
+/** "6 h", "1 h 30", "45 min", "7 jours": a minimum delay between two intakes. */
+export function formatInterval(minutes: number): string {
+    if (minutes >= 2880 && minutes % 1440 === 0) {
+        return `${minutes / 1440} jours`;
+    }
+
+    if (minutes < 60) {
+        return `${minutes} min`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+
+    return rest === 0
+        ? `${hours} h`
+        : `${hours} h ${String(rest).padStart(2, '0')}`;
+}
+
+/** The hours and minutes fields of the form for a delay in minutes. */
+export function splitInterval(minutes: number | null): {
+    hours: number;
+    minutes: number;
+} {
+    const total = minutes ?? 0;
+
+    return { hours: Math.floor(total / 60), minutes: total % 60 };
+}

@@ -4,7 +4,7 @@ import TreatmentController from '@/actions/App/Http/Controllers/TreatmentControl
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { longDay } from '@/lib/stats';
-import { treatmentSummary } from '@/lib/treatments';
+import { formatInterval, treatmentSummary } from '@/lib/treatments';
 import type { Treatment } from '@/types/treatments';
 
 const STATUS_LABEL = {
@@ -57,6 +57,16 @@ export function TreatmentList({ treatments, onEdit }: Props) {
                                 : 'Sans rappel'}
                         </p>
                     )}
+                    {item.schedule === 'as_needed' &&
+                        item.min_interval_minutes !== null && (
+                            <p className="text-sm text-muted-foreground">
+                                Délai minimum entre deux prises :{' '}
+                                {formatInterval(item.min_interval_minutes)}
+                                {item.remind
+                                    ? ' · prévenu à la fin du délai'
+                                    : ''}
+                            </p>
+                        )}
                     {item.notes && (
                         <p className="text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">
                             {item.notes}
