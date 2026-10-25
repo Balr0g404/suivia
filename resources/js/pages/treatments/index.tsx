@@ -6,10 +6,10 @@ import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { StatCard } from '@/components/stat-card';
 import { OneOffIntake } from '@/components/treatments/one-off-intake';
+import { AsNeededList } from '@/components/treatments/as-needed-list';
 import { DueNow } from '@/components/treatments/due-now';
 import { SlotGrid } from '@/components/treatments/slot-grid';
 import { TreatmentTabs } from '@/components/treatments/treatment-tabs';
-import TreatmentDoseController from '@/actions/App/Http/Controllers/TreatmentDoseController';
 import { Button } from '@/components/ui/button';
 import { manage, show } from '@/routes/treatments';
 import { defaultCompartment, groupBySlot } from '@/lib/pillbox';
@@ -40,13 +40,6 @@ export default function TreatmentsIndex({
     const [openKey, setOpenKey] = useState<string | null>(() =>
         defaultCompartment(compartments),
     );
-
-    const noteIntake = (treatment: AsNeeded) =>
-        router.post(
-            TreatmentDoseController.store.url(treatment.id),
-            {},
-            { preserveScroll: true },
-        );
 
     return (
         <>
@@ -117,47 +110,11 @@ export default function TreatmentsIndex({
                             </>
                         )}
                         {asNeeded.length > 0 && (
-                            <section className="space-y-2">
-                                <h2 className="text-lg font-bold">
-                                    À la demande
-                                </h2>
-                                <ul className="divide-y rounded-xl border bg-card shadow-soft">
-                                    {asNeeded.map((item) => (
-                                        <li
-                                            key={item.id}
-                                            className="flex flex-wrap items-center gap-3 p-4"
-                                        >
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-medium [overflow-wrap:anywhere]">
-                                                    {item.name}
-                                                    {item.dose && (
-                                                        <span className="font-normal text-muted-foreground">
-                                                            {' '}
-                                                            · {item.dose}
-                                                        </span>
-                                                    )}
-                                                </p>
-                                                <p className="text-sm text-muted-foreground">
-                                                    {item.intakes.length === 0
-                                                        ? 'Aucune prise notée'
-                                                        : `Prises : ${item.intakes.map((intake) => intake.time).join(', ')}`}
-                                                </p>
-                                            </div>
-                                            {date === today && (
-                                                <Button
-                                                    variant="outline"
-                                                    className="min-h-11"
-                                                    onClick={() =>
-                                                        noteIntake(item)
-                                                    }
-                                                >
-                                                    <Plus /> Noter une prise
-                                                </Button>
-                                            )}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
+                            <AsNeededList
+                                items={asNeeded}
+                                date={date}
+                                today={today}
+                            />
                         )}
                     </>
                 )}

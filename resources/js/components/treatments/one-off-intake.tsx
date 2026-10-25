@@ -86,7 +86,12 @@ export function OneOffIntake({ date, today }: { date: string; today: string }) {
                             form.setData('time', event.target.value)
                         }
                     />
-                    <InputError message={form.errors.taken_at} />
+                    <InputError
+                        message={
+                            (form.errors as Record<string, string | undefined>)
+                                .taken_at
+                        }
+                    />
                 </div>
             </div>
             <div className="flex gap-2">

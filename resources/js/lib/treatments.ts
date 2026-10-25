@@ -4,7 +4,7 @@ export const SCHEDULE_OPTIONS: [Schedule, string][] = [
     ['daily', 'Tous les jours'],
     ['weekdays', 'Certains jours'],
     ['interval', 'Tous les N jours'],
-    ['as_needed', 'À la demande'],
+    ['as_needed', 'Prise ponctuelle'],
 ];
 
 /** ISO weekdays (1 = Monday), in the order shown to the person. */
@@ -36,7 +36,7 @@ function joinTimes(times: { time: string }[]): string {
 /** "Tous les jours à 21:00", "Lun., mer., ven. à 08:00 et 20:00"… */
 export function treatmentSummary(treatment: Summarised): string {
     if (treatment.schedule === 'as_needed') {
-        return 'À la demande';
+        return 'Prise ponctuelle';
     }
 
     const at = ` à ${joinTimes(treatment.times)}`;
