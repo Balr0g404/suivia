@@ -12,12 +12,13 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $treatment_id
+ * @property int|null $slot_id
  * @property string $time
  * @property string|null $dose
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['time', 'dose'])]
+#[Fillable(['time', 'dose', 'slot_id'])]
 class TreatmentTime extends Model
 {
     /** @use HasFactory<TreatmentTimeFactory> */
@@ -29,5 +30,13 @@ class TreatmentTime extends Model
     public function treatment(): BelongsTo
     {
         return $this->belongsTo(Treatment::class);
+    }
+
+    /**
+     * @return BelongsTo<TreatmentSlot, $this>
+     */
+    public function slot(): BelongsTo
+    {
+        return $this->belongsTo(TreatmentSlot::class, 'slot_id');
     }
 }

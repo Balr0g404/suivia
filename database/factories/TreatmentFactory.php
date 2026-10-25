@@ -42,4 +42,9 @@ class TreatmentFactory extends Factory
     {
         return $this->state(fn () => ['paused' => true]);
     }
+
+    public function asNeeded(?int $minIntervalMinutes = null): static
+    {
+        return $this->state(fn () => ['schedule' => 'as_needed', 'min_interval_minutes' => $minIntervalMinutes]);
+    }
 }

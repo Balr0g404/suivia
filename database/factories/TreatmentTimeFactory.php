@@ -18,6 +18,7 @@ class TreatmentTimeFactory extends Factory
             'treatment_id' => Treatment::factory(),
             'time' => '08:00',
             'dose' => null,
+            'slot_id' => null,
         ];
     }
 }

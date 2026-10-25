@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Module;
+use App\Services\TreatmentSlotDefaults;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -59,6 +60,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'is_admin' => false,
         'must_change_password' => false,
     ];
+
+    protected static function booted(): void
+    {
+        static::created(fn (User $user) => TreatmentSlotDefaults::seed($user));
+    }
+
+    /**
+     * @return HasMany<TreatmentSlot, $this>
+     */
+    public function treatmentSlots(): HasMany
+    {
+        return $this->hasMany(TreatmentSlot::class);
+    }
 
     /**
      * Get the attributes that should be cast.

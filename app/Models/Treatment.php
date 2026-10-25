@@ -25,13 +25,14 @@ use Illuminate\Support\Carbon;
  * @property bool $paused
  * @property bool $remind
  * @property int $reminder_delay_minutes
+ * @property int|null $min_interval_minutes
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
     'name', 'dose', 'notes', 'schedule', 'weekdays', 'interval_days', 'starts_on', 'ends_on',
-    'paused', 'remind', 'reminder_delay_minutes',
+    'paused', 'remind', 'reminder_delay_minutes', 'min_interval_minutes',
 ])]
 class Treatment extends Model
 {
@@ -53,6 +54,7 @@ class Treatment extends Model
             'paused' => 'boolean',
             'remind' => 'boolean',
             'reminder_delay_minutes' => 'integer',
+            'min_interval_minutes' => 'integer',
             'archived_at' => UtcDateTime::class,
         ];
     }
