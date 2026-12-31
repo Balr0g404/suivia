@@ -54,6 +54,34 @@ it('validates the subscription', function (array $payload, string $field) {
     'endpoint too long' => [fn () => subscription(['endpoint' => 'https://example.com/'.str_repeat('a', 1100)]), 'endpoint'],
 ]);
 
+it('accepts the push services of the browsers', function (string $endpoint) {
+    $this->postJson(route('push.subscribe'), subscription(['endpoint' => $endpoint]))->assertNoContent();
+})->with([
+    'Chrome' => 'https://fcm.googleapis.com/fcm/send/abc',
+    'Chrome (alternate host)' => 'https://jmt17.google.com/fcm/send/abc',
+    'Firefox' => 'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'Safari' => 'https://web.push.apple.com/abc',
+    'Edge' => 'https://wns2-par02p.notify.windows.com/w/?token=abc',
+]);
+
+it('refuses to send to anything but a push service', function (string $endpoint) {
+    $this->postJson(route('push.subscribe'), subscription(['endpoint' => $endpoint]))
+        ->assertJsonValidationErrors('endpoint');
+
+    expect($this->user->pushSubscriptions()->count())->toBe(0);
+})->with([
+    'internal name' => 'https://postgres.internal/x',
+    'loopback' => 'https://127.0.0.1/x',
+    'IPv6 loopback' => 'https://[::1]/x',
+    'service name as a prefix' => 'https://fcm.googleapis.com.evil.example/x',
+    'service name as a suffix without a dot' => 'https://evilnotify.windows.com/x',
+    'service name as user info' => 'https://fcm.googleapis.com@evil.example/x',
+    'user info on a real service' => 'https://user:pass@fcm.googleapis.com/x',
+    'non-ASCII host' => 'https://évil.push.apple.com/x',
+    'another port' => 'https://fcm.googleapis.com:8443/x',
+    'backslash' => 'https://evil.example\\@fcm.googleapis.com/x',
+]);
+
 it('cannot remove another person s subscription', function () {
     $other = User::factory()->create();
     $other->updatePushSubscription('https://fcm.googleapis.com/fcm/send/other', 'k', 'a');
@@ -98,7 +126,7 @@ it('explains a test failure caused by invalid VAPID keys', function () {
     app()->forgetInstance(WebPush::class);
 
     $user = User::factory()->create();
-    $user->updatePushSubscription('https://push.example/abc', 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'tBHItJI5svbpez7KI4CCXg');
+    $user->updatePushSubscription('https://web.push.apple.com/abc', 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'tBHItJI5svbpez7KI4CCXg');
 
     $this->actingAs($user)->postJson(route('push.test'))
         ->assertStatus(500)

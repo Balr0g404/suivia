@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Module;
+use App\Rules\PushServiceEndpoint;
 use App\Services\TreatmentSlotDefaults;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,6 +21,7 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
+use NotificationChannels\WebPush\PushSubscription;
 
 /**
  * @property int $id
@@ -219,5 +222,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function treatments(): HasMany
     {
         return $this->hasMany(Treatment::class);
+    }
+
+    /**
+     * The devices to notify, without those stored before endpoints were checked.
+     *
+     * @return Collection<array-key, PushSubscription>
+     */
+    public function routeNotificationForWebPush(): Collection
+    {
+        return $this->pushSubscriptions
+            ->filter(fn (PushSubscription $subscription): bool => PushServiceEndpoint::allows($subscription->endpoint))
+            ->values();
     }
 }

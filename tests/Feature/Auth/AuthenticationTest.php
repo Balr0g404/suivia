@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -88,5 +89,39 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_an_email_that_is_not_a_string_is_a_validation_error()
+    {
+        $this->postJson(route('login.store'), ['email' => ['a'], 'password' => 'password'])
+            ->assertJsonValidationErrors('email');
+    }
+
+    public function test_an_unknown_email_costs_a_password_hash_like_a_known_one()
+    {
+        Hash::spy();
+
+        $this->post(route('login.store'), ['email' => 'nobody@example.com', 'password' => 'secret']);
+
+        Hash::shouldHaveReceived('make')->once();
+        $this->assertGuest();
+    }
+
+    public function test_a_password_bcrypt_refuses_to_hash_does_not_tell_accounts_apart()
+    {
+        $emails = [
+            User::factory()->create()->email,
+            User::factory()->disabled()->create()->email,
+            'nobody@example.com',
+        ];
+
+        foreach ($emails as $email) {
+            $this->from(route('login'))
+                ->post(route('login.store'), ['email' => $email, 'password' => "a\0b"])
+                ->assertRedirect(route('login'))
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->assertGuest();
     }
 }

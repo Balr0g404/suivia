@@ -67,13 +67,13 @@ it('only uses the database channel when the person has no device', function () {
 
 it('sends the reminder to the devices of the person, and only them', function () {
     $user = User::factory()->create();
-    $user->updatePushSubscription('https://push.example/mine', 'k', 'a');
-    User::factory()->create()->updatePushSubscription('https://push.example/theirs', 'k', 'a');
+    $user->updatePushSubscription('https://web.push.apple.com/mine', 'k', 'a');
+    User::factory()->create()->updatePushSubscription('https://web.push.apple.com/theirs', 'k', 'a');
     $fake = fakeWebPush();
 
     $user->notify(new DoseReminderNotification(reminderDose($user)));
 
-    expect(array_column($fake->sent, 'endpoint'))->toBe(['https://push.example/mine']);
+    expect(array_column($fake->sent, 'endpoint'))->toBe(['https://web.push.apple.com/mine']);
 
     $payload = json_decode($fake->sent[0]['payload'], true);
 
@@ -84,7 +84,7 @@ it('sends the reminder to the devices of the person, and only them', function ()
 
 it('hides the medication name on the lock screen when asked', function () {
     $user = User::factory()->create(['hide_medication_names' => true]);
-    $user->updatePushSubscription('https://push.example/mine', 'k', 'a');
+    $user->updatePushSubscription('https://web.push.apple.com/mine', 'k', 'a');
     $fake = fakeWebPush();
 
     $user->notify(new DoseReminderNotification(reminderDose($user)));
@@ -95,23 +95,34 @@ it('hides the medication name on the lock screen when asked', function () {
 
 it('forgets an expired device and still reaches the others', function () {
     $user = User::factory()->create();
-    $user->updatePushSubscription('https://push.example/old', 'k', 'a');
-    $user->updatePushSubscription('https://push.example/new', 'k', 'a');
-    $fake = fakeWebPush(['https://push.example/old' => 410]);
+    $user->updatePushSubscription('https://web.push.apple.com/old', 'k', 'a');
+    $user->updatePushSubscription('https://web.push.apple.com/new', 'k', 'a');
+    $fake = fakeWebPush(['https://web.push.apple.com/old' => 410]);
 
     $user->notify(new DoseReminderNotification(reminderDose($user)));
 
     expect(count($fake->sent))->toBe(2)
-        ->and($user->pushSubscriptions()->pluck('endpoint')->all())->toBe(['https://push.example/new'])
+        ->and($user->pushSubscriptions()->pluck('endpoint')->all())->toBe(['https://web.push.apple.com/new'])
         ->and($user->notifications()->count())->toBe(1);
 });
 
 it('lets a reminder expire with the six hour window and sends it urgently', function () {
     $user = User::factory()->create();
-    $user->updatePushSubscription('https://push.example/mine', 'k', 'a');
+    $user->updatePushSubscription('https://web.push.apple.com/mine', 'k', 'a');
     $fake = fakeWebPush();
 
     $user->notify(new DoseReminderNotification(reminderDose($user)));
 
     expect($fake->options[0])->toMatchArray(['TTL' => 6 * 3600, 'urgency' => 'high']);
+});
+
+it('ignores a stored device that is not on a push service', function () {
+    $user = User::factory()->create();
+    $user->updatePushSubscription('https://postgres.internal/x', 'k', 'a');
+    $user->updatePushSubscription('https://web.push.apple.com/mine', 'k', 'a');
+    $fake = fakeWebPush();
+
+    $user->notify(new DoseReminderNotification(reminderDose($user)));
+
+    expect(array_column($fake->sent, 'endpoint'))->toBe(['https://web.push.apple.com/mine']);
 });
