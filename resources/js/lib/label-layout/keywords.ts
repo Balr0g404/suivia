@@ -1,10 +1,7 @@
 import type { LabelKey } from '@/lib/nutrition-label';
 
 export function normalize(text: string): string {
-    return text
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase();
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export function levenshtein(a: string, b: string): number {
