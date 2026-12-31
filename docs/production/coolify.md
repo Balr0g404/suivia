@@ -141,7 +141,6 @@ Le texte du rappel contient le nom du médicament ; l'option *Masquer le nom des
 
 - Aucune sauvegarde automatique : la perte du volume `postgres-data` ou du VPS fait perdre les saisies postérieures à l'import du tableur.
 - Le SMTP et l'accès Coolify restent à configurer côté serveur.
-- Images testées localement : `dunglas/frankenphp:1-php8.4-bookworm` (FrankenPHP 1.13.1, PHP 8.4.26, digest `sha256:14007e62…8b07`), `node:24-bookworm-slim` (`sha256:a5f4366e…`), `composer:2` (`sha256:af98f42d…`), `postgres:18-bookworm` (`sha256:afc7e2d4…`).
 
 ## Ce qui a été vérifié localement
 
