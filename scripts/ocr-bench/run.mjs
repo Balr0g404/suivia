@@ -31,10 +31,7 @@ const engine = option('engine', 'paddle');
 const ids = option('ids', '').split(',').filter(Boolean);
 const saveItems = option('save-items', '');
 const jsonOut = option('json', '');
-const truthFile = join(
-    root,
-    'resources/js/lib/fixtures/ocr/truth.json',
-);
+const truthFile = join(root, 'resources/js/lib/fixtures/ocr/truth.json');
 const truth = JSON.parse(readFileSync(truthFile, 'utf8')).truth;
 
 if (!existsSync(photosDir)) {

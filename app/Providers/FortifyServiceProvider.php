@@ -99,6 +99,12 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($throttleKey);
         });
 
+        // Fortify's default (throttle:6,1) shares its counter with every other
+        // unnamed throttle of the app, so ordinary use would lock it.
+        RateLimiter::for('confirm-password', function (Request $request) {
+            return Limit::perMinute(6)->by((string) $request->user()?->getAuthIdentifier());
+        });
+
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by(
                 ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),

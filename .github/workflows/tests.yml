@@ -36,6 +36,9 @@ jobs:
       DB_DATABASE: testing
       DB_USERNAME: sail
       DB_PASSWORD: password
+      # laravel-vite-plugin takes Vitest for a dev server and refuses to start
+      # it when CI is set; no server is started here.
+      LARAVEL_BYPASS_ENV_CHECK: '1'
 
     steps:
       - name: Checkout code
