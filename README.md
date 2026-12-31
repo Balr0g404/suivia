@@ -1,5 +1,8 @@
 # Suivia
 
+[![tests](https://github.com/Balr0g404/suivia/actions/workflows/tests.yml/badge.svg)](https://github.com/Balr0g404/suivia/actions/workflows/tests.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
+
 Suivia is a self-hostable web app (installable as a PWA) to keep track of **food intake, weight, digestive transit and medication**, with a daily "pillbox" view, reminders and statistics. The interface is in **French**.
 
 > **Not a medical device.** Suivia helps you keep notes and reminders. It does not diagnose, treat or give medical advice, and it does not replace the advice of a health professional.

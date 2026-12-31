@@ -1,6 +1,6 @@
 # Déploiement de Suivia sur Coolify (suivia.example.com)
 
-Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit n'a été exécuté sur le serveur** : seule la stack locale a été testée (voir « Ce qui a été vérifié »). Aucun secret ne doit entrer dans Git.
+Ce guide décrit la mise en ligne sur un serveur Coolify. **Rien de ce qui suit n'a été exécuté sur le serveur** : seule la stack locale a été testée (voir « Ce qui a été vérifié »). Aucun secret ne doit entrer dans Git.
 
 ## 1. Prérequis
 
@@ -10,7 +10,7 @@ Ce guide décrit la mise en ligne sur le Coolify existant. **Rien de ce qui suit
 
 ## 2. Créer l'application
 
-1. *Project → New resource → Git repository* (ou *Private repository*), branche `main`.
+1. *Project → New resource → Git repository* (ou *Private repository*), branche `master`.
 2. **Build Pack : Docker Compose**. *Base directory* : `/`. *Docker Compose Location* : `/docker-compose.prod.yml`. Laisser le mode **Raw désactivé** (Coolify doit générer ses labels et réseaux).
 3. **Domaine du service `app`** : `https://suivia.example.com:8080` (8080 est le port *interne* ; l'URL publique reste `https://suivia.example.com`). Aucun domaine sur `postgres`.
 4. Ne publier aucun port sur le VPS : le Compose n'utilise que `expose`, et ne fixe ni `container_name` ni port hôte. Seul le proxy Coolify écoute en 80/443.
@@ -97,8 +97,8 @@ L'import couvre le journal alimentaire et le carnet d'aliments (pas le poids, le
    php artisan diet:import-spreadsheet /tmp/suivia-import/Suivi-repas.xlsx --user=admin@example.com --dry-run
    ```
 
-   Lisez le rapport avant d'aller plus loin. Résultat de la simulation locale sur le vrai classeur (compte jetable, aucune écriture) : **10 000 lignes lues** dont 8 967 lignes de remplissage sans nom (écartées normalement), **1 031 importables**, 320 aliments créés, 2 lignes réellement écartées (une quantité absente, une densité hors 0–900 kcal/100 g) : soit les 1 033 lignes attendues. Un écart notable avec ces chiffres est à comprendre avant l'import réel, pas à forcer.
-5. Import réel, puis relance pour vérifier l'idempotence (« Importées : 0 », « Déjà présentes : 1031 ») :
+   Lisez le rapport avant d'aller plus loin : les lignes sans nom sont écartées normalement, les autres lignes écartées sont listées avec leur motif. Un écart avec le contenu de votre classeur est à comprendre avant l'import réel, pas à forcer.
+5. Import réel, puis relance pour vérifier l'idempotence (« Importées : 0 », « Déjà présentes » égal au nombre de lignes importées) :
 
    ```sh
    php artisan diet:import-spreadsheet /tmp/suivia-import/Suivi-repas.xlsx --user=admin@example.com
