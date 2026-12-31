@@ -48,6 +48,11 @@ class FortifyServiceProvider extends ServiceProvider
                 ->first();
 
             if ($user === null || $user->isDisabled()) {
+                // As slow as checking a password, so that the answer's delay
+                // does not tell which addresses have an account. A constant,
+                // because bcrypt refuses to hash some passwords it can check.
+                Hash::make('constant');
+
                 return null;
             }
 
@@ -94,7 +99,9 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            // Runs before validation: the address may be missing or an array.
+            $username = $request->input(Fortify::username());
+            $throttleKey = Str::transliterate(Str::lower(is_string($username) ? $username : '').'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });
