@@ -49,6 +49,7 @@ export type Mean = { total: number; avg: number | null; sd: number | null };
 export type TransitStatsSummary = {
     window_days: number;
     tracked_days: number;
+    excluded_days: number;
     untracked_days: number;
     voids: Mean;
     stools: Mean;
@@ -68,6 +69,7 @@ export type TransitStatsSummary = {
 export type TransitSeriesDay = {
     date: string;
     tracked: boolean;
+    excluded: boolean;
     voids: number;
     nocturias: number;
     stools: number;

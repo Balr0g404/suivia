@@ -27,7 +27,11 @@ function DayTooltip({
     return (
         <div className="rounded-lg border bg-popover px-3 py-2 text-sm shadow-soft">
             <p className="font-medium">{longDay(day.date)}</p>
-            {day.tracked ? (
+            {day.excluded ? (
+                <p className="text-muted-foreground">
+                    Journée exclue des statistiques
+                </p>
+            ) : day.tracked ? (
                 <p className="tabular-nums">
                     {day.voids} miction{day.voids > 1 ? 's' : ''} dont{' '}
                     {day.nocturias} de nuit · {day.stools} selle
@@ -48,6 +52,8 @@ export function TransitChart({
     bands: InterventionBand[];
 }) {
     const tracked = series.filter((day) => day.tracked).length;
+    const excluded = series.filter((day) => day.excluded);
+    const plural = excluded.length > 1 ? 's' : '';
 
     return (
         <section aria-label="Événements par jour" className="space-y-3">
@@ -56,7 +62,7 @@ export function TransitChart({
             </h2>
             <div
                 role="img"
-                aria-label={`Graphique de ${series.length} jours dont ${tracked} suivis : mictions, nycturies et selles par jour, avec ${bands.length} intervention${bands.length > 1 ? 's' : ''} en bandes`}
+                aria-label={`Graphique de ${series.length} jours dont ${tracked} suivis${excluded.length > 0 ? ` et ${excluded.length} exclu${plural}` : ''} : mictions, nycturies et selles par jour, avec ${bands.length} intervention${bands.length > 1 ? 's' : ''} en bandes`}
                 className="rounded-xl border bg-card p-3 shadow-soft"
             >
                 <ResponsiveContainer width="100%" height={280}>
@@ -64,6 +70,21 @@ export function TransitChart({
                         data={series}
                         margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                     >
+                        <defs>
+                            <pattern
+                                id="excluded-day"
+                                width="6"
+                                height="6"
+                                patternUnits="userSpaceOnUse"
+                                patternTransform="rotate(45)"
+                            >
+                                <line
+                                    y2="6"
+                                    stroke="var(--muted-foreground)"
+                                    strokeWidth="2"
+                                />
+                            </pattern>
+                        </defs>
                         <CartesianGrid
                             vertical={false}
                             stroke="var(--border)"
@@ -103,6 +124,15 @@ export function TransitChart({
                                 stroke="var(--chart-2)"
                                 strokeOpacity={0.4}
                                 ifOverflow="extendDomain"
+                            />
+                        ))}
+                        {excluded.map((day) => (
+                            <ReferenceArea
+                                key={day.date}
+                                x1={day.date}
+                                x2={day.date}
+                                fill="url(#excluded-day)"
+                                fillOpacity={0.5}
                             />
                         ))}
                         <Bar
@@ -152,6 +182,18 @@ export function TransitChart({
                     />
                     Selles
                 </li>
+                {excluded.length > 0 && (
+                    <li className="flex items-center gap-1.5">
+                        <span
+                            className="size-2.5 rounded-sm"
+                            style={{
+                                background:
+                                    'repeating-linear-gradient(45deg, var(--muted-foreground) 0 1.5px, transparent 1.5px 4px)',
+                            }}
+                        />
+                        Journée{plural} exclue{plural}
+                    </li>
+                )}
                 {bands.length > 0 && (
                     <li className="flex items-center gap-1.5">
                         <span
@@ -192,6 +234,11 @@ export function TransitChart({
                                 <tr key={day.date} className="border-t">
                                     <td className="py-1">
                                         {longDay(day.date)}
+                                        {day.excluded && (
+                                            <span className="ml-2 text-xs text-muted-foreground">
+                                                Exclue
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="py-1 text-right">
                                         {day.tracked ? day.voids : '—'}

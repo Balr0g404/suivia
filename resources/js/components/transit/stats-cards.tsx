@@ -30,7 +30,11 @@ export function StatsCards({ summary }: { summary: TransitStatsSummary }) {
                     icon={CalendarCheck}
                     label="Jours suivis"
                     value={`${summary.tracked_days} / ${summary.window_days}`}
-                    hint={`${summary.untracked_days} sans événement`}
+                    hint={`${summary.untracked_days} sans événement${
+                        summary.excluded_days > 0
+                            ? `, ${summary.excluded_days} exclu${summary.excluded_days > 1 ? 's' : ''}`
+                            : ''
+                    }`}
                     hintTone="muted"
                 />
                 <StatCard

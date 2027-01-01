@@ -24,7 +24,7 @@ export function NightSettingsDialog({ night }: { night: NightWindow }) {
             <DialogTrigger asChild>
                 <Button
                     variant="outline"
-                    className="size-11 shrink-0 sm:size-auto sm:h-8 sm:px-3"
+                    className="size-11 shrink-0 sm:size-auto sm:h-8 sm:px-3 [@media(pointer:coarse)]:h-11"
                     aria-label="Heures de nuit"
                 >
                     <Moon />{' '}

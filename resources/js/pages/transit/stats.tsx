@@ -41,7 +41,7 @@ export default function TransitStats({
             <div className="space-y-6 p-4 md:p-6">
                 <PageHeader
                     title="Suivi transit"
-                    description="Vos mictions et selles sur la période. Les jours sans événement sont exclus des moyennes."
+                    description="Vos mictions et selles sur la période. Les jours sans événement et les journées exclues ne comptent pas dans les moyennes."
                 />
                 <TransitTabs />
 
@@ -53,7 +53,17 @@ export default function TransitStats({
                     options={OPTIONS}
                 />
 
-                {summary.tracked_days === 0 ? (
+                {summary.tracked_days === 0 && summary.excluded_days > 0 ? (
+                    <EmptyState
+                        icon={BarChart3}
+                        title="Aucune journée à analyser sur cette période"
+                        description={
+                            summary.excluded_days > 1
+                                ? `${summary.excluded_days} journées exclues des statistiques. Réintégrez-les depuis la page du jour, ou choisissez une autre période.`
+                                : '1 journée exclue des statistiques. Réintégrez-la depuis la page du jour, ou choisissez une autre période.'
+                        }
+                    />
+                ) : summary.tracked_days === 0 ? (
                     <EmptyState
                         icon={BarChart3}
                         title="Aucun événement sur cette période"

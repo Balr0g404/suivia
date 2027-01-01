@@ -3,6 +3,10 @@ import { Droplets, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DateNav } from '@/components/journal/date-nav';
 import { DaySummary } from '@/components/transit/day-summary';
+import {
+    ExcludeDayDialog,
+    ExcludedDayNotice,
+} from '@/components/transit/excluded-day';
 import { NightSettingsDialog } from '@/components/transit/night-settings-dialog';
 import { TransitTabs } from '@/components/transit/transit-tabs';
 import { EventForm } from '@/components/transit/event-form';
@@ -28,6 +32,7 @@ type Props = {
     today: string;
     now: string;
     night: NightWindow;
+    excluded: boolean;
     events: TransitEvent[];
     summary: TransitSummary;
 };
@@ -39,6 +44,7 @@ export default function TransitIndex({
     today,
     now,
     night,
+    excluded,
     events,
     summary,
 }: Props) {
@@ -90,7 +96,12 @@ export default function TransitIndex({
                         today={today}
                         hrefFor={show}
                     />
-                    <NightSettingsDialog night={night} />
+                    <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                        {!excluded && date <= today && (
+                            <ExcludeDayDialog date={date} />
+                        )}
+                        <NightSettingsDialog night={night} />
+                    </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:flex">
                     <Button
@@ -107,6 +118,7 @@ export default function TransitIndex({
                         <Plus /> Selle
                     </Button>
                 </div>
+                {excluded && <ExcludedDayNotice date={date} />}
                 <DaySummary summary={summary} />
                 <div aria-busy={navigating}>
                     {navigating ? (
