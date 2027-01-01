@@ -53,14 +53,14 @@ export function NavNotifications({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="relative size-11 group-data-[collapsible=icon]:size-8"
+                    className="relative size-11 group-data-[collapsible=icon]:size-8 [@media(pointer:coarse)]:group-data-[collapsible=icon]:size-11"
                     aria-label={label}
                 >
                     <Bell />
                     {unreadCount > 0 && (
                         <span
                             aria-hidden
-                            className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground ring-2 ring-background"
+                            className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground ring-2 ring-background group-data-[collapsible=icon]:-top-1 group-data-[collapsible=icon]:-right-1 group-data-[collapsible=icon]:h-3.5 group-data-[collapsible=icon]:min-w-3.5 group-data-[collapsible=icon]:px-0.5 group-data-[collapsible=icon]:text-[9px] group-data-[collapsible=icon]:ring-sidebar [@media(pointer:coarse)]:group-data-[collapsible=icon]:top-0.5 [@media(pointer:coarse)]:group-data-[collapsible=icon]:right-0.5"
                         >
                             {unreadCount > 99 ? '99+' : unreadCount}
                         </span>

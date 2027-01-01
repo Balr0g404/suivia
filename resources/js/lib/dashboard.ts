@@ -34,7 +34,7 @@ export function dosesRow(doses: DoseSummary): RowText | null {
     return {
         value: `${doses.taken} / ${doses.expected}`,
         unit: [
-            'prises',
+            doses.expected > 1 ? 'prises' : 'prise',
             doses.pending > 0 && `${doses.pending} à prendre`,
             doses.skipped > 0 &&
                 `${doses.skipped} sautée${doses.skipped > 1 ? 's' : ''}`,

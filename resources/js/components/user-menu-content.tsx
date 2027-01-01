@@ -39,7 +39,7 @@ export function UserMenuContent({ user }: Props) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
                 <DropdownMenuItem
-                    className="cursor-pointer"
+                    className="cursor-pointer [@media(pointer:coarse)]:min-h-11"
                     data-test="theme-toggle"
                     onSelect={() => updateAppearance(dark ? 'light' : 'dark')}
                 >
@@ -50,7 +50,10 @@ export function UserMenuContent({ user }: Props) {
                     )}
                     {dark ? 'Mode clair' : 'Mode sombre'}
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
+                <DropdownMenuItem
+                    asChild
+                    className="[@media(pointer:coarse)]:min-h-11"
+                >
                     <Link
                         className="block w-full cursor-pointer"
                         href={edit()}
@@ -63,7 +66,10 @@ export function UserMenuContent({ user }: Props) {
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem
+                asChild
+                className="[@media(pointer:coarse)]:min-h-11"
+            >
                 <Link
                     className="block w-full cursor-pointer"
                     href={logout()}

@@ -56,6 +56,7 @@ describe('dosesRow', () => {
             'prises, 2 à prendre',
         ],
         ['nothing more when all is taken', doses(2, 2, 0), '2 / 2', 'prises'],
+        ['a single dose', doses(0, 1, 1), '0 / 1', 'prise, 1 à prendre'],
         ['one skipped dose', doses(1, 2, 0, 1), '1 / 2', 'prises, 1 sautée'],
         ['skipped doses', doses(0, 2, 0, 2), '0 / 2', 'prises, 2 sautées'],
         [

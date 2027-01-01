@@ -43,7 +43,7 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <NavUser />
-                <SidebarTrigger className="size-9 self-end group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:self-center [@media(pointer:coarse)]:size-11" />
+                <SidebarTrigger className="size-9 self-end group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:self-center [@media(pointer:coarse)]:size-11 [@media(pointer:coarse)]:group-data-[collapsible=icon]:size-11" />
             </SidebarFooter>
         </Sidebar>
     );

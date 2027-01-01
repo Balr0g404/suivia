@@ -175,9 +175,15 @@ export default function Dashboard({
                                             id="void"
                                             primary={first === 'transit'}
                                         >
+                                            <span className="sr-only">
+                                                Noter une{' '}
+                                            </span>
                                             Miction
                                         </ShortcutButton>
                                         <ShortcutButton id="stool">
+                                            <span className="sr-only">
+                                                Noter une{' '}
+                                            </span>
                                             Selle
                                         </ShortcutButton>
                                     </>
