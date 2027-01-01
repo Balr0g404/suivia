@@ -8,7 +8,7 @@ type Props = {
 
 export function PageHeader({ title, description, actions }: Props) {
     return (
-        <header className="flex flex-wrap items-end justify-between gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                 <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
                     {title}

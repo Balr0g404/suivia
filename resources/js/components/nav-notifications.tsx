@@ -27,7 +27,11 @@ function formatDate(value: string | null): string {
 }
 
 /** The bell: the latest notifications of the signed-in person, unread first marked. */
-export function NavNotifications() {
+export function NavNotifications({
+    align = 'end',
+}: {
+    align?: 'start' | 'end';
+}) {
     const { notifications } = usePage<{
         notifications: SharedNotifications | null;
     }>().props;
@@ -49,7 +53,7 @@ export function NavNotifications() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="relative size-11"
+                    className="relative size-11 group-data-[collapsible=icon]:size-8"
                     aria-label={label}
                 >
                     <Bell />
@@ -63,7 +67,7 @@ export function NavNotifications() {
                     )}
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 max-w-[92vw]">
+            <DropdownMenuContent align={align} className="w-80 max-w-[92vw]">
                 <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {unreadCount > 0 && (

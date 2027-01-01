@@ -15,7 +15,10 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
     return (
         <>
             {groups.map((group) => (
-                <SidebarGroup key={group.label ?? 'main'} className="px-3 py-2">
+                <SidebarGroup
+                    key={group.label ?? 'main'}
+                    className="px-3 py-2 group-data-[collapsible=icon]:px-2"
+                >
                     {group.label && (
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                     )}
