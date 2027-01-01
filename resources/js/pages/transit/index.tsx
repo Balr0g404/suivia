@@ -62,6 +62,25 @@ export default function TransitIndex({
         loadedAt.current = Date.now();
     }, [now]);
 
+    // Excluding or restoring removes the control that was just used: move the
+    // focus to the one that replaces it. Changing day must not move it.
+    const shown = useRef({ date, excluded });
+
+    useEffect(() => {
+        const previous = shown.current;
+        shown.current = { date, excluded };
+
+        if (previous.date === date && previous.excluded !== excluded) {
+            document
+                .querySelector<HTMLElement>(
+                    excluded
+                        ? '[data-test="excluded-day"] button'
+                        : '[data-test="exclude-day"]',
+                )
+                ?.focus();
+        }
+    }, [date, excluded]);
+
     const onAdd = (type: TransitType) => {
         setFormNow(
             advanceLocal(now, Date.now() - (loadedAt.current ?? Date.now())),

@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { BarChart3 } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
@@ -7,7 +7,8 @@ import { ComparisonCard } from '@/components/transit/comparison-card';
 import { StatsCards } from '@/components/transit/stats-cards';
 import { TransitChart } from '@/components/transit/stats-chart';
 import { TransitTabs } from '@/components/transit/transit-tabs';
-import { stats } from '@/routes/transit';
+import { longDay } from '@/lib/stats';
+import { show, stats } from '@/routes/transit';
 import type { TransitStatsProps } from '@/types/transit';
 
 const OPTIONS = [
@@ -61,6 +62,26 @@ export default function TransitStats({
                             summary.excluded_days > 1
                                 ? `${summary.excluded_days} journées exclues des statistiques. Réintégrez-les depuis la page du jour, ou choisissez une autre période.`
                                 : '1 journée exclue des statistiques. Réintégrez-la depuis la page du jour, ou choisissez une autre période.'
+                        }
+                        action={
+                            <ul
+                                aria-label="Journées exclues"
+                                className="flex flex-wrap justify-center gap-x-4"
+                                data-test="excluded-dates"
+                            >
+                                {series
+                                    .filter((day) => day.excluded)
+                                    .map((day) => (
+                                        <li key={day.date}>
+                                            <Link
+                                                href={show(day.date)}
+                                                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+                                            >
+                                                {longDay(day.date)}
+                                            </Link>
+                                        </li>
+                                    ))}
+                            </ul>
                         }
                     />
                 ) : summary.tracked_days === 0 ? (
