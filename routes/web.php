@@ -13,6 +13,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TransitController;
 use App\Http\Controllers\TransitEventController;
+use App\Http\Controllers\TransitExcludedDayController;
 use App\Http\Controllers\TransitInterventionController;
 use App\Http\Controllers\TransitSettingsController;
 use App\Http\Controllers\TransitStatsController;
@@ -85,6 +86,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->middleware('throttle:60,1')->name('transit.events.destroy');
         Route::patch('transit/events/{event}/asleep', [TransitEventController::class, 'toggleAsleep'])
             ->middleware('throttle:120,1')->name('transit.events.asleep');
+        Route::put('transit/excluded-days/{date}', [TransitExcludedDayController::class, 'store'])
+            ->where('date', '\d{4}-\d{2}-\d{2}')
+            ->middleware('throttle:60,1')->name('transit.excluded-days.store');
+        Route::delete('transit/excluded-days/{date}', [TransitExcludedDayController::class, 'destroy'])
+            ->where('date', '\d{4}-\d{2}-\d{2}')
+            ->middleware('throttle:60,1')->name('transit.excluded-days.destroy');
         Route::get('transit/interventions', [TransitInterventionController::class, 'index'])
             ->name('transit.interventions.index');
         Route::post('transit/interventions', [TransitInterventionController::class, 'store'])

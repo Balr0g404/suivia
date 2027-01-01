@@ -217,6 +217,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<TransitExcludedDay, $this>
+     */
+    public function transitExcludedDays(): HasMany
+    {
+        return $this->hasMany(TransitExcludedDay::class);
+    }
+
+    /**
      * @return HasMany<Treatment, $this>
      */
     public function treatments(): HasMany
