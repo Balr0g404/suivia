@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, Moon, Settings, Sun } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { signOut } from '@/lib/sign-out';
 import { logout } from '@/routes';
@@ -19,6 +20,8 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
+    const { resolvedAppearance, updateAppearance } = useAppearance();
+    const dark = resolvedAppearance === 'dark';
 
     const handleLogout = (event: React.MouseEvent) => {
         event.preventDefault();
@@ -35,7 +38,22 @@ export function UserMenuContent({ user }: Props) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
+                <DropdownMenuItem
+                    className="cursor-pointer [@media(pointer:coarse)]:min-h-11"
+                    data-test="theme-toggle"
+                    onSelect={() => updateAppearance(dark ? 'light' : 'dark')}
+                >
+                    {dark ? (
+                        <Sun className="mr-2" />
+                    ) : (
+                        <Moon className="mr-2" />
+                    )}
+                    {dark ? 'Mode clair' : 'Mode sombre'}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    asChild
+                    className="[@media(pointer:coarse)]:min-h-11"
+                >
                     <Link
                         className="block w-full cursor-pointer"
                         href={edit()}
@@ -48,7 +66,10 @@ export function UserMenuContent({ user }: Props) {
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem
+                asChild
+                className="[@media(pointer:coarse)]:min-h-11"
+            >
                 <Link
                     className="block w-full cursor-pointer"
                     href={logout()}
