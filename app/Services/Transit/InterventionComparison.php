@@ -54,7 +54,11 @@ class InterventionComparison
             }
 
             $period = new StatsPeriod('custom', $range[0], $range[1]);
-            $summary = $this->stats->summary($this->stats->days($user, $period), $period->days());
+            $summary = $this->stats->summary(
+                $this->stats->days($user, $period),
+                $period->days(),
+                count($this->stats->excludedDates($user, $period)),
+            );
 
             $windows[$name] = ['from' => $range[0]->toDateString(), 'to' => $range[1]->toDateString(), 'summary' => $summary];
             $lowData[$name] = $summary['tracked_days'] < self::LOW_DATA_DAYS;

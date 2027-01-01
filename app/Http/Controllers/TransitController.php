@@ -26,6 +26,7 @@ class TransitController extends Controller
                 'starts_at' => substr((string) $user->night_starts_at, 0, 5),
                 'ends_at' => substr((string) $user->night_ends_at, 0, 5),
             ],
+            'excluded' => $user->transitExcludedDays()->where('date', $day->toDateString())->exists(),
             ...$transit->forDate($user, $day),
         ]);
     }

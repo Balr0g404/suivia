@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\TransitEvent;
+use App\Models\TransitExcludedDay;
 use App\Models\User;
 use App\Services\Stats\StatsPeriod;
 use App\Services\Transit\TransitStatsQuery;
@@ -243,7 +244,7 @@ it('summarises the known window', function () {
     $summary = $query->summary($query->days($user, tWindow('2026-03-02', '2026-03-07')), 6);
 
     expect($summary)->toBe([
-        'window_days' => 6, 'tracked_days' => 5, 'untracked_days' => 1,
+        'window_days' => 6, 'tracked_days' => 5, 'excluded_days' => 0, 'untracked_days' => 1,
         'voids' => ['total' => 6, 'avg' => 1.2, 'sd' => 1.3],
         'stools' => ['total' => 3, 'avg' => 0.6, 'sd' => 0.5],
         'nocturias_avg' => 0.2, 'urgent_episodes_avg' => 0.4, 'leaks_avg' => 0.2,
@@ -272,7 +273,7 @@ it('returns null figures for a window without any event', function () {
     $summary = $query->summary($query->days(User::factory()->create(), tWindow('2026-03-01', '2026-03-07')), 7);
 
     expect($summary)->toBe([
-        'window_days' => 7, 'tracked_days' => 0, 'untracked_days' => 7,
+        'window_days' => 7, 'tracked_days' => 0, 'excluded_days' => 0, 'untracked_days' => 7,
         'voids' => ['total' => 0, 'avg' => null, 'sd' => null],
         'stools' => ['total' => 0, 'avg' => null, 'sd' => null],
         'nocturias_avg' => null, 'urgent_episodes_avg' => null, 'leaks_avg' => null, 'urgency_avg' => null,
@@ -293,4 +294,75 @@ it('averages the daily intervals, counting each day once', function () {
     $summary = $query->summary($query->days($user, tWindow('2026-03-01', '2026-03-07')), 7);
 
     expect($summary['day_interval_min'])->toBe(120.0);          // (60 + 180) / 2, not the pooled 140
+});
+
+// --- excluded days --------------------------------------------------------------------------
+
+function excludeDay(User $user, string $date): void
+{
+    TransitExcludedDay::factory()->for($user)->create(['date' => $date]);
+}
+
+it('leaves an excluded day out', function () {
+    $user = User::factory()->create();
+    voidAt($user, '2026-03-04 08:00');
+    voidAt($user, '2026-03-05 08:00');
+    stoolAt($user, '2026-03-05 09:00');
+    excludeDay($user, '2026-03-05');
+
+    expect(array_column(dayRows($user, '2026-03-01', '2026-03-10'), 'date'))->toBe(['2026-03-04']);
+});
+
+it('leaves out the whole night of an excluded day, but not the next morning', function () {
+    $user = User::factory()->create();
+    voidAt($user, '2026-03-04 22:00');
+    voidAt($user, '2026-03-05 03:00', ['asleep' => true]);   // night of the 4th
+    voidAt($user, '2026-03-05 09:00');
+    excludeDay($user, '2026-03-04');
+
+    $rows = byDate(dayRows($user, '2026-03-01', '2026-03-10'));
+
+    expect(array_keys($rows))->toBe(['2026-03-05'])
+        ->and($rows['2026-03-05']['voids'])->toBe(1)->and($rows['2026-03-05']['nocturias'])->toBe(0);
+});
+
+it('ignores the days excluded by another user', function () {
+    $user = User::factory()->create();
+    voidAt($user, '2026-03-05 08:00');
+    excludeDay(User::factory()->create(), '2026-03-05');
+
+    expect(dayRows($user, '2026-03-01', '2026-03-10'))->toHaveCount(1)
+        ->and((new TransitStatsQuery)->excludedDates($user, tWindow('2026-03-01', '2026-03-10')))->toBe([]);
+});
+
+it('lists the excluded dates of the window in order', function () {
+    $user = User::factory()->create();
+    foreach (['2026-03-10', '2026-03-01', '2026-02-28', '2026-03-11'] as $date) {
+        excludeDay($user, $date);
+    }
+
+    expect((new TransitStatsQuery)->excludedDates($user, tWindow('2026-03-01', '2026-03-10')))
+        ->toBe(['2026-03-01', '2026-03-10']);
+});
+
+it('counts excluded days apart from untracked ones and flags them in the series', function () {
+    $user = User::factory()->create();
+    voidAt($user, '2026-03-02 08:00');
+    voidAt($user, '2026-03-03 08:00');
+    voidAt($user, '2026-03-04 08:00');
+    excludeDay($user, '2026-03-04');                         // with an event
+    excludeDay($user, '2026-03-05');                         // without any event
+    $query = new TransitStatsQuery;
+    $period = tWindow('2026-03-01', '2026-03-10');
+    $days = $query->days($user, $period);
+    $excluded = $query->excludedDates($user, $period);
+
+    $summary = $query->summary($days, 10, count($excluded));
+    $series = byDate($query->series($days, $period, $excluded));
+
+    expect($summary['tracked_days'])->toBe(2)->and($summary['excluded_days'])->toBe(2)->and($summary['untracked_days'])->toBe(6)
+        ->and($summary['voids']['total'])->toBe(2)
+        ->and($series['2026-03-04'])->toBe(['date' => '2026-03-04', 'tracked' => false, 'excluded' => true, 'voids' => 0, 'nocturias' => 0, 'stools' => 0])
+        ->and($series['2026-03-05']['excluded'])->toBeTrue()
+        ->and($series['2026-03-02']['excluded'])->toBeFalse()->and($series['2026-03-06']['excluded'])->toBeFalse();
 });
