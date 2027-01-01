@@ -1,6 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { QuickAddLink } from '@/components/quick-add-link';
 import { useModules } from '@/lib/modules';
-import { requestQuickAdd } from '@/lib/quick-add';
 import { SHORTCUTS } from '@/lib/shortcuts';
 import { cn } from '@/lib/utils';
 
@@ -23,25 +22,9 @@ export function ShortcutGrid({ onNavigate, className }: Props) {
         <ul className={cn('grid grid-cols-2 gap-3', className)}>
             {shortcuts.map((shortcut) => (
                 <li key={shortcut.id} className="min-w-0">
-                    <Link
-                        href={shortcut.href().url}
-                        data-test={`shortcut-${shortcut.id}`}
-                        onClick={(event) => {
-                            const plain =
-                                event.button === 0 &&
-                                !(
-                                    event.metaKey ||
-                                    event.ctrlKey ||
-                                    event.shiftKey ||
-                                    event.altKey
-                                );
-
-                            if (shortcut.quickAdd && plain) {
-                                requestQuickAdd(shortcut.quickAdd);
-                            }
-
-                            onNavigate?.();
-                        }}
+                    <QuickAddLink
+                        shortcut={shortcut}
+                        onNavigate={onNavigate}
                         className="flex min-h-20 items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 shadow-soft transition-colors hover:bg-accent"
                     >
                         <span className="min-w-0">
@@ -56,7 +39,7 @@ export function ShortcutGrid({ onNavigate, className }: Props) {
                             className={cn('size-8 shrink-0', shortcut.tone)}
                             aria-hidden
                         />
-                    </Link>
+                    </QuickAddLink>
                 </li>
             ))}
         </ul>
