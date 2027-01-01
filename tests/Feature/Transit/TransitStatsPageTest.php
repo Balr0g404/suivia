@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\TransitEvent;
+use App\Models\TransitExcludedDay;
 use App\Models\TransitIntervention;
 use App\Models\User;
 use App\Support\CalendarDay;
@@ -107,4 +108,15 @@ it('redirects guests and blocks unverified users', function () {
     $this->get(route('transit.stats'))->assertRedirect(route('login'));
     $this->actingAs(User::factory()->unverified()->create())->get(route('transit.stats'))
         ->assertRedirect(route('verification.notice'));
+});
+
+it('reports the excluded days, even when nothing else is left', function () {
+    $user = User::factory()->create();
+    $today = CalendarDay::today()->toDateString();
+    pageVoid($user, Carbon::parse($today.' 09:00', 'Europe/Paris'));
+    TransitExcludedDay::factory()->for($user)->create(['date' => $today]);
+
+    $this->actingAs($user)->get(route('transit.stats'))->assertInertia(fn ($page) => $page
+        ->where('summary.tracked_days', 0)->where('summary.excluded_days', 1)->where('summary.untracked_days', 29)
+        ->where('series.29.excluded', true)->where('series.28.excluded', false));
 });

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\TransitEvent;
+use App\Models\TransitExcludedDay;
 use App\Models\TransitIntervention;
 use App\Models\User;
 use App\Services\Transit\InterventionComparison;
@@ -178,4 +179,15 @@ it('exposes the intervention summary and does not mix other users events', funct
 
     expect($result['intervention'])->toBe(['id' => $row->id, 'name' => 'Probiotique', 'kind' => 'probiotic', 'starts_on' => '2026-03-15', 'ends_on' => '2026-03-21'])
         ->and($result['windows']['before']['summary']['voids']['total'])->toBe(12);
+});
+
+it('leaves excluded days out of the compared windows', function () {
+    [$user, $row] = knownComparison();
+    voids($user, '2026-03-11', 14);
+    TransitExcludedDay::factory()->for($user)->create(['date' => '2026-03-11']);
+
+    $before = compareWith($user, $row)['windows']['before']['summary'];
+
+    expect($before['voids']['avg'])->toBe(4.0)->and($before['tracked_days'])->toBe(3)
+        ->and($before['excluded_days'])->toBe(1)->and($before['untracked_days'])->toBe(3);
 });

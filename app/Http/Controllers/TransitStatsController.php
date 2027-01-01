@@ -20,6 +20,7 @@ class TransitStatsController extends Controller
         $today = CalendarDay::today();
 
         $days = $stats->days($user, $period);
+        $excluded = $stats->excludedDates($user, $period);
         $rows = $user->transitInterventions()->orderByDesc('starts_on')->orderByDesc('id')->get();
 
         $selectedId = $request->selectedIntervention();
@@ -32,8 +33,8 @@ class TransitStatsController extends Controller
                 'to' => $period->to->toDateString(),
                 'days' => $period->days(),
             ],
-            'summary' => $stats->summary($days, $period->days()),
-            'series' => $stats->series($days, $period),
+            'summary' => $stats->summary($days, $period->days(), count($excluded)),
+            'series' => $stats->series($days, $period, $excluded),
             'interventions' => array_values($rows->map(fn (TransitIntervention $row) => [
                 'id' => $row->id,
                 'name' => $row->name,

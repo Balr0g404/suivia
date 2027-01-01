@@ -2,6 +2,7 @@
 
 namespace App\Services\Transit;
 
+use App\Models\TransitExcludedDay;
 use App\Models\User;
 use App\Services\Stats\StatsPeriod;
 use Illuminate\Support\Carbon;
@@ -11,6 +12,7 @@ class TransitStatsQuery
 {
     /**
      * One row per tracked day (a day key carrying at least one event), ascending.
+     * The days the user excluded are left out, along with the night that follows them.
      *
      * @return list<array{date: string, voids: int, nocturias: int, urgent_episodes: int, urgency_sum: int, leaks: int, stools: int, bristol_sum: int, normal_stools: int, urgent_stools: int, pain_stools: int, blood_stools: int, day_interval: ?float, night_interval: ?float}>
      */
@@ -32,6 +34,7 @@ class TransitStatsQuery
                 WHERE user_id = ? AND occurred_at >= ?::timestamptz AND occurred_at < ?::timestamptz
             ), win AS (
                 SELECT * FROM ev WHERE day_key BETWEEN ?::date AND ?::date
+                    AND day_key NOT IN (SELECT date FROM transit_excluded_days WHERE user_id = ?)
             ), awake AS (
                 SELECT day_key, EXTRACT(EPOCH FROM occurred_at - LAG(occurred_at) OVER (PARTITION BY day_key ORDER BY occurred_at)) / 60.0 AS gap
                 FROM win WHERE type = 'void' AND NOT asleep
@@ -62,7 +65,7 @@ class TransitStatsQuery
             LEFT JOIN day_gaps ON day_gaps.day_key = agg.day_key
             LEFT JOIN night_gaps ON night_gaps.day_key = agg.day_key
             ORDER BY agg.day_key",
-            [$timezone, $timezone, $user->id, $low, $high, $from, $to],
+            [$timezone, $timezone, $user->id, $low, $high, $from, $to, $user->id],
         );
 
         return array_values(array_map(fn (\stdClass $row) => [
@@ -84,12 +87,28 @@ class TransitStatsQuery
     }
 
     /**
+     * Days of the window the user keeps out of the statistics, ascending.
+     *
+     * @return list<string>
+     */
+    public function excludedDates(User $user, StatsPeriod $period): array
+    {
+        return array_values($user->transitExcludedDays()
+            ->whereBetween('date', [$period->from->toDateString(), $period->to->toDateString()])
+            ->orderBy('date')
+            ->get()
+            ->map(fn (TransitExcludedDay $day) => $day->date->toDateString())
+            ->all());
+    }
+
+    /**
      * One row per calendar day of the window.
      *
      * @param  list<array<string, mixed>>  $days
-     * @return list<array{date: string, tracked: bool, voids: int, nocturias: int, stools: int}>
+     * @param  list<string>  $excluded
+     * @return list<array{date: string, tracked: bool, excluded: bool, voids: int, nocturias: int, stools: int}>
      */
-    public function series(array $days, StatsPeriod $period): array
+    public function series(array $days, StatsPeriod $period, array $excluded = []): array
     {
         $byDate = array_column($days, null, 'date');
         $series = [];
@@ -101,6 +120,7 @@ class TransitStatsQuery
             $series[] = [
                 'date' => $date,
                 'tracked' => $row !== null,
+                'excluded' => in_array($date, $excluded, true),
                 'voids' => $row['voids'] ?? 0,
                 'nocturias' => $row['nocturias'] ?? 0,
                 'stools' => $row['stools'] ?? 0,
@@ -114,7 +134,7 @@ class TransitStatsQuery
      * @param  list<array<string, mixed>>  $days  tracked days only
      * @return array<string, mixed>
      */
-    public function summary(array $days, int $windowDays): array
+    public function summary(array $days, int $windowDays, int $excludedDays = 0): array
     {
         $tracked = count($days);
         $sum = fn (string $key): int => (int) array_sum(array_column($days, $key));
@@ -131,7 +151,8 @@ class TransitStatsQuery
         return [
             'window_days' => $windowDays,
             'tracked_days' => $tracked,
-            'untracked_days' => $windowDays - $tracked,
+            'excluded_days' => $excludedDays,
+            'untracked_days' => $windowDays - $tracked - $excludedDays,
             'voids' => ['total' => $voids, 'avg' => $perDay($voids), 'sd' => $this->deviation(array_column($days, 'voids'))],
             'stools' => ['total' => $stools, 'avg' => $perDay($stools), 'sd' => $this->deviation(array_column($days, 'stools'))],
             'nocturias_avg' => $perDay($sum('nocturias')),
